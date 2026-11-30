@@ -1,16 +1,48 @@
-/* Màu sắc, font chữ và kiểu nền chung cho toàn trang.
-   Muốn đổi màu chủ đạo: chỉ sửa các biến trong :root. */
+/* Phong cách "Cozy UI" kiểu sticker: viền tím mận dày, nền trời lavender chuyển hồng,
+   thẻ pastel hồng / xanh cỏ / xanh baby / đào, má hồng.
+   Muốn đổi màu: chỉ sửa các biến trong :root.
+   Mỗi biến có 2 giá trị: light-dark(<màu nền sáng>, <màu nền tối>). */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#ffd43b, #1b1510);
-  --card: light-dark(#fff8e6, #2a2119);
-  --ink: light-dark(#1f1a14, #fbeed2);
-  --soft: light-dark(#5b4a33, #cdb99a);
-  --red: #e2361f;
-  --red-dark: #8f1d0e;
-  --yel: #ffc21a;
-  --cream: #fff3d6;
-  --line: light-dark(#1f1a14, #5a4a38);
+
+  /* Nền trời (chuyển màu từ trên xuống) */
+  --sky-top: light-dark(#c9d0f3, #2b2d4f);
+  --sky-mid: light-dark(#f7d0da, #3d2c45);
+  --bg: light-dark(#fff7ef, #1f1b26);
+
+  /* Chữ: tím mận đậm như nét vẽ thay cho đen */
+  --ink: light-dark(#4f2f42, #f6eae4);
+  --soft: light-dark(#97707f, #c9b0bd);
+
+  /* Màu thẻ */
+  --card: light-dark(#fffdf8, #2b2533);
+  --cream: light-dark(#fff6ec, #342c38);
+  --pink: light-dark(#ffdce3, #4a2f3b);
+  --pink-soft: light-dark(#ffedf0, #3c2a33);
+  --green: light-dark(#d5ecc2, #2e3d2c);
+  --green-soft: light-dark(#e9f5df, #283325);
+  --sky: light-dark(#d6e4fb, #2a3350);
+  --peach: light-dark(#ffe3d2, #45302a);
+  --butter: light-dark(#fff2bf, #403a26);
+
+  /* Màu nhấn cho nút chính: hồng má, chữ trên nút dùng tím mận cho dễ đọc */
+  --accent: #f29bb2;
+  --accent-dark: #c9657f;
+  --on-accent: #4f2f42;
+  --accent-glow: rgba(242, 155, 178, .35);
+
+  /* Viền tím mận dày kiểu sticker (nền tối dùng tím nhạt cho nổi) */
+  --outline: light-dark(#6e3a52, #c9a3b6);
+  --line: light-dark(#ecd6c7, #4c3f45);
+  --glass: light-dark(rgba(255, 255, 255, .65), rgba(255, 255, 255, .07));
+  /* Bóng: một lớp đặc phía dưới như sticker dán + một lớp mềm */
+  --shadow: 0 5px 0 light-dark(rgba(110, 58, 82, .2), rgba(0, 0, 0, .35)), 0 12px 24px rgba(110, 58, 82, .08);
+  --shadow-hover: 0 8px 0 light-dark(rgba(110, 58, 82, .2), rgba(0, 0, 0, .35)), 0 18px 30px rgba(110, 58, 82, .12);
+
+  /* Bo góc */
+  --radius-lg: 32px;
+  --radius: 24px;
+  --radius-sm: 16px;
 }
 :root[data-theme=light] { color-scheme: light; }
 :root[data-theme=dark] { color-scheme: dark; }
@@ -19,21 +51,43 @@
 
 body {
   margin: 0;
-  background: var(--bg);
+  background:
+    linear-gradient(180deg, var(--sky-top) 0, var(--sky-mid) 360px, var(--bg) 820px) no-repeat,
+    var(--bg);
   color: var(--ink);
   font: 16px/1.55 "Be Vietnam Pro", system-ui, sans-serif;
   overflow-x: clip;
+  min-height: 100vh;
+}
+
+/* Lớp vân giấy phủ mờ lên toàn trang (cảm giác màu nước) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: .07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 h1 {
-  font-size: clamp(30px, 5vw, 48px);
-  line-height: 1.05;
-  font-weight: 900;
-  margin: 0 0 6px;
+  font-size: clamp(30px, 4.6vw, 44px);
+  line-height: 1.08;
+  font-weight: 800;
+  margin: 0;
   text-wrap: balance;
   letter-spacing: -.02em;
 }
+h2 { margin: 0; }
 
 button, select, input { font: inherit; font-size: 16px; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* Chuyển tab mượt (trình duyệt hỗ trợ View Transitions) */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}

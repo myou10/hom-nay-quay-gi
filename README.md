@@ -12,25 +12,27 @@ thư mục `js/data` (dữ liệu) và `js/core` (logic xử lý), tách riêng 
 ```
 index.html              Khung HTML của trang, không chứa CSS hay JS
 styles/
-  theme.css             Màu sắc, font, kiểu nền chung (đổi màu: sửa biến trong :root)
-  layout.css            Bố cục trang, chia cột, responsive
-  components.css        Kiểu cho từng thành phần: tab, chip, vòng quay, vé, nút...
+  theme.css             Bảng màu, font, nền trời, viền sticker (đổi màu: sửa biến trong :root)
+  layout.css            Bố cục bento (lưới 12 cột), responsive
+  components.css        Kiểu cho từng thành phần: thẻ, tab, chip, vòng quay, bé thỏ, nút...
 js/
   main.js               Điểm khởi động, nối các phần lại với nhau
   data/                 DỮ LIỆU (chỉ chứa dữ liệu, không có logic)
     foods.js            Danh sách món ăn
     places.js           Danh sách địa điểm
     labels.js           Nhãn cho mã giá, bữa, kiểu, khu vực
-    texts.js            Câu chữ thay đổi theo tab
+    texts.js            Câu chữ theo tab, lời chào, câu bé thỏ nói
   core/                 LOGIC (không đụng tới giao diện)
     state.js            Trạng thái chung: tab, bộ lọc, thích, loại, lịch sử
     storage.js          Đọc/ghi localStorage
     catalog.js          Gộp dữ liệu + món tự thêm, lọc theo bộ lọc
     picker.js           Chọn ngẫu nhiên có trọng số
-    history.js          Ghi lịch sử kết quả
+    history.js          Ghi lịch sử kết quả, đếm số lần đã chốt
   ui/                   GIAO DIỆN (mỗi khu trên màn hình một file)
     filters.js          Hàng chip bộ lọc
     wheel.js            Vẽ và quay vòng quay
+    mascot.js           Bé thỏ linh vật: câu nói và nhún nhảy theo tình huống
+    stats.js            3 thẻ số liệu, số chạy dần lên
     result.js           Vé kết quả và các nút Maps, Thích, Loại, Sao chép
     trio.js             Bốc 3 lựa chọn
     lists.js            Lịch sử, thêm món riêng, trả lại món đã loại
@@ -46,8 +48,9 @@ js/
 | Thêm / sửa / xoá món ăn | `js/data/foods.js` |
 | Thêm / sửa / xoá địa điểm | `js/data/places.js` |
 | Thêm khu vực, kiểu địa điểm, mức giá | `js/data/labels.js` |
-| Đổi tiêu đề, câu chữ theo tab | `js/data/texts.js` |
-| Đổi màu, font | `styles/theme.css` |
+| Đổi tiêu đề, câu chữ theo tab, câu bé thỏ nói | `js/data/texts.js` |
+| Đổi màu, độ dày viền, font | `styles/theme.css` |
+| Sửa hình bé thỏ | khối `<svg class="mascot">` trong `index.html` |
 | Đổi cách ưu tiên món thích / món trời mưa | `js/core/picker.js` |
 | Đổi cách lọc | `js/core/catalog.js` |
 | Đổi số ô, tốc độ quay | `js/ui/wheel.js` (nhớ sửa cả thời gian `transition` của `#w` trong `styles/components.css`) |

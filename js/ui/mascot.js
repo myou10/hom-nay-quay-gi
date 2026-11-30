@@ -1,0 +1,55 @@
+// Bé thỏ linh vật: đổi câu trong bong bóng thoại và kiểu nhún nhảy theo tình huống.
+// Câu chữ nằm ở js/data/texts.js, kiểu chuyển động nằm ở styles/components.css.
+
+import { $ } from "../utils/dom.js";
+import { state } from "../core/state.js";
+import { TEXTS, MASCOT_TEXT } from "../data/texts.js";
+
+const HAPPY_MS = 1100; // thời gian nhảy mừng trước khi về nhún nhẹ
+
+let moodTimer;
+
+/** Đổi câu nói (có hiệu ứng bật nhẹ). Dùng textContent nên tên món không chèn được HTML. */
+function say(text) {
+  const bubble = $("bubble");
+  bubble.textContent = text;
+  bubble.classList.remove("pop");
+  void bubble.offsetWidth; // chạy lại hiệu ứng
+  bubble.classList.add("pop");
+}
+
+/** mood: "" (nhún nhẹ) | "excited" (lắc lư khi quay) | "happy" (nhảy mừng) */
+function setMood(mood) {
+  const el = $("mascot");
+  clearTimeout(moodTimer);
+  el.classList.remove("excited", "happy");
+  if (mood) el.classList.add(mood);
+  if (mood === "happy") moodTimer = setTimeout(() => el.classList.remove("happy"), HAPPY_MS);
+}
+
+export function mascotIdle() {
+  const lines = TEXTS[state.mode].mascotIdle;
+  say(lines[Math.floor(Math.random() * lines.length)]);
+  setMood("");
+}
+
+export function mascotSpinning() {
+  say(MASCOT_TEXT.spinning);
+  setMood("excited");
+}
+
+export function mascotPicked(item) {
+  say(TEXTS[state.mode].mascotPicked(item.name));
+  setMood("happy");
+}
+
+/** Gọi khi danh sách lựa chọn đổi: báo hết lựa chọn, hoặc thôi báo khi đã có lại. */
+export function mascotOptionsChanged(hasOptions) {
+  const showingEmpty = $("bubble").textContent === MASCOT_TEXT.empty;
+  if (!hasOptions && !showingEmpty) {
+    say(MASCOT_TEXT.empty);
+    setMood("");
+  } else if (hasOptions && showingEmpty) {
+    mascotIdle();
+  }
+}

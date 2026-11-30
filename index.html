@@ -5,82 +5,161 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sài Gòn ăn gì, đi đâu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/theme.css">
   <link rel="stylesheet" href="styles/layout.css">
   <link rel="stylesheet" href="styles/components.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-<div class="band">
-  <h1 id="title">Sài Gòn, hôm nay ăn gì?</h1>
-  <p class="sub">Chọn bộ lọc, bấm quay, rồi cứ thế mà đi. Hết cảnh "ăn gì cũng được".</p>
+<div class="app">
 
-  <!-- Tab chuyển chế độ -->
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="t-an" aria-selected="true">Ăn gì</button>
-    <button class="tab" role="tab" id="t-di" aria-selected="false">Đi đâu</button>
-  </div>
+  <!-- Đầu trang: lời chào theo giờ (js/main.js) + tab chuyển chế độ -->
+  <header class="top">
+    <div>
+      <p class="hello" id="hello">Xin chào 👋</p>
+      <h1 id="title">Sài Gòn, hôm nay ăn gì?</h1>
+      <p class="today" id="today"></p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="t-an" aria-selected="true">🍜 Ăn gì</button>
+      <button class="tab" role="tab" id="t-di" aria-selected="false">🛵 Đi đâu</button>
+    </div>
+  </header>
 
   <!-- Bộ lọc: nội dung do js/ui/filters.js vẽ -->
-  <div class="filters" id="filters"></div>
+  <section class="card cream filters-card">
+    <div class="filters" id="filters"></div>
+  </section>
 
-  <div class="main">
-    <!-- Cột trái: vòng quay (js/ui/wheel.js) -->
-    <div>
+  <main class="bento">
+
+    <!-- Thẻ lớn: vòng quay (js/ui/wheel.js) -->
+    <section class="card pink hero lift">
+      <div>
+        <span class="pill-label">🎡 Vòng quay</span>
+        <h2>Quay một vòng, để Sài Gòn chọn giùm</h2>
+        <p>Món bạn thích sẽ ra nhiều hơn, món vừa ăn thì ít ra lại.</p>
+        <button class="spin" id="spin">Quay ngay</button>
+
+        <!-- Bé thỏ linh vật + bong bóng thoại (js/ui/mascot.js) -->
+        <div class="buddy">
+          <svg class="mascot" id="mascot" viewBox="0 0 160 172" aria-hidden="true">
+            <g stroke="#6e3a52" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+              <!-- tai -->
+              <ellipse cx="56" cy="42" rx="15" ry="33" transform="rotate(-12 56 42)" fill="#fff"/>
+              <ellipse cx="104" cy="42" rx="15" ry="33" transform="rotate(12 104 42)" fill="#fff"/>
+              <!-- thân + chân -->
+              <ellipse cx="80" cy="142" rx="44" ry="24" fill="#fff"/>
+              <circle cx="50" cy="160" r="11" fill="#fff"/>
+              <circle cx="110" cy="160" r="11" fill="#fff"/>
+              <!-- đầu -->
+              <ellipse cx="80" cy="90" rx="56" ry="46" fill="#fff"/>
+              <!-- tô bún -->
+              <path d="M46 130 H114 A34 26 0 0 1 46 130 Z" fill="#ffc9b5"/>
+              <ellipse cx="80" cy="130" rx="34" ry="7" fill="#fff6dc"/>
+              <!-- tay ôm tô -->
+              <circle cx="46" cy="136" r="9" fill="#fff"/>
+              <circle cx="114" cy="136" r="9" fill="#fff"/>
+            </g>
+            <!-- lòng tai -->
+            <ellipse cx="57" cy="44" rx="6.5" ry="21" transform="rotate(-12 57 44)" fill="#ffcdb8"/>
+            <ellipse cx="103" cy="44" rx="6.5" ry="21" transform="rotate(12 103 44)" fill="#ffcdb8"/>
+            <!-- lòng bàn chân -->
+            <circle cx="50" cy="161" r="4.5" fill="#ffcdb8"/>
+            <circle cx="110" cy="161" r="4.5" fill="#ffcdb8"/>
+            <!-- mắt -->
+            <ellipse cx="60" cy="92" rx="5.5" ry="7.5" fill="#4a6fb5"/>
+            <ellipse cx="100" cy="92" rx="5.5" ry="7.5" fill="#4a6fb5"/>
+            <circle cx="61.5" cy="89" r="1.8" fill="#fff"/>
+            <circle cx="101.5" cy="89" r="1.8" fill="#fff"/>
+            <!-- má hồng -->
+            <ellipse cx="45" cy="105" rx="9" ry="6" fill="#ffbfae" opacity=".85"/>
+            <ellipse cx="115" cy="105" rx="9" ry="6" fill="#ffbfae" opacity=".85"/>
+            <!-- miệng + vạch trang trí tô + đũa + khói -->
+            <g fill="none" stroke="#6e3a52" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M73 105 q3.5 4 7 0 q3.5 4 7 0" stroke-width="2.6"/>
+              <path d="M56 144 H104" stroke="#e8826f" stroke-width="3" stroke-dasharray="1 7"/>
+              <path d="M95 128 L124 96 M101 130 L132 102" stroke-width="7"/>
+              <path d="M95 128 L124 96 M101 130 L132 102" stroke="#e7b07a" stroke-width="3.5"/>
+              <path class="steam" d="M66 118 q-5 -6 0 -12 M80 116 q-5 -6 0 -12" stroke="#c9a3b6" stroke-width="2.5"/>
+            </g>
+          </svg>
+          <p class="bubble" id="bubble">Đói bụng quá à…</p>
+        </div>
+      </div>
       <div class="wheelbox">
-        <svg class="pin" viewBox="0 0 34 44" aria-hidden="true">
-          <path d="M17 42 L3 12 A15 15 0 1 1 31 12 Z" fill="#1f1a14"/>
-          <circle cx="17" cy="14" r="6" fill="#ffc21a"/>
+        <svg class="pin" viewBox="0 0 30 40" aria-hidden="true">
+          <path d="M15 38 L3 13 A13 13 0 1 1 27 13 Z" fill="#6e3a52"/>
+          <circle cx="15" cy="13" r="5" fill="#ffd966"/>
         </svg>
         <svg class="wheel" viewBox="0 0 400 400" role="img" aria-label="Vòng quay">
-          <circle cx="200" cy="200" r="198" fill="#1f1a14"/>
+          <!-- Viền đĩa tím mận -->
+          <circle cx="200" cy="200" r="198" fill="#6e3a52"/>
+          <circle cx="200" cy="200" r="192" fill="none" stroke="#8a5470" stroke-width="2"/>
           <g id="w"></g>
-          <circle cx="200" cy="200" r="30" fill="#1f1a14"/>
-          <circle cx="200" cy="200" r="20" fill="#ffc21a"/>
+          <!-- Nhãn giữa đĩa -->
+          <circle cx="200" cy="200" r="38" fill="#f29bb2" stroke="#6e3a52" stroke-width="4"/>
+          <circle cx="200" cy="200" r="26" fill="none" stroke="#fff6ec" stroke-opacity=".6" stroke-width="1.5"/>
+          <circle cx="200" cy="200" r="7" fill="#6e3a52"/>
         </svg>
       </div>
-      <button class="spin" id="spin">QUAY!</button>
+    </section>
+
+    <!-- 3 thẻ số liệu (js/ui/stats.js) -->
+    <div class="stats">
+      <section class="card green stat lift">
+        <span class="blob">🎯</span>
+        <p class="lbl">Lựa chọn đang có</p>
+        <p class="num" id="statPool">0</p>
+      </section>
+      <section class="card sky stat lift">
+        <span class="blob">🔁</span>
+        <p class="lbl">Lần đã chốt</p>
+        <p class="num" id="statPicks">0</p>
+      </section>
+      <section class="card peach stat lift">
+        <span class="blob">⭐</span>
+        <p class="lbl">Đã thích</p>
+        <p class="num" id="statFav">0</p>
+      </section>
     </div>
 
-    <!-- Cột phải -->
-    <div class="side">
-      <!-- Vé kết quả (js/ui/result.js) -->
-      <div class="ticket" aria-live="polite">
-        <p class="lbl" id="rlbl">Kết quả</p>
-        <div id="result"></div>
-      </div>
+    <!-- Vé kết quả (js/ui/result.js) -->
+    <section class="card ticket lift" aria-live="polite">
+      <div class="card-head"><span class="blob">🌸</span><p class="lbl" id="rlbl">Kết quả</p></div>
+      <div id="result"></div>
+    </section>
 
-      <!-- Bốc 3 lựa chọn (js/ui/trio.js) -->
-      <div class="panel">
-        <h2>Đi nhóm, không ai chịu chọn?</h2>
-        <p>Bốc 3 lựa chọn, mỗi người lần lượt loại một cái. Cái còn lại là chốt.</p>
-        <button class="btn p" id="trioBtn">Bốc 3 lựa chọn</button>
-        <div class="trio" id="trio"></div>
-      </div>
+    <!-- Bốc 3 lựa chọn (js/ui/trio.js) -->
+    <section class="card green-soft trio-card lift">
+      <div class="card-head"><span class="blob">👥</span><h2>Đi nhóm, không ai chịu chọn?</h2></div>
+      <p class="card-sub">Bốc 3 lựa chọn, mỗi người lần lượt loại một cái. Cái còn lại là chốt.</p>
+      <button class="btn dark" id="trioBtn">Bốc 3 lựa chọn</button>
+      <div class="trio" id="trio"></div>
+    </section>
 
-      <!-- Lịch sử + quản lý danh sách (js/ui/lists.js) -->
-      <div class="panel">
-        <h2>Gần đây đã ra</h2>
-        <ul class="hist" id="hist"></ul>
-        <details>
-          <summary>Thêm món / chỗ của bạn, quản lý danh sách</summary>
-          <div class="add">
-            <input id="newName" placeholder="Ví dụ: Bún mắm cô Ba đầu hẻm" maxlength="60">
-            <select id="newP" aria-label="Mức giá">
-              <option value="1">Dưới 50k</option>
-              <option value="2" selected>50–150k</option>
-              <option value="3">Trên 150k</option>
-            </select>
-            <button class="btn p" id="addBtn">Thêm</button>
-          </div>
-          <p class="lbl">Bạn tự thêm</p><div class="mini" id="customs"></div>
-          <p class="lbl">Đã loại (bấm để trả lại)</p><div class="mini" id="bans"></div>
-          <button class="btn" id="clearHist">Xoá lịch sử đã ra</button>
-        </details>
-      </div>
-    </div>
-  </div>
+    <!-- Lịch sử + quản lý danh sách (js/ui/lists.js) -->
+    <section class="card hist-card">
+      <div class="card-head"><span class="blob">🕘</span><h2>Gần đây đã ra</h2></div>
+      <ul class="hist" id="hist"></ul>
+      <details>
+        <summary>Thêm món / chỗ của bạn, quản lý danh sách</summary>
+        <div class="add">
+          <input id="newName" placeholder="Ví dụ: Bún mắm cô Ba đầu hẻm" maxlength="60">
+          <select id="newP" aria-label="Mức giá">
+            <option value="1">Dưới 50k</option>
+            <option value="2" selected>50–150k</option>
+            <option value="3">Trên 150k</option>
+          </select>
+          <button class="btn p" id="addBtn">Thêm</button>
+        </div>
+        <p class="lbl">Bạn tự thêm</p><div class="mini" id="customs"></div>
+        <p class="lbl">Đã loại (bấm để trả lại)</p><div class="mini" id="bans"></div>
+        <button class="btn" id="clearHist">Xoá lịch sử đã ra</button>
+      </details>
+    </section>
+  </main>
 
   <p class="note">Danh sách là gợi ý chung về món và địa điểm quen thuộc ở TP.HCM. Giờ mở cửa và giá vé có thể thay đổi, nên kiểm tra trên Google Maps trước khi đi.</p>
 </div>

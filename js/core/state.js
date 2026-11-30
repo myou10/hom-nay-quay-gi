@@ -33,6 +33,8 @@ export const state = {
   custom: load("custom", { an: [], di: [] }),
   /** Bật thì các kết quả vừa ra gần đây sẽ ít ra lại */
   noRepeat: load("norep", true),
+  /** Tổng số lần đã chốt được kết quả (vòng quay + bốc 3) */
+  picks: load("picks", 0),
 
   // ----- Trạng thái tạm thời trên màn hình -----
   /** Các ô đang hiện trên vòng quay */
@@ -42,7 +44,7 @@ export const state = {
 };
 
 // Tên khoá trong localStorage (giữ nguyên tên cũ để không mất dữ liệu đã lưu)
-const STORAGE_KEY = { fav: "fav", ban: "ban", hist: "hist", custom: "custom", noRepeat: "norep" };
+const STORAGE_KEY = { fav: "fav", ban: "ban", hist: "hist", custom: "custom", noRepeat: "norep", picks: "picks" };
 
 /** Lưu một phần của state vào localStorage. Ví dụ: persist("fav") */
 export function persist(field) {

@@ -1,0 +1,34 @@
+// 3 thẻ số liệu: số lựa chọn đang có, số lần đã chốt, số món/chỗ đã thích.
+// Số chạy dần từ giá trị cũ tới giá trị mới (count-up).
+
+import { $ } from "../utils/dom.js";
+import { state } from "../core/state.js";
+import { filteredItems } from "../core/catalog.js";
+
+const COUNT_MS = 600;
+const running = new WeakMap(); // phần tử -> hiệu ứng đang chạy, để huỷ khi có số mới
+
+/** Cho số trong phần tử chạy từ giá trị đang hiện tới `to`. */
+function countTo(el, to) {
+  cancelAnimationFrame(running.get(el));
+  el.dataset.value = to; // giá trị đích, đọc được ngay cả khi số còn đang chạy
+  const from = Number(el.textContent) || 0;
+  if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    el.textContent = to;
+    return;
+  }
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / COUNT_MS);
+    const eased = 1 - (1 - t) ** 3; // chậm dần về cuối
+    el.textContent = Math.round(from + (to - from) * eased);
+    if (t < 1) running.set(el, requestAnimationFrame(step));
+  };
+  running.set(el, requestAnimationFrame(step));
+}
+
+export function renderStats() {
+  countTo($("statPool"), filteredItems().length);
+  countTo($("statPicks"), state.picks);
+  countTo($("statFav"), state.fav.length);
+}
