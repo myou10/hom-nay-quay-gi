@@ -33,12 +33,14 @@ js/
     wheel.js            Vẽ và quay vòng quay
     mascot.js           Bé thỏ linh vật: câu nói và nhún nhảy theo tình huống
     stats.js            3 thẻ số liệu, số chạy dần lên
+    listDialog.js       Khung "Xem toàn bộ danh sách": tìm kiếm, xem cả món đã loại
     result.js           Vé kết quả và các nút Maps, Thích, Loại, Sao chép
     trio.js             Bốc 3 lựa chọn
     lists.js            Lịch sử, thêm món riêng, trả lại món đã loại
     toast.js            Thông báo nhỏ
   utils/
     dom.js              Hàm tiện ích: lấy phần tử, thoát ký tự HTML
+    maps.js             Tạo link Google Maps cho một lựa chọn
 ```
 
 ## Muốn sửa gì thì mở file nào
@@ -46,7 +48,7 @@ js/
 | Muốn | Mở file |
 |---|---|
 | Thêm / sửa / xoá món ăn | `js/data/foods.js` |
-| Thêm / sửa / xoá địa điểm | `js/data/places.js` |
+| Thêm / sửa / xoá địa điểm (hoạt động có ở nhiều quận: để `area: ""` và thêm `query`) | `js/data/places.js` |
 | Thêm khu vực, kiểu địa điểm, mức giá | `js/data/labels.js` |
 | Đổi tiêu đề, câu chữ theo tab, câu bé thỏ nói | `js/data/texts.js` |
 | Đổi màu, độ dày viền, font | `styles/theme.css` |

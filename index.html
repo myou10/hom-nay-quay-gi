@@ -40,7 +40,10 @@
         <span class="pill-label">🎡 Vòng quay</span>
         <h2>Quay một vòng, để Sài Gòn chọn giùm</h2>
         <p>Món bạn thích sẽ ra nhiều hơn, món vừa ăn thì ít ra lại.</p>
-        <button class="spin" id="spin">Quay ngay</button>
+        <div class="hero-actions">
+          <button class="spin" id="spin">Quay ngay</button>
+          <button class="btn" id="listBtn">📋 Xem toàn bộ danh sách</button>
+        </div>
 
         <!-- Bé thỏ linh vật + bong bóng thoại (js/ui/mascot.js) -->
         <div class="buddy">
@@ -108,11 +111,12 @@
 
     <!-- 3 thẻ số liệu (js/ui/stats.js) -->
     <div class="stats">
-      <section class="card green stat lift">
+      <!-- Bấm vào thẻ này cũng mở danh sách -->
+      <button class="card green stat lift stat-btn" id="statPoolBtn" type="button" title="Xem toàn bộ danh sách">
         <span class="blob">🎯</span>
-        <p class="lbl">Lựa chọn đang có</p>
-        <p class="num" id="statPool">0</p>
-      </section>
+        <span class="lbl">Lựa chọn đang có ›</span>
+        <span class="num" id="statPool">0</span>
+      </button>
       <section class="card sky stat lift">
         <span class="blob">🔁</span>
         <p class="lbl">Lần đã chốt</p>
@@ -164,5 +168,22 @@
   <p class="note">Danh sách là gợi ý chung về món và địa điểm quen thuộc ở TP.HCM. Giờ mở cửa và giá vé có thể thay đổi, nên kiểm tra trên Google Maps trước khi đi.</p>
 </div>
 <div class="toast" id="toast"></div>
+
+<!-- Khung "Xem toàn bộ danh sách" (js/ui/listDialog.js) -->
+<dialog class="list-dialog" id="listDialog" aria-labelledby="listTitle">
+  <div class="dlg-head">
+    <div>
+      <p class="lbl" id="listMode">Ăn gì · theo bộ lọc đang chọn</p>
+      <h2 id="listTitle">0 lựa chọn</h2>
+    </div>
+    <button class="icon-btn" id="listClose" aria-label="Đóng">✕</button>
+  </div>
+  <div class="dlg-tools">
+    <input id="listSearch" type="search" placeholder="Tìm theo tên, gõ không dấu cũng được…" aria-label="Tìm theo tên">
+    <label class="switch"><input type="checkbox" id="listShowBanned"> Hiện cả mục đã loại</label>
+  </div>
+  <p class="legend">🎡 đang có trên vòng quay · ⭐ đã thích</p>
+  <ul class="list-items" id="listItems"></ul>
+</dialog>
 </body>
 </html>

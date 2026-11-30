@@ -15,6 +15,7 @@ export const PLACE_TYPE = {
 
 /** Khu vực (dùng trong trường `area` của places.js) */
 export const AREA = {
-  tt: "Trung tâm Q1, Q3", cl: "Q4, Q5, Q6", bt: "Bình Thạnh, Phú Nhuận, Gò Vấp",
+  tt: "Trung tâm Q1, Q3", cl: "Q4, Q5, Q6", tb: "Q10, Q11, Tân Bình, Tân Phú",
+  bt: "Bình Thạnh, Phú Nhuận, Gò Vấp",
   q7: "Quận 7", td: "Thủ Đức", nt: "Ngoại thành",
 };

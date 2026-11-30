@@ -11,6 +11,7 @@ import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js";
 import { resetTrio, bindTrio } from "./ui/trio.js";
 import { renderHistory, renderLists, bindLists } from "./ui/lists.js";
 import { renderStats } from "./ui/stats.js";
+import { openList, bindListDialog } from "./ui/listDialog.js";
 import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged } from "./ui/mascot.js";
 
 /** Danh sách lựa chọn đổi (bộ lọc, thêm/xoá, loại): vẽ lại vòng quay và số liệu. */
@@ -43,11 +44,19 @@ function setMode(mode) {
   renderLists();
 }
 
-/** Đổi tab có hiệu ứng chuyển mượt nếu trình duyệt hỗ trợ. */
+/**
+ * Đổi tab: nội dung đổi ngay lập tức, sau đó chạy hiệu ứng hiện dần.
+ * (Không dùng View Transitions vì nó chờ trình duyệt vẽ khung hình mới mới đổi nội dung,
+ *  có lúc làm tab chuyển chậm vài giây.)
+ */
 function switchMode(mode) {
   if (mode === state.mode) return;
-  if (document.startViewTransition) document.startViewTransition(() => setMode(mode));
-  else setMode(mode);
+  setMode(mode);
+  for (const el of document.querySelectorAll(".filters-card, .bento")) {
+    el.classList.remove("swap");
+    void el.offsetWidth; // chạy lại hiệu ứng
+    el.classList.add("swap");
+  }
 }
 
 /** Lời chào và ngày hôm nay ở đầu trang. */
@@ -72,6 +81,9 @@ bindResultActions({
   onFav: renderStats,
 });
 bindTrio(onPicked);
+bindListDialog();
+$("listBtn").addEventListener("click", openList);
+$("statPoolBtn").addEventListener("click", openList);
 bindLists(refreshWheel);
 
 renderGreeting();

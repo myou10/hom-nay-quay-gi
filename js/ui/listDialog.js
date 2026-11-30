@@ -1,0 +1,74 @@
+// Khung "Xem toàn bộ danh sách": hiện mọi lựa chọn hợp bộ lọc đang chọn,
+// kể cả những món không nằm trên vòng quay (vòng quay chỉ hiện tối đa 10 ô).
+
+import { $, esc } from "../utils/dom.js";
+import { mapsUrl } from "../utils/maps.js";
+import { state } from "../core/state.js";
+import { filteredItems } from "../core/catalog.js";
+import { PRICE, MEAL, PLACE_TYPE, AREA } from "../data/labels.js";
+
+/** Bỏ dấu tiếng Việt để tìm "pho" cũng ra "Phở". */
+function plain(text) {
+  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+}
+
+function tagsHtml(item) {
+  const tags = [PRICE[item.price]];
+  if (state.mode === "an") {
+    if (item.meals) tags.push([...item.meals].map((m) => MEAL[m]).join(" · "));
+    if (item.area) tags.push("Gợi ý khu " + item.area);
+    if (item.rainy) tags.push("Hợp trời mưa");
+  } else {
+    if (item.area) tags.push(AREA[item.area]);
+    else if (!item.custom) tags.push("Có ở nhiều quận");
+    if (item.types?.length) tags.push(item.types.map((t) => PLACE_TYPE[t]).join(" · "));
+    tags.push(item.indoor ? "Trong nhà" : "Ngoài trời");
+  }
+  return tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("");
+}
+
+function itemHtml(item, onWheel) {
+  const banned = state.ban.includes(item.name);
+  const marks = (onWheel.has(item.name) ? "🎡 " : "") + (state.fav.includes(item.name) ? "⭐ " : "");
+  return `<li class="li ${banned ? "banned" : ""}">
+    <div>
+      <p class="li-name">${marks}${esc(item.name)}${banned ? " · Đã loại" : ""}</p>
+      <p class="li-desc">${esc(item.desc)}</p>
+      <div class="tags">${tagsHtml(item)}</div>
+    </div>
+    <a class="btn" href="${mapsUrl(item, state.mode)}" target="_blank" rel="noopener">Google Maps</a>
+  </li>`;
+}
+
+function render() {
+  const search = plain($("listSearch").value.trim());
+  const items = filteredItems({ includeBanned: $("listShowBanned").checked })
+    .filter((x) => !search || plain(x.name).includes(search))
+    .sort((a, b) => a.name.localeCompare(b.name, "vi"));
+  const onWheel = new Set(state.slots.map((x) => x.name));
+  const unit = state.mode === "an" ? "món" : "địa điểm";
+
+  $("listMode").textContent = (state.mode === "an" ? "Ăn gì" : "Đi đâu") + " · theo bộ lọc đang chọn";
+  $("listTitle").textContent = `${items.length} ${unit}`;
+  $("listItems").innerHTML = items.length
+    ? items.map((x) => itemHtml(x, onWheel)).join("")
+    : `<li class="li-empty">${search ? "Không tìm thấy tên này." : "Không có lựa chọn nào hợp bộ lọc. Thử nới bộ lọc ra nhé."}</li>`;
+}
+
+export function openList() {
+  $("listSearch").value = "";
+  render();
+  $("listDialog").showModal();
+  $("listItems").scrollTop = 0;
+}
+
+export function bindListDialog() {
+  const dialog = $("listDialog");
+  $("listClose").addEventListener("click", () => dialog.close());
+  // Bấm ra vùng tối bên ngoài khung thì đóng
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  $("listSearch").addEventListener("input", render);
+  $("listShowBanned").addEventListener("change", render);
+}

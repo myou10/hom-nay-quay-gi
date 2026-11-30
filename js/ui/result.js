@@ -4,6 +4,7 @@ import { $, esc } from "../utils/dom.js";
 import { state, persist } from "../core/state.js";
 import { PRICE, AREA } from "../data/labels.js";
 import { TEXTS } from "../data/texts.js";
+import { mapsUrl } from "../utils/maps.js";
 import { toast } from "./toast.js";
 
 function tagsHtml(item) {
@@ -13,14 +14,10 @@ function tagsHtml(item) {
     if (item.rainy) tags.push(`<span class="tag r">Hợp trời mưa</span>`);
   } else {
     if (item.area) tags.push(`<span class="tag">${AREA[item.area]}</span>`);
+    else if (!item.custom) tags.push(`<span class="tag">Có ở nhiều quận</span>`);
     tags.push(item.indoor ? `<span class="tag r">Trong nhà</span>` : `<span class="tag">Ngoài trời</span>`);
   }
   return tags.join("");
-}
-
-function mapsUrl(item) {
-  const query = encodeURIComponent(item.name + TEXTS[state.mode].mapsSuffix);
-  return `https://www.google.com/maps/search/?api=1&query=${query}`;
 }
 
 /** Hiện một kết quả trong vé. */
@@ -33,7 +30,7 @@ export function showResult(item) {
     <p class="desc">${esc(item.desc)}</p>
     <div class="tags">${tagsHtml(item)}</div>
     <div class="acts">
-      <a class="btn p" href="${mapsUrl(item)}" target="_blank" rel="noopener">Mở Google Maps</a>
+      <a class="btn p" href="${mapsUrl(item, state.mode)}" target="_blank" rel="noopener">Mở Google Maps</a>
       <button class="btn" data-action="fav">${isFav ? "💛 Bỏ thích" : "🤍 Thích (ra nhiều hơn)"}</button>
       <button class="btn" data-action="ban">Không bao giờ ra nữa</button>
       <button class="btn" data-action="copy">Sao chép gửi nhóm</button>

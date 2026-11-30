@@ -85,9 +85,8 @@ button, select, input { font: inherit; font-size: 16px; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
-/* Chuyển tab mượt (trình duyệt hỗ trợ View Transitions) */
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+/* Chuyển tab: nội dung đổi ngay, rồi hiện dần lên (class .swap do js/main.js gắn vào) */
+@keyframes swap-in { from { opacity: 0; translate: 0 8px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .swap.swap { animation: swap-in .3s ease; } /* viết 2 lần để thắng hiệu ứng "rise" lúc mở trang */
 }
