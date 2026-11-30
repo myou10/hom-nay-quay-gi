@@ -42,7 +42,8 @@ js/
     toast.js            Thông báo nhỏ
   utils/
     dom.js              Hàm tiện ích: lấy phần tử, thoát ký tự HTML
-    maps.js             Tạo link Google Maps cho một lựa chọn
+    maps.js             Tạo link Google Maps: theo tên, quanh bạn (~10 km), quanh một địa điểm
+    location.js         Xin vị trí khi người dùng bấm "Dùng vị trí của tôi" (chỉ giữ trong lúc mở trang)
 ```
 
 ## Muốn sửa gì thì mở file nào
@@ -51,7 +52,8 @@ js/
 |---|---|
 | Thêm / sửa / xoá món ăn | `js/data/foods.js` |
 | Thêm / sửa / xoá địa điểm, sửa gợi ý "làm gì ở đây" | `js/data/places.js` |
-| Thêm / sửa / xoá hoạt động (karaoke, deeptalk, workshop...) | `js/data/activities.js` |
+| Thêm / sửa / xoá hoạt động (karaoke, deeptalk, workshop...), sửa từ khoá tìm chỗ gần bạn (`nearby`) | `js/data/activities.js` |
+| Đổi các loại quán ăn gợi ý quanh địa điểm (Việt, Hàn, Thái...) | `FOOD_NEAR` trong `js/data/labels.js` |
 | Thêm khu vực, kiểu địa điểm, nhóm hoạt động, mức giá | `js/data/labels.js` |
 | Đổi tiêu đề, câu chữ theo tab, câu bé thỏ nói | `js/data/texts.js` |
 | Đổi màu, độ dày viền, font | `styles/theme.css` |

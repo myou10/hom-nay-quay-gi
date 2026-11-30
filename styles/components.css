@@ -210,6 +210,21 @@
 .todo { margin: 0 0 16px; padding-left: 22px; }
 .todo li { margin: 2px 0; }
 .todo li::marker { color: var(--accent-dark); }
+
+/* "Làm ở đâu gần bạn" / "Ăn gì gần đây": hàng nút mở Google Maps */
+.nearby { margin: 0 0 16px; }
+.chips-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 6px; }
+.chip-link {
+  min-height: 38px; padding: 0 14px; display: inline-flex; align-items: center;
+  border: 2px solid var(--outline); border-radius: 999px; background: var(--sky);
+  color: inherit; text-decoration: none; font-size: 14px; font-weight: 700;
+}
+.chip-link:hover { background: var(--pink-soft); }
+.loc-note { margin: 0; font-size: 13px; color: var(--soft); }
+.link-btn {
+  border: 0; background: none; padding: 0; cursor: pointer;
+  font: inherit; font-weight: 700; color: var(--accent-dark); text-decoration: underline;
+}
 .empty { color: var(--soft); margin: 6px 0 0; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
 .tag {

@@ -42,7 +42,7 @@ function itemHtml(item, onWheel) {
       ${item.todo?.length ? `<p class="li-todo">✨ ${esc(item.todo.join(" · "))}</p>` : ""}
       <div class="tags">${tagsHtml(item)}</div>
     </div>
-    ${state.mode !== "lam" || item.query ? `<a class="btn" href="${mapsUrl(item, state.mode)}" target="_blank" rel="noopener">Google Maps</a>` : ""}
+    ${state.mode !== "lam" || item.nearby?.length ? `<a class="btn" href="${mapsUrl(item, state.mode)}" target="_blank" rel="noopener">Google Maps</a>` : ""}
   </li>`;
 }
 

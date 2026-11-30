@@ -1,12 +1,37 @@
-// Tạo link tìm kiếm Google Maps cho một lựa chọn.
+// Tạo link tìm kiếm Google Maps. Không cần khoá API, không tốn phí:
+// link chỉ mở trang Google Maps với từ khoá và khu vực đã chọn sẵn.
 
 import { TEXTS } from "../data/texts.js";
 
+const SEARCH = "https://www.google.com/maps/search/";
+
+/** Mức zoom 13 hiển thị vùng khoảng 10 km quanh tâm bản đồ. */
+const ZOOM_10KM = 13;
+
+const searchLink = (text) => `${SEARCH}?api=1&query=${encodeURIComponent(text)}`;
+
 /**
- * Nếu lựa chọn có `query` (hoạt động có ở nhiều nơi như karaoke) thì tìm chỗ gần bạn,
- * còn lại tìm theo tên kèm hậu tố của tab (" gần đây" / " TP.HCM").
+ * Link cho một lựa chọn (nút "Mở Google Maps" và khung danh sách).
+ * Hoạt động có từ khoá tìm chỗ (nearby) thì tìm chỗ gần đây, còn lại tìm theo tên
+ * kèm hậu tố của tab (" gần đây" / " TP.HCM").
  */
 export function mapsUrl(item, mode) {
-  const text = item.query ? item.query + " gần đây" : item.name + TEXTS[mode].mapsSuffix;
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(text)}`;
+  if (item.nearby?.length) return searchLink(item.nearby[0] + " gần đây");
+  return searchLink(item.name + TEXTS[mode].mapsSuffix);
+}
+
+/**
+ * Tìm `query` quanh người dùng.
+ * Có vị trí: mở bản đồ đặt tâm tại vị trí đó, vùng khoảng 10 km.
+ * Chưa có: để Google tự đoán "gần đây" theo vị trí của trình duyệt.
+ */
+export function nearbyUrl(query, coords) {
+  if (!coords) return searchLink(query + " gần đây");
+  const at = `@${coords.lat.toFixed(5)},${coords.lng.toFixed(5)},${ZOOM_10KM}z`;
+  return `${SEARCH}${encodeURIComponent(query)}/${at}`;
+}
+
+/** Tìm `query` quanh một địa điểm, ví dụ "nhà hàng Hàn Quốc gần Dinh Độc Lập, TP.HCM". */
+export function nearPlaceUrl(query, placeName) {
+  return searchLink(`${query} gần ${placeName}, TP.HCM`);
 }

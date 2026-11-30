@@ -22,6 +22,16 @@ export const ACT_CAT = {
 /** Đi với ai (dùng trong trường `who` của activities.js) */
 export const WHO = { mot: "Một mình", hendo: "Hẹn hò", nhom: "Nhóm bạn" };
 
+/** Loại quán ăn gợi ý quanh một địa điểm ở tab Đi đâu: [nhãn nút, từ khoá tìm trên Google Maps] */
+export const FOOD_NEAR = [
+  ["🍜 Việt", "quán ăn Việt Nam"],
+  ["🍲 Hàn", "nhà hàng Hàn Quốc"],
+  ["🌶️ Thái", "nhà hàng Thái"],
+  ["🍣 Nhật", "nhà hàng Nhật"],
+  ["🍢 Ăn vặt", "quán ăn vặt"],
+  ["☕ Cafe", "quán cà phê"],
+];
+
 /** Khu vực (dùng trong trường `area` của places.js) */
 export const AREA = {
   tt: "Trung tâm Q1, Q3", cl: "Q4, Q5, Q6", tb: "Q10, Q11, Tân Bình, Tân Phú",
