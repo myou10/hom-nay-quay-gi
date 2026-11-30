@@ -1,8 +1,8 @@
-// Hàng chip bộ lọc (Ngân sách, Bữa / Kiểu, Khu vực, Tuỳ chọn).
+// Hàng chip bộ lọc (Ngân sách, Bữa / Kiểu, Khu vực / Nhóm, Đi với, Tuỳ chọn).
 
 import { $ } from "../utils/dom.js";
 import { state, persist, currentFilters } from "../core/state.js";
-import { PRICE, MEAL, PLACE_TYPE, AREA } from "../data/labels.js";
+import { PRICE, MEAL, PLACE_TYPE, AREA, ACT_CAT, WHO } from "../data/labels.js";
 import { TEXTS } from "../data/texts.js";
 
 /** Một hàng chip; key là tên trường trong bộ lọc (price, meal, type, area). */
@@ -23,9 +23,12 @@ export function renderFilters() {
 
   if (state.mode === "an") {
     html += chipRow("Bữa", "meal", [["all", "Bữa nào cũng được"], ...Object.entries(MEAL)]);
-  } else {
+  } else if (state.mode === "di") {
     html += chipRow("Kiểu", "type", [["all", "Gì cũng được"], ...Object.entries(PLACE_TYPE)]);
     html += chipRow("Khu vực", "area", [["all", "Khắp Sài Gòn"], ...Object.entries(AREA)]);
+  } else {
+    html += chipRow("Nhóm", "cat", [["all", "Gì cũng được"], ...Object.entries(ACT_CAT)]);
+    html += chipRow("Đi với", "who", [["all", "Ai cũng được"], ...Object.entries(WHO)]);
   }
 
   html += `<div class="row"><b>Tuỳ chọn</b>

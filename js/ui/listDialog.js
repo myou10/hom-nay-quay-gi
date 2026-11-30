@@ -5,7 +5,8 @@ import { $, esc } from "../utils/dom.js";
 import { mapsUrl } from "../utils/maps.js";
 import { state } from "../core/state.js";
 import { filteredItems } from "../core/catalog.js";
-import { PRICE, MEAL, PLACE_TYPE, AREA } from "../data/labels.js";
+import { PRICE, MEAL, PLACE_TYPE, AREA, ACT_CAT, WHO } from "../data/labels.js";
+import { TEXTS } from "../data/texts.js";
 
 /** Bỏ dấu tiếng Việt để tìm "pho" cũng ra "Phở". */
 function plain(text) {
@@ -18,11 +19,15 @@ function tagsHtml(item) {
     if (item.meals) tags.push([...item.meals].map((m) => MEAL[m]).join(" · "));
     if (item.area) tags.push("Gợi ý khu " + item.area);
     if (item.rainy) tags.push("Hợp trời mưa");
-  } else {
+  } else if (state.mode === "di") {
     if (item.area) tags.push(AREA[item.area]);
     else if (!item.custom) tags.push("Có ở nhiều quận");
     if (item.types?.length) tags.push(item.types.map((t) => PLACE_TYPE[t]).join(" · "));
     tags.push(item.indoor ? "Trong nhà" : "Ngoài trời");
+  } else {
+    if (item.cat) tags.push(ACT_CAT[item.cat]);
+    if (item.who?.length) tags.push(item.who.map((w) => WHO[w]).join(" · "));
+    tags.push(item.indoor ? "Làm được khi mưa" : "Ngoài trời");
   }
   return tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("");
 }
@@ -34,9 +39,10 @@ function itemHtml(item, onWheel) {
     <div>
       <p class="li-name">${marks}${esc(item.name)}${banned ? " · Đã loại" : ""}</p>
       <p class="li-desc">${esc(item.desc)}</p>
+      ${item.todo?.length ? `<p class="li-todo">✨ ${esc(item.todo.join(" · "))}</p>` : ""}
       <div class="tags">${tagsHtml(item)}</div>
     </div>
-    <a class="btn" href="${mapsUrl(item, state.mode)}" target="_blank" rel="noopener">Google Maps</a>
+    ${state.mode !== "lam" || item.query ? `<a class="btn" href="${mapsUrl(item, state.mode)}" target="_blank" rel="noopener">Google Maps</a>` : ""}
   </li>`;
 }
 
@@ -46,9 +52,10 @@ function render() {
     .filter((x) => !search || plain(x.name).includes(search))
     .sort((a, b) => a.name.localeCompare(b.name, "vi"));
   const onWheel = new Set(state.slots.map((x) => x.name));
-  const unit = state.mode === "an" ? "món" : "địa điểm";
+  const unit = TEXTS[state.mode].unit;
+  const tabName = { an: "Ăn gì", di: "Đi đâu", lam: "Làm gì" }[state.mode];
 
-  $("listMode").textContent = (state.mode === "an" ? "Ăn gì" : "Đi đâu") + " · theo bộ lọc đang chọn";
+  $("listMode").textContent = tabName + " · theo bộ lọc đang chọn";
   $("listTitle").textContent = `${items.length} ${unit}`;
   $("listItems").innerHTML = items.length
     ? items.map((x) => itemHtml(x, onWheel)).join("")

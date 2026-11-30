@@ -2,7 +2,7 @@
 
 import { $, esc } from "../utils/dom.js";
 import { state, persist } from "../core/state.js";
-import { PRICE, AREA } from "../data/labels.js";
+import { PRICE, AREA, ACT_CAT, WHO } from "../data/labels.js";
 import { TEXTS } from "../data/texts.js";
 import { mapsUrl } from "../utils/maps.js";
 import { toast } from "./toast.js";
@@ -12,12 +12,28 @@ function tagsHtml(item) {
   if (state.mode === "an") {
     if (item.area) tags.push(`<span class="tag">Gợi ý khu ${esc(item.area)}</span>`);
     if (item.rainy) tags.push(`<span class="tag r">Hợp trời mưa</span>`);
-  } else {
+  } else if (state.mode === "di") {
     if (item.area) tags.push(`<span class="tag">${AREA[item.area]}</span>`);
     else if (!item.custom) tags.push(`<span class="tag">Có ở nhiều quận</span>`);
     tags.push(item.indoor ? `<span class="tag r">Trong nhà</span>` : `<span class="tag">Ngoài trời</span>`);
+  } else {
+    if (item.cat) tags.push(`<span class="tag">${ACT_CAT[item.cat]}</span>`);
+    if (item.who?.length) tags.push(`<span class="tag">${item.who.map((w) => WHO[w]).join(" · ")}</span>`);
+    tags.push(item.indoor ? `<span class="tag r">Làm được khi mưa</span>` : `<span class="tag">Ngoài trời</span>`);
   }
   return tags.join("");
+}
+
+/** Khối "Làm gì ở đây" / "Gợi ý cách làm" (chỉ hiện khi có trường todo). */
+function todoHtml(item) {
+  if (!item.todo?.length) return "";
+  return `<p class="todo-lbl">${TEXTS[state.mode].todoLabel}</p>
+    <ul class="todo">${item.todo.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+}
+
+/** Hoạt động ở tab Làm gì chỉ có nút Maps khi có từ khoá tìm (query), ví dụ "karaoke". */
+function hasMaps(item) {
+  return state.mode !== "lam" || Boolean(item.query);
 }
 
 /** Hiện một kết quả trong vé. */
@@ -29,8 +45,9 @@ export function showResult(item) {
     <p class="res">${esc(item.name)}</p>
     <p class="desc">${esc(item.desc)}</p>
     <div class="tags">${tagsHtml(item)}</div>
+    ${todoHtml(item)}
     <div class="acts">
-      <a class="btn p" href="${mapsUrl(item, state.mode)}" target="_blank" rel="noopener">Mở Google Maps</a>
+      ${hasMaps(item) ? `<a class="btn p" href="${mapsUrl(item, state.mode)}" target="_blank" rel="noopener">Mở Google Maps</a>` : ""}
       <button class="btn" data-action="fav">${isFav ? "💛 Bỏ thích" : "🤍 Thích (ra nhiều hơn)"}</button>
       <button class="btn" data-action="ban">Không bao giờ ra nữa</button>
       <button class="btn" data-action="copy">Sao chép gửi nhóm</button>

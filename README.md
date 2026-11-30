@@ -1,6 +1,7 @@
 # Sài Gòn ăn gì, đi đâu
 
-Vòng quay giúp chọn món ăn hoặc chỗ đi chơi ở TP.HCM.
+Vòng quay giúp chọn món ăn, chỗ đi chơi hoặc việc để làm ở TP.HCM.
+Ba tab: **Ăn gì** (món ăn), **Đi đâu** (địa điểm, kèm gợi ý làm gì ở đó), **Làm gì** (hoạt động không cần địa điểm cụ thể).
 
 Web: https://myou10.github.io/saigon-an-gi-di-dau/
 
@@ -19,8 +20,9 @@ js/
   main.js               Điểm khởi động, nối các phần lại với nhau
   data/                 DỮ LIỆU (chỉ chứa dữ liệu, không có logic)
     foods.js            Danh sách món ăn
-    places.js           Danh sách địa điểm
-    labels.js           Nhãn cho mã giá, bữa, kiểu, khu vực
+    places.js           Danh sách địa điểm, mỗi chỗ có gợi ý "làm gì ở đây" (todo)
+    activities.js       Danh sách hoạt động cho tab Làm gì (deeptalk, workshop, quay TikTok...)
+    labels.js           Nhãn cho mã giá, bữa, kiểu, khu vực, nhóm hoạt động, đi với ai
     texts.js            Câu chữ theo tab, lời chào, câu bé thỏ nói
   core/                 LOGIC (không đụng tới giao diện)
     state.js            Trạng thái chung: tab, bộ lọc, thích, loại, lịch sử
@@ -48,8 +50,9 @@ js/
 | Muốn | Mở file |
 |---|---|
 | Thêm / sửa / xoá món ăn | `js/data/foods.js` |
-| Thêm / sửa / xoá địa điểm (hoạt động có ở nhiều quận: để `area: ""` và thêm `query`) | `js/data/places.js` |
-| Thêm khu vực, kiểu địa điểm, mức giá | `js/data/labels.js` |
+| Thêm / sửa / xoá địa điểm, sửa gợi ý "làm gì ở đây" | `js/data/places.js` |
+| Thêm / sửa / xoá hoạt động (karaoke, deeptalk, workshop...) | `js/data/activities.js` |
+| Thêm khu vực, kiểu địa điểm, nhóm hoạt động, mức giá | `js/data/labels.js` |
 | Đổi tiêu đề, câu chữ theo tab, câu bé thỏ nói | `js/data/texts.js` |
 | Đổi màu, độ dày viền, font | `styles/theme.css` |
 | Sửa hình bé thỏ | khối `<svg class="mascot">` trong `index.html` |

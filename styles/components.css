@@ -139,6 +139,7 @@
 .li.banned { opacity: .6; }
 .li-name { margin: 0; font-weight: 800; }
 .li-desc { margin: 2px 0 8px; font-size: 14px; color: var(--soft); }
+.li-todo { margin: -4px 0 8px; font-size: 13px; }
 .li .tags { margin: 0; }
 .li .tag { font-size: 12px; padding: 2px 10px; }
 .li .btn { flex: none; }
@@ -204,6 +205,11 @@
   margin: 6px 0 8px; text-wrap: balance;
 }
 .desc { margin: 0 0 12px; }
+/* "Làm gì ở đây" / "Gợi ý cách làm" */
+.todo-lbl { margin: 0 0 4px; font-weight: 800; }
+.todo { margin: 0 0 16px; padding-left: 22px; }
+.todo li { margin: 2px 0; }
+.todo li::marker { color: var(--accent-dark); }
 .empty { color: var(--soft); margin: 6px 0 0; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
 .tag {
@@ -280,5 +286,5 @@ summary { cursor: pointer; font-weight: 800; min-height: 44px; display: flex; al
   .li { flex-direction: column; align-items: stretch; }
   .li .btn { justify-content: center; }
   .tabs { width: 100%; }
-  .tab { flex: 1; }
+  .tab { flex: 1; padding: 0 8px; font-size: 14px; }
 }

@@ -13,6 +13,15 @@ export const PLACE_TYPE = {
   ngoai: "Ngoài trời", dem: "Về đêm", xa: "Đi xa",
 };
 
+/** Nhóm hoạt động (dùng trong trường `cat` của activities.js) */
+export const ACT_CAT = {
+  sangtao: "🎨 Sáng tạo", kyniem: "📸 Ghi lại kỷ niệm", ketnoi: "💬 Kết nối",
+  vandong: "🚶 Vận động, khám phá", thugian: "🌿 Thư giãn",
+};
+
+/** Đi với ai (dùng trong trường `who` của activities.js) */
+export const WHO = { mot: "Một mình", hendo: "Hẹn hò", nhom: "Nhóm bạn" };
+
 /** Khu vực (dùng trong trường `area` của places.js) */
 export const AREA = {
   tt: "Trung tâm Q1, Q3", cl: "Q4, Q5, Q6", tb: "Q10, Q11, Tân Bình, Tân Phú",

@@ -39,7 +39,7 @@ export function mascotSpinning() {
 }
 
 export function mascotPicked(item) {
-  say(TEXTS[state.mode].mascotPicked(item.name));
+  say(TEXTS[state.mode].mascotPicked(item.name, item));
   setMood("happy");
 }
 

@@ -30,11 +30,12 @@ function onPicked(item) {
   renderStats();
 }
 
-/** Chuyển giữa tab "Ăn gì" và "Đi đâu". */
+const MODES = ["an", "di", "lam"];
+
+/** Chuyển giữa tab "Ăn gì", "Đi đâu" và "Làm gì". */
 function setMode(mode) {
   state.mode = mode;
-  $("t-an").setAttribute("aria-selected", mode === "an");
-  $("t-di").setAttribute("aria-selected", mode === "di");
+  for (const m of MODES) $("t-" + m).setAttribute("aria-selected", m === mode);
   $("title").textContent = TEXTS[mode].title;
   showPlaceholder();
   mascotIdle();
@@ -67,8 +68,7 @@ function renderGreeting() {
   $("today").textContent = date.charAt(0).toUpperCase() + date.slice(1);
 }
 
-$("t-an").addEventListener("click", () => switchMode("an"));
-$("t-di").addEventListener("click", () => switchMode("di"));
+for (const m of MODES) $("t-" + m).addEventListener("click", () => switchMode(m));
 $("spin").addEventListener("click", () => {
   if (!state.slots.length) return;
   mascotSpinning();

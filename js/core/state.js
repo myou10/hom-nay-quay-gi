@@ -13,13 +13,14 @@ function mealByHour(hour) {
 }
 
 export const state = {
-  /** "an" = tab Ăn gì, "di" = tab Đi đâu */
+  /** "an" = tab Ăn gì, "di" = tab Đi đâu, "lam" = tab Làm gì */
   mode: "an",
 
   /** Bộ lọc riêng cho từng tab. "all" nghĩa là không lọc. */
   filters: {
     an: { price: "all", meal: mealByHour(new Date().getHours()), rain: false },
     di: { price: "all", type: "all", area: "all", rain: false },
+    lam: { price: "all", cat: "all", who: "all", rain: false },
   },
 
   // ----- Dữ liệu người dùng, được lưu lại giữa các lần mở trang -----
@@ -29,8 +30,8 @@ export const state = {
   ban: load("ban", []),
   /** Lịch sử kết quả gần nhất, mới nhất đứng đầu */
   hist: load("hist", []),
-  /** Món/chỗ người dùng tự thêm: { an: [{n, p}], di: [{n, p}] } */
-  custom: load("custom", { an: [], di: [] }),
+  /** Mục người dùng tự thêm: { an: [{n, p}], di: [...], lam: [...] } */
+  custom: { an: [], di: [], lam: [], ...load("custom", {}) },
   /** Bật thì các kết quả vừa ra gần đây sẽ ít ra lại */
   noRepeat: load("norep", true),
   /** Tổng số lần đã chốt được kết quả (vòng quay + bốc 3) */
