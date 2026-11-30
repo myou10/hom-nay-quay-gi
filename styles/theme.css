@@ -1,0 +1,39 @@
+/* Màu sắc, font chữ và kiểu nền chung cho toàn trang.
+   Muốn đổi màu chủ đạo: chỉ sửa các biến trong :root. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffd43b, #1b1510);
+  --card: light-dark(#fff8e6, #2a2119);
+  --ink: light-dark(#1f1a14, #fbeed2);
+  --soft: light-dark(#5b4a33, #cdb99a);
+  --red: #e2361f;
+  --red-dark: #8f1d0e;
+  --yel: #ffc21a;
+  --cream: #fff3d6;
+  --line: light-dark(#1f1a14, #5a4a38);
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 "Be Vietnam Pro", system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  line-height: 1.05;
+  font-weight: 900;
+  margin: 0 0 6px;
+  text-wrap: balance;
+  letter-spacing: -.02em;
+}
+
+button, select, input { font: inherit; font-size: 16px; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }

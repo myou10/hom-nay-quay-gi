@@ -1,0 +1,22 @@
+/* Bố cục trang: khung ngoài, chia cột vòng quay / cột kết quả, responsive. */
+.band {
+  padding: clamp(20px, 3.5vw, 48px) max(5vw, 16px);
+  max-width: 1240px;
+  margin: auto;
+}
+.sub { margin: 0 0 18px; color: var(--soft); }
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 40px);
+  align-items: start;
+}
+.side { display: grid; gap: 14px; }
+
+.note { font-size: 13px; color: var(--soft); margin-top: 20px; }
+
+/* Điện thoại / tablet: xếp chồng thành 1 cột */
+@media (max-width: 820px) {
+  .main { grid-template-columns: minmax(0, 1fr); }
+}

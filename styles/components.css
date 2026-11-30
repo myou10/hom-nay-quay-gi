@@ -1,0 +1,122 @@
+/* Kiểu cho từng thành phần giao diện. Mỗi khối có tiêu đề để dễ tìm. */
+
+/* ---------- Tab "Ăn gì / Đi đâu" ---------- */
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.tab {
+  min-height: 48px; padding: 0 22px;
+  border: 2.5px solid var(--line); border-radius: 999px;
+  background: var(--card); font-weight: 800;
+}
+.tab[aria-selected=true] { background: var(--red); color: #fff; border-color: var(--red); }
+
+/* ---------- Bộ lọc dạng chip ---------- */
+.filters { display: grid; gap: 8px; margin-bottom: 18px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.row b { font-size: 13px; font-weight: 700; color: var(--soft); width: 5.6em; flex: none; }
+.chip {
+  min-height: 40px; padding: 0 14px;
+  border: 2px solid var(--line); border-radius: 999px;
+  background: transparent; font-size: 15px; font-weight: 500;
+}
+.chip[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* ---------- Vòng quay ---------- */
+.wheelbox { position: relative; max-width: 520px; width: 100%; margin: auto; }
+.wheel {
+  width: 100%; height: auto; display: block;
+  filter: drop-shadow(0 10px 0 rgba(0, 0, 0, .18));
+}
+#w { transform-origin: 200px 200px; transition: transform 4.2s cubic-bezier(.15, .7, .1, 1); }
+/* Kim chỉ: kích thước cố định, không chặn cú bấm chuột */
+.pin {
+  position: absolute; left: 50%; top: -6px; translate: -50% 0;
+  width: 34px; height: 44px; z-index: 2; pointer-events: none;
+}
+.spin {
+  display: block; width: 100%; max-width: 520px; margin: 16px auto 0; min-height: 60px;
+  border: 0; border-radius: 16px; background: var(--red); color: #fff;
+  font-size: 22px; font-weight: 900; box-shadow: 0 6px 0 var(--red-dark);
+}
+.spin:active { translate: 0 3px; box-shadow: 0 3px 0 var(--red-dark); }
+.spin:disabled { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { #w { transition-duration: .4s; } }
+
+/* ---------- Vé kết quả ---------- */
+.ticket {
+  background: var(--card); border: 2.5px solid var(--line);
+  border-radius: 18px; padding: 20px 22px; position: relative;
+}
+.ticket::before, .ticket::after {
+  content: ""; position: absolute; top: 50%; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--bg); border: 2.5px solid var(--line); translate: 0 -50%;
+}
+.ticket::before { left: -13px; clip-path: inset(0 0 0 50%); }
+.ticket::after { right: -13px; clip-path: inset(0 50% 0 0); }
+.lbl { font-size: 13px; font-weight: 700; color: var(--soft); margin: 0; }
+.res {
+  font-size: clamp(28px, 4vw, 40px); font-weight: 900; line-height: 1.08;
+  margin: 4px 0 8px; text-wrap: balance;
+}
+.desc { margin: 0 0 10px; }
+.empty { color: var(--soft); margin: 6px 0 0; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.tag {
+  font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  background: var(--yel); color: #1f1a14; white-space: nowrap;
+}
+.tag.r { background: var(--red); color: #fff; }
+
+/* ---------- Nút dùng chung ---------- */
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  min-height: 44px; padding: 0 16px; border-radius: 12px;
+  border: 2px solid var(--line); background: transparent;
+  font-weight: 700; font-size: 15px;
+  display: inline-flex; align-items: center; text-decoration: none; color: inherit;
+}
+.btn.p { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* ---------- Khung phụ (bốc 3, lịch sử) ---------- */
+.panel { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+.panel h2 { font-size: 18px; margin: 0 0 4px; font-weight: 800; }
+.panel p { margin: 0 0 10px; color: var(--soft); font-size: 15px; }
+
+/* ---------- Bốc 3 lựa chọn ---------- */
+.trio { display: grid; gap: 8px; margin-top: 10px; }
+.opt {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 12px; background: var(--bg); font-weight: 700;
+}
+.opt.out { opacity: .4; text-decoration: line-through; }
+.opt.win { background: var(--red); color: #fff; }
+
+/* ---------- Lịch sử & quản lý danh sách ---------- */
+.hist { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.hist li { font-size: 13px; padding: 3px 10px; border: 1.5px solid var(--line); border-radius: 999px; }
+.hist li.empty { border: 0; padding: 0; }
+details { margin-top: 4px; }
+summary { cursor: pointer; font-weight: 800; min-height: 44px; display: flex; align-items: center; }
+.add { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.add input {
+  flex: 1 1 180px; min-height: 44px; padding: 0 12px;
+  border: 2px solid var(--line); border-radius: 10px; background: var(--bg);
+}
+.add select { min-height: 44px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); padding: 0 8px; }
+.mini { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.mini button {
+  min-height: 36px; font-size: 14px; padding: 0 10px;
+  border: 1.5px solid var(--line); border-radius: 999px; background: transparent;
+}
+
+/* ---------- Thông báo nhỏ ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 24px; translate: -50% 0;
+  background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px;
+  font-weight: 700; opacity: 0; transition: opacity .25s; pointer-events: none;
+}
+.toast.on { opacity: 1; }
+
+@media (max-width: 600px) {
+  .row b { width: 100%; }
+  .ticket::before, .ticket::after { display: none; }
+}
