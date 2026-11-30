@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sài Gòn ăn gì, đi đâu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vui, đường phố, nói chuyện như bạn bè rủ đi ăn
+   IDEA: tấm vé số / biển hiệu quán vỉa hè Sài Gòn — vòng quay như vòng quay xổ số
+   PICTURE: vòng quay lớn đỏ-vàng-kem với kim chỉ, kết quả in như tấm vé
+   COLOUR and TYPE: nền vàng biển hiệu, đỏ ghế nhựa, mực nâu đen; Be Vietnam Pro 900/500
+   LAYOUT: tiêu đề nhỏ, tab, bộ lọc chip; vòng quay trái, vé kết quả phải; xếp chồng trên điện thoại */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd43b,#1b1510);--card:light-dark(#fff8e6,#2a2119);--ink:light-dark(#1f1a14,#fbeed2);
+--soft:light-dark(#5b4a33,#cdb99a);--red:#e2361f;--yel:#ffc21a;--cream:#fff3d6;--line:light-dark(#1f1a14,#5a4a38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;font-weight:900;margin:0 0 6px;text-wrap:balance;letter-spacing:-.02em}
+.sub{margin:0 0 18px;color:var(--soft)}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tab{min-height:48px;padding:0 22px;border:2.5px solid var(--line);border-radius:999px;background:var(--card);font-weight:800}
+.tab[aria-selected=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.filters{display:grid;gap:8px;margin-bottom:18px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row b{font-size:13px;font-weight:700;color:var(--soft);width:5.6em;flex:none}
+.chip{min-height:40px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:transparent;font-size:15px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.wheelbox{position:relative;max-width:520px;width:100%;margin:auto}
+.wheelbox svg{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 0 rgba(0,0,0,.18))}
+#w{transform-origin:200px 200px;transition:transform 4.2s cubic-bezier(.15,.7,.1,1)}
+.pin{position:absolute;left:50%;top:-6px;translate:-50% 0;width:34px;height:44px;z-index:2}
+.spin{display:block;width:100%;max-width:520px;margin:16px auto 0;min-height:60px;border:0;border-radius:16px;background:var(--red);color:#fff;font-size:22px;font-weight:900;box-shadow:0 6px 0 #8f1d0e}
+.spin:active{translate:0 3px;box-shadow:0 3px 0 #8f1d0e}
+.spin:disabled{opacity:.6}
+.side{display:grid;gap:14px}
+.ticket{background:var(--card);border:2.5px solid var(--line);border-radius:18px;padding:20px 22px;position:relative}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2.5px solid var(--line);translate:0 -50%}
+.ticket::before{left:-13px;clip-path:inset(0 0 0 50%)}.ticket::after{right:-13px;clip-path:inset(0 50% 0 0)}
+.lbl{font-size:13px;font-weight:700;color:var(--soft);margin:0}
+.res{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.08;margin:4px 0 8px;text-wrap:balance}
+.desc{margin:0 0 10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--yel);color:#1f1a14;white-space:nowrap}
+.tag.r{background:var(--red);color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:transparent;font-weight:700;font-size:15px;display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{color:var(--soft);margin:6px 0 0}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 18px}
+.panel h2{font-size:18px;margin:0 0 4px;font-weight:800}
+.panel p{margin:0 0 10px;color:var(--soft);font-size:15px}
+.trio{display:grid;gap:8px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg);font-weight:700}
+.opt.out{opacity:.4;text-decoration:line-through}
+.opt.win{background:var(--red);color:#fff}
+.hist{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.hist li{font-size:13px;padding:3px 10px;border:1.5px solid var(--line);border-radius:999px}
+details{margin-top:4px}summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.add{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.add input{flex:1 1 180px;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+.add select{min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px}
+.mini{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.mini button{min-height:36px;font-size:14px;padding:0 10px;border:1.5px solid var(--line);border-radius:999px;background:transparent}
+.note{font-size:13px;color:var(--soft);margin-top:20px}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row b{width:100%}.ticket::before,.ticket::after{display:none}}
+@media(prefers-reduced-motion:reduce){#w{transition-duration:.4s}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1 id="title">Sài Gòn, hôm nay ăn gì?</h1>
+  <p class="sub">Chọn bộ lọc, bấm quay, rồi cứ thế mà đi. Hết cảnh "ăn gì cũng được".</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-an" aria-selected="true">Ăn gì</button>
+    <button class="tab" role="tab" id="t-di" aria-selected="false">Đi đâu</button>
+  </div>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="main">
+    <div>
+      <div class="wheelbox">
+        <svg class="pin" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 42 L3 12 A15 15 0 1 1 31 12 Z" fill="#1f1a14"/><circle cx="17" cy="14" r="6" fill="#ffc21a"/></svg>
+        <svg viewBox="0 0 400 400" role="img" aria-label="Vòng quay"><circle cx="200" cy="200" r="198" fill="#1f1a14"/><g id="w"></g><circle cx="200" cy="200" r="30" fill="#1f1a14"/><circle cx="200" cy="200" r="20" fill="#ffc21a"/></svg>
+      </div>
+      <button class="spin" id="spin">QUAY!</button>
+    </div>
+
+    <div class="side">
+      <div class="ticket" aria-live="polite">
+        <p class="lbl" id="rlbl">Kết quả</p>
+        <div id="result"><p class="res">Bấm quay đi</p><p class="empty">Vòng quay đang có <span id="cnt">0</span> lựa chọn hợp bộ lọc.</p></div>
+      </div>
+
+      <div class="panel">
+        <h2>Đi nhóm, không ai chịu chọn?</h2>
+        <p>Bốc 3 lựa chọn, mỗi người lần lượt loại một cái. Cái còn lại là chốt.</p>
+        <button class="btn p" id="trioBtn">Bốc 3 lựa chọn</button>
+        <div class="trio" id="trio" style="margin-top:10px"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Gần đây đã ra</h2>
+        <ul class="hist" id="hist"></ul>
+        <details>
+          <summary>Thêm món / chỗ của bạn, quản lý danh sách</summary>
+          <div class="add">
+            <input id="newName" placeholder="Ví dụ: Bún mắm cô Ba đầu hẻm" maxlength="60">
+            <select id="newP" aria-label="Mức giá"><option value="1">Dưới 50k</option><option value="2" selected>50–150k</option><option value="3">Trên 150k</option></select>
+            <button class="btn p" id="addBtn">Thêm</button>
+          </div>
+          <p class="lbl">Bạn tự thêm</p><div class="mini" id="customs"></div>
+          <p class="lbl">Đã loại (bấm để trả lại)</p><div class="mini" id="bans"></div>
+          <button class="btn" id="clearHist">Xoá lịch sử đã ra</button>
+        </details>
+      </div>
+    </div>
+  </div>
+  <p class="note">Danh sách là gợi ý chung về món và địa điểm quen thuộc ở TP.HCM. Giờ mở cửa và giá vé có thể thay đổi, nên kiểm tra trên Google Maps trước khi đi.</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const FOOD=[
+["Cơm tấm sườn bì chả",1,"stck",0,"Món quốc dân, sáng trưa chiều tối khuya đều có."],
+["Phở bò",2,"stck",1,"Nóng hổi, hợp nhất khi trời mưa."],
+["Hủ tiếu Nam Vang",2,"stc",1,"Nước trong, ngọt xương, thêm tôm gan."],
+["Bánh mì",1,"sxk",0,"Nhanh, rẻ, ăn trên đường cũng được."],
+["Bún bò Huế",2,"stc",1,"Cay nồng, sả thơm, có chả cua."],
+["Bánh canh cua",2,"stc",1,"Sợi dai, nước sệt, nhiều thịt cua."],
+["Bún riêu cua",1,"st",0,"Chua nhẹ, có huyết, đậu chiên."],
+["Bún thịt nướng",1,"tc",0,"Mát, nhẹ bụng cho buổi trưa nóng."],
+["Xôi mặn",1,"sk",0,"No lâu, cầm đi được."],
+["Bánh cuốn",1,"s",0,"Mỏng mềm, chấm nước mắm chả lụa."],
+["Cháo lòng",1,"sck",1,"Ấm bụng, rẻ, ăn kèm giò cháo quẩy."],
+["Bột chiên",1,"xc",0,"Giòn ngoài mềm trong. Nhiều quán ngon ở Q5, Q3.","Q5"],
+["Bánh xèo",2,"tcx",0,"Giòn rụm, cuốn rau sống chấm nước mắm."],
+["Gỏi cuốn, bò bía",1,"x",0,"Nhẹ nhàng, chấm tương đậu phộng."],
+["Bánh tráng trộn",1,"x",0,"Ăn vặt kinh điển của học sinh sinh viên."],
+["Bánh tráng nướng",1,"xck",0,"Pizza Việt, ăn tối hay khuya đều hợp."],
+["Phá lấu",1,"xc",1,"Nước cốt dừa béo, chấm bánh mì. Nổi tiếng ở Q4.","Q4"],
+["Ốc",2,"ck",0,"Rủ cả đám đi. Phố ốc Vĩnh Khánh Q4 là lựa chọn quen.","Q4"],
+["Lẩu dê",3,"ck",1,"Thuốc bắc, chao, hợp trời mưa đi nhóm."],
+["Lẩu Thái",3,"c",1,"Chua cay, hải sản, đông người càng vui."],
+["Lẩu mắm",3,"c",1,"Đậm vị miền Tây, nhiều rau."],
+["Lẩu bò",2,"ck",1,"Bình dân mà no nê."],
+["Đồ nướng vỉa hè",2,"ck",0,"Ba chỉ, bạch tuộc, nướng trên bếp than."],
+["Cơm gà xối mỡ",1,"tc",0,"Da giòn, cơm chiên đỏ."],
+["Mì Quảng",2,"st",0,"Ít nước, đậu phộng, bánh tráng mè."],
+["Bún đậu mắm tôm",2,"tc",0,"Mẹt đầy đủ, ai ngại mắm tôm thì chấm nước mắm."],
+["Cơm phần văn phòng",1,"t",0,"Chọn món theo ý, nhanh gọn."],
+["Bò lá lốt",2,"c",0,"Nướng thơm, cuốn bánh hỏi."],
+["Dimsum, sủi cảo",2,"sx",1,"Đi một vòng Chợ Lớn, Q5.","Q5"],
+["Mì vịt tiềm",2,"ck",1,"Thuốc bắc, sợi mì vàng, hợp buổi tối."],
+["Hải sản",3,"c",0,"Tôm cua ghẹ, đi đông chia tiền."],
+["Sushi, đồ Nhật",3,"tc",0,"Đổi gió, máy lạnh mát."],
+["Buffet nướng lẩu Hàn",3,"c",1,"Ăn tới no, ngồi trong nhà."],
+["Chè",1,"xck",0,"Chè thập cẩm, chè Thái, sương sa hạt lựu."],
+["Kem, sữa chua",1,"x",0,"Giải nhiệt buổi xế."],
+["Trà sữa",1,"x",0,"Kèm topping theo ý."],
+["Bánh flan, rau câu",1,"x",0,"Ngọt nhẹ, mát lạnh."],
+["Chuối nếp nướng",1,"xc",0,"Nước cốt dừa, đậu phộng rang."],
+["Cháo ếch Singapore",2,"ck",1,"Ếch kho tộ, cháo trắng nóng."],
+["Bánh bèo, bánh bột lọc",1,"x",0,"Đồ ăn vặt kiểu Huế."],
+["Súp cua",1,"sxk",1,"Sệt, có trứng bắc thảo."],
+["Hột vịt lộn",1,"xck",0,"Rau răm, muối tiêu chanh."],
+["Bò kho bánh mì",2,"s",1,"Bữa sáng đậm đà ngày mưa."],
+["Gỏi đu đủ khô bò",1,"x",0,"Chua ngọt, giòn, ăn chơi."]
+];
+const PLACES=[
+["Phố đi bộ Nguyễn Huệ","dem ngoai",1,"tt",0,"Dạo bộ, xem nhạc đường phố, ngắm toà nhà về đêm."],
+["Bưu điện Thành phố","vh",1,"tt",1,"Kiến trúc Pháp, gửi bưu thiếp cho bạn bè."],
+["Dinh Độc Lập","vh",1,"tt",1,"Di tích lịch sử, có vé tham quan."],
+["Bảo tàng Chứng tích Chiến tranh","vh",1,"tt",1,"Nặng ký nhưng đáng đi một lần."],
+["Bảo tàng Mỹ thuật TP.HCM","vh",1,"tt",1,"Toà nhà cổ đẹp, chụp ảnh rất ổn."],
+["Bảo tàng Lịch sử Việt Nam","vh",1,"tt",1,"Nằm trong khuôn viên Thảo Cầm Viên."],
+["Chợ Bến Thành","vh",1,"tt",1,"Ăn vặt, mua quà, ngắm nhịp chợ."],
+["Đường sách Nguyễn Văn Bình","chill",1,"tt",0,"Đọc sách, cà phê, cạnh Bưu điện."],
+["Chung cư 42 Nguyễn Huệ","cafe",2,"tt",1,"Cả toà nhà là quán cà phê, view phố đi bộ."],
+["Hẻm cà phê quận 3","cafe",1,"tt",1,"Lang thang hẻm nhỏ, tìm một quán yên tĩnh."],
+["Cà phê vợt","cafe",1,"bt",1,"Cà phê kiểu xưa pha bằng vợt vải."],
+["Quán board game, cà phê sách","cafe chill",2,"tt",1,"Ngồi cả buổi chiều mưa không chán."],
+["Landmark 81 SkyView","chill dem",3,"bt",1,"Ngắm cả thành phố từ trên cao."],
+["Rooftop bar ngắm thành phố","dem",3,"tt",1,"Hẹn hò, ngắm đèn sông Sài Gòn."],
+["Công viên Vinhomes Central Park","ngoai",1,"bt",0,"Bãi cỏ ven sông, chạy bộ, picnic."],
+["Thảo Cầm Viên","ngoai",1,"tt",0,"Sở thú lâu đời, nhiều cây xanh."],
+["Công viên Gia Định","ngoai",1,"bt",0,"Rộng, mát, có hồ, gần sân bay."],
+["Khu du lịch Văn Thánh","ngoai",1,"bt",0,"Ven sông, ăn uống, câu cá."],
+["Đi tàu buýt sông Waterbus","ngoai chill",1,"tt",0,"Ngắm thành phố từ sông, vé rẻ. Bến Bạch Đằng."],
+["Đi Metro số 1","chill",1,"td",1,"Bến Thành đi Suối Tiên, ngắm thành phố từ trên cao."],
+["Cầu Ánh Sao, Hồ Bán Nguyệt","dem ngoai",1,"q7",0,"Đèn đổi màu về đêm, dạo bộ quanh hồ."],
+["Hồ Con Rùa","dem chill",1,"tt",0,"Ngồi vỉa hè, ăn vặt, tán gẫu buổi tối."],
+["Phố Tây Bùi Viện","dem",2,"tt",0,"Nhộn nhịp, nhạc lớn, đông nhất về đêm."],
+["Phố ẩm thực Vĩnh Khánh","dem",2,"cl",0,"Ốc, nướng, hải sản cả con phố."],
+["Hẻm ăn vặt Hồ Thị Kỷ","dem",1,"tt",0,"Hẻm đồ ăn vặt và chợ hoa nổi tiếng."],
+["Chợ Bình Tây (Chợ Lớn)","vh",1,"cl",1,"Chợ đầu mối người Hoa, kiến trúc đẹp."],
+["Hội quán Thiên Hậu","vh",1,"cl",1,"Đền cổ ở Chợ Lớn, nhang vòng treo trần."],
+["Chùa Ngọc Hoàng","vh",1,"tt",1,"Ngôi chùa cổ yên tĩnh giữa Đa Kao."],
+["Nhà hát Thành phố","vh dem",3,"tt",1,"Xem một buổi diễn, nhớ đặt vé trước."],
+["Thư viện Khoa học Tổng hợp","chill",1,"tt",1,"Yên tĩnh, máy lạnh, làm việc hay đọc sách."],
+["Trung tâm thương mại","chill",2,"tt",1,"Mát, đủ ăn uống, xem phim. Hợp trời mưa."],
+["Rạp chiếu phim","chill dem",2,"tt",1,"Chọn suất gần nhất, tiện cho trời mưa."],
+["Rừng ngập mặn Cần Giờ","xa",2,"nt",0,"Đi trong ngày, xem khỉ, rừng đước."],
+["Địa đạo Củ Chi","xa vh",2,"nt",0,"Đi trong ngày, nên đi sáng sớm."]
+];
+const AREA={tt:"Trung tâm Q1, Q3",cl:"Q4, Q5, Q6",bt:"Bình Thạnh, Phú Nhuận, Gò Vấp",q7:"Quận 7",td:"Thủ Đức",nt:"Ngoại thành"};
+const PRICE={1:"Dưới 50k",2:"50–150k",3:"Trên 150k"};
+const MEAL={s:"Sáng",t:"Trưa",x:"Ăn vặt",c:"Tối",k:"Khuya"};
+const PTYPE={vh:"Văn hoá",chill:"Thư giãn",cafe:"Cà phê",ngoai:"Ngoài trời",dem:"Về đêm",xa:"Đi xa"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem("sgq-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("sgq-"+k,JSON.stringify(v))}catch(e){}}};
+
+const h=new Date().getHours();
+const autoMeal=h>=5&&h<10?"s":h<14?"t":h<17?"x":h<21?"c":"k";
+let mode="an";
+let st={an:{p:"all",m:autoMeal,rain:false},di:{p:"all",t:"all",a:"all",rain:false}};
+let fav=store.get("fav",[]),ban=store.get("ban",[]),hist=store.get("hist",[]),custom=store.get("custom",{an:[],di:[]});
+let noRepeat=store.get("norep",true);
+let rot=0,slots=[],spinning=false,current=null;
+
+function items(){
+  if(mode==="an") return FOOD.map(f=>({n:f[0],p:f[1],m:f[2],r:!!f[3],d:f[4],a:f[5]||""})).concat(custom.an.map(c=>({n:c.n,p:c.p,m:"stxck",r:true,d:"Món bạn tự thêm.",own:1})));
+  return PLACES.map(f=>({n:f[0],t:f[1],p:f[2],a:f[3],i:!!f[4],d:f[5]})).concat(custom.di.map(c=>({n:c.n,p:c.p,t:"",a:"",i:true,d:"Chỗ bạn tự thêm.",own:1})));
+}
+function pool(){
+  const s=st[mode];
+  return items().filter(x=>{
+    if(ban.includes(x.n))return false;
+    if(s.p!=="all"&&x.p!=+s.p)return false;
+    if(mode==="an"){if(s.m!=="all"&&!x.m.includes(s.m))return false}
+    else{if(s.t!=="all"&&!x.own&&!x.t.split(" ").includes(s.t))return false;
+      if(s.a!=="all"&&!x.own&&x.a!==s.a)return false;
+      if(s.rain&&!x.i)return false}
+    return true});
+}
+function weight(x){
+  let w=1;if(fav.includes(x.n))w*=3;
+  if(mode==="an"&&st.an.rain&&x.r)w*=3;
+  if(noRepeat&&hist.slice(0,5).includes(x.n))w*=0.05;
+  return w;
+}
+function pickW(arr){const t=arr.reduce((s,x)=>s+weight(x),0);let r=Math.random()*t;for(const x of arr){r-=weight(x);if(r<=0)return x}return arr[arr.length-1]}
+function sample(arr,n){const a=arr.slice(),out=[];while(out.length<n&&a.length){const x=pickW(a);out.push(x);a.splice(a.indexOf(x),1)}return out}
+
+function chipRow(label,key,opts){
+  return `<div class="row"><b>${label}</b>${opts.map(([v,t])=>`<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${String(st[mode][key])===String(v)}">${t}</button>`).join("")}</div>`;
+}
+function renderFilters(){
+  const s=st[mode];let html=chipRow("Ngân sách","p",[["all","Mọi mức"],...Object.entries(PRICE)]);
+  if(mode==="an")html+=chipRow("Bữa","m",[["all","Bữa nào cũng được"],...Object.entries(MEAL)]);
+  else{html+=chipRow("Kiểu","t",[["all","Gì cũng được"],...Object.entries(PTYPE)]);html+=chipRow("Khu vực","a",[["all","Khắp Sài Gòn"],...Object.entries(AREA)])}
+  html+=`<div class="row"><b>Tuỳ chọn</b><button class="chip" data-k="rain" data-v="tg" aria-pressed="${s.rain}">${mode==="an"?"Trời đang mưa (ưu tiên món nóng)":"Trời đang mưa (chỉ chỗ trong nhà)"}</button><button class="chip" id="norep" aria-pressed="${noRepeat}">Hạn chế lặp lại</button></div>`;
+  $("filters").innerHTML=html;
+}
+function seg(i,n,c,r){
+  const a0=i/n*2*Math.PI,a1=(i+1)/n*2*Math.PI;
+  const P=a=>[c+r*Math.sin(a),c-r*Math.cos(a)];
+  const [x0,y0]=P(a0),[x1,y1]=P(a1);
+  return n===1?`M${c} ${c-r}A${r} ${r} 0 1 1 ${c-0.01} ${c-r}Z`:`M${c} ${c}L${x0} ${y0}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1} ${y1}Z`;
+}
+function buildWheel(){
+  const p=pool();$("cnt").textContent=p.length;
+  slots=sample(p,Math.min(10,p.length));
+  const g=$("w");g.style.transition="none";rot=0;g.style.transform="rotate(0deg)";g.getBoundingClientRect();g.style.transition="";
+  if(!slots.length){g.innerHTML=`<circle cx="200" cy="200" r="190" fill="#fff3d6"/><text x="200" y="150" text-anchor="middle" font-size="18" font-weight="700" fill="#1f1a14">Không có lựa chọn nào</text><text x="200" y="262" text-anchor="middle" font-size="15" fill="#5b4a33">Thử nới bộ lọc ra nhé</text>`;$("spin").disabled=true;return}
+  $("spin").disabled=false;
+  const n=slots.length,cols=["#e2361f","#ffc21a","#fff3d6"];
+  g.innerHTML=slots.map((x,i)=>{
+    const col=n%3===1&&i===n-1?"#ffc21a":cols[i%3];
+    const tc=col==="#e2361f"?"#fff":"#1f1a14";
+    const mid=(i+.5)/n*360;const name=x.n.length>17?x.n.slice(0,16)+"…":x.n;
+    return `<path d="${seg(i,n,200,190)}" fill="${col}" stroke="#1f1a14" stroke-width="2"/><text transform="rotate(${mid-90} 200 200)" x="372" y="200" text-anchor="end" dominant-baseline="middle" font-size="${n>8?14:16}" font-weight="700" fill="${tc}">${esc(name)}</text>`}).join("");
+}
+function showResult(x){
+  current=x;
+  const tags=[`<span class="tag">${PRICE[x.p]}</span>`];
+  if(mode==="an"){if(x.a)tags.push(`<span class="tag">Gợi ý khu ${esc(x.a)}</span>`);if(x.r)tags.push(`<span class="tag r">Hợp trời mưa</span>`)}
+  else{if(x.a)tags.push(`<span class="tag">${AREA[x.a]}</span>`);tags.push(`<span class="tag ${x.i?"r":""}">${x.i?"Trong nhà":"Ngoài trời"}</span>`)}
+  const q=encodeURIComponent(mode==="an"?x.n+" gần đây":x.n+" TP.HCM");
+  $("rlbl").textContent=mode==="an"?"Hôm nay ăn":"Hôm nay đi";
+  $("result").innerHTML=`<p class="res">${esc(x.n)}</p><p class="desc">${esc(x.d)}</p><div class="tags">${tags.join("")}</div>
+  <div class="acts"><a class="btn p" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Mở Google Maps</a>
+  <button class="btn" id="favB">${fav.includes(x.n)?"Bỏ thích":"Thích (ra nhiều hơn)"}</button>
+  <button class="btn" id="banB">Không bao giờ ra nữa</button>
+  <button class="btn" id="copyB">Sao chép gửi nhóm</button></div>`;
+}
+function addHist(x){hist=[x.n,...hist.filter(n=>n!==x.n)].slice(0,12);store.set("hist",hist);renderHist()}
+function renderHist(){$("hist").innerHTML=hist.length?hist.map(n=>`<li>${esc(n)}</li>`).join(""):`<li style="border:0;padding:0" class="empty">Chưa quay lần nào.</li>`}
+function renderLists(){
+  const c=custom[mode];
+  $("customs").innerHTML=c.length?c.map((x,i)=>`<button data-del="${i}" aria-label="Xoá ${esc(x.n)}">${esc(x.n)} ×</button>`).join(""):`<span class="empty">Chưa có.</span>`;
+  $("bans").innerHTML=ban.length?ban.map((n,i)=>`<button data-unban="${i}">${esc(n)} ↺</button>`).join(""):`<span class="empty">Chưa loại gì.</span>`;
+}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)}
+function setMode(m){
+  mode=m;$("t-an").setAttribute("aria-selected",m==="an");$("t-di").setAttribute("aria-selected",m==="di");
+  $("title").textContent=m==="an"?"Sài Gòn, hôm nay ăn gì?":"Sài Gòn, hôm nay đi đâu?";
+  $("rlbl").textContent="Kết quả";current=null;
+  $("result").innerHTML=`<p class="res">Bấm quay đi</p><p class="empty">Vòng quay đang có <span id="cnt">0</span> lựa chọn hợp bộ lọc.</p>`;
+  $("trio").innerHTML="";renderFilters();buildWheel();renderLists();
+}
+
+$("t-an").onclick=()=>setMode("an");$("t-di").onclick=()=>setMode("di");
+$("filters").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="norep"){noRepeat=!noRepeat;store.set("norep",noRepeat);renderFilters();return}
+  const k=b.dataset.k;if(!k)return;
+  if(k==="rain")st[mode].rain=!st[mode].rain;else st[mode][k]=b.dataset.v;
+  renderFilters();buildWheel();
+});
+$("spin").onclick=()=>{
+  if(spinning||!slots.length)return;spinning=true;$("spin").disabled=true;
+  const w=slots.indexOf(pickW(slots)),n=slots.length;
+  const target=(360-(w+.5)/n*360)%360;
+  rot+=360*6+((target-rot%360)+360)%360;
+  $("w").style.transform=`rotate(${rot}deg)`;
+  const done=()=>{spinning=false;$("spin").disabled=false;showResult(slots[w]);addHist(slots[w])};
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(done,reduce?450:4300);
+};
+$("result").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||!current)return;
+  if(b.id==="favB"){fav=fav.includes(current.n)?fav.filter(n=>n!==current.n):[...fav,current.n];store.set("fav",fav);showResult(current);toast(fav.includes(current.n)?"Đã thích, sẽ ra nhiều hơn":"Đã bỏ thích")}
+  if(b.id==="banB"){ban=[...ban,current.n];store.set("ban",ban);toast("Đã loại "+current.n);buildWheel();renderLists();$("result").innerHTML=`<p class="res">Quay lại nào</p>`;current=null}
+  if(b.id==="copyB"){const t=(mode==="an"?"Chốt ăn: ":"Chốt đi: ")+current.n+" — "+current.d;
+    navigator.clipboard.writeText(t).then(()=>toast("Đã sao chép"),()=>toast("Không sao chép được, hãy chọn chữ để copy"))}
+});
+let trio=[];
+function renderTrio(){
+  const left=trio.filter(x=>!x.out);
+  $("trio").innerHTML=trio.map((x,i)=>`<div class="opt ${x.out?"out":""} ${left.length===1&&!x.out?"win":""}"><span>${esc(x.n)}</span>${!x.out&&left.length>1?`<button class="btn" data-veto="${i}">Loại</button>`:left.length===1&&!x.out?"<span>Chốt!</span>":""}</div>`).join("");
+  if(left.length===1&&trio.length>1){showResult(left[0]);addHist(left[0])}
+}
+$("trioBtn").onclick=()=>{const p=pool();if(p.length<2){toast("Cần ít nhất 2 lựa chọn, nới bộ lọc nhé");return}trio=sample(p,3).map(x=>({...x,out:false}));renderTrio()};
+$("trio").addEventListener("click",e=>{const b=e.target.closest("[data-veto]");if(!b)return;trio[+b.dataset.veto].out=true;renderTrio()});
+$("addBtn").onclick=()=>{
+  const n=$("newName").value.trim();if(!n)return;
+  if(items().some(x=>x.n.toLowerCase()===n.toLowerCase())){toast("Đã có trong danh sách");return}
+  custom[mode].push({n,p:+$("newP").value});store.set("custom",custom);$("newName").value="";renderLists();buildWheel();toast("Đã thêm "+n);
+};
+$("newName").addEventListener("keydown",e=>{if(e.key==="Enter")$("addBtn").click()});
+$("customs").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;custom[mode].splice(+b.dataset.del,1);store.set("custom",custom);renderLists();buildWheel()});
+$("bans").addEventListener("click",e=>{const b=e.target.closest("[data-unban]");if(!b)return;ban.splice(+b.dataset.unban,1);store.set("ban",ban);renderLists();buildWheel()});
+$("clearHist").onclick=()=>{hist=[];store.set("hist",hist);renderHist();toast("Đã xoá lịch sử")};
+
+renderHist();setMode("an");
+}
+</script>
+</body>
+</html>
