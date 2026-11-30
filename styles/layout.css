@@ -1,12 +1,12 @@
-/* Bố cục trang dạng "bento grid": các thẻ to nhỏ xếp trên lưới 12 cột. */
+/* Bố cục trang: đầu trang, bộ lọc, 1 khung chính (vòng quay | kết quả), số liệu, lịch sử. */
 
 .app {
-  max-width: 1240px;
+  max-width: 1180px;
   margin: auto;
   padding: clamp(18px, 3vw, 40px) max(4vw, 16px);
 }
 
-/* ---------- Đầu trang: lời chào + tab ---------- */
+/* ---------- Đầu trang: lời chào + tab + nút làm mới ---------- */
 .top {
   display: flex;
   justify-content: space-between;
@@ -15,33 +15,42 @@
   flex-wrap: wrap;
   margin-bottom: 18px;
 }
+.top-actions { display: flex; align-items: center; gap: 10px; }
 .hello { margin: 0 0 2px; font-weight: 700; color: var(--accent-dark); }
 .today { margin: 6px 0 0; color: var(--soft); }
 
-.filters-card { margin-bottom: 18px; }
+/* Bộ lọc đặt thẳng trên nền, không khung */
+.filters { margin-bottom: 18px; }
 
-/* ---------- Lưới bento ---------- */
-.bento {
+/* ---------- Khung chính ---------- */
+.stage {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 0;
+  padding: 28px;
 }
-.hero       { grid-column: span 8; }
-.stats      { grid-column: span 4; display: grid; gap: 18px; grid-template-rows: repeat(3, 1fr); }
-.ticket     { grid-column: span 7; }
-.trio-card  { grid-column: span 5; }
-.hist-card  { grid-column: span 12; }
+.stage-wheel { padding-right: 28px; display: flex; flex-direction: column; align-items: center; }
+/* Đường chia nét đứt giữa 2 cột thay cho một khung riêng */
+.stage-result { padding-left: 28px; border-left: 2.5px dashed var(--line); min-height: 100%; }
+
+/* ---------- Số liệu + lịch sử: chỉ là chữ, không khung ---------- */
+.stats-line {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  margin: 18px 4px 6px; color: var(--soft); font-weight: 600;
+}
+.hist-section { margin: 8px 4px 0; }
+.hist-section > .lbl { margin-bottom: 8px; }
 
 .note { font-size: 13px; color: var(--soft); margin-top: 22px; text-align: center; }
 
-/* Máy tính bảng: các thẻ lớn chiếm cả hàng, 3 thẻ số liệu nằm ngang */
-@media (max-width: 980px) {
-  .hero, .stats, .ticket, .trio-card { grid-column: span 12; }
-  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; }
+/* Máy tính bảng, điện thoại: xếp dọc, đường chia nằm ngang */
+@media (max-width: 860px) {
+  .stage { grid-template-columns: minmax(0, 1fr); padding: 22px; }
+  .stage-wheel { padding: 0 0 22px; }
+  .stage-result { padding: 22px 0 0; border-left: 0; border-top: 2.5px dashed var(--line); }
 }
-
-/* Điện thoại */
 @media (max-width: 560px) {
-  .bento, .stats { gap: 12px; }
-  .filters-card { margin-bottom: 12px; }
+  .top-actions { width: 100%; }
+  .top-actions .tabs { flex: 1; }
+  .stage { padding: 18px; }
 }

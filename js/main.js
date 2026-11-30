@@ -3,6 +3,7 @@
 
 import { $ } from "./utils/dom.js";
 import { state } from "./core/state.js";
+import { clearAll } from "./core/storage.js";
 import { addToHistory } from "./core/history.js";
 import { TEXTS, greeting } from "./data/texts.js";
 import { renderFilters, bindFilters } from "./ui/filters.js";
@@ -53,7 +54,7 @@ function setMode(mode) {
 function switchMode(mode) {
   if (mode === state.mode) return;
   setMode(mode);
-  for (const el of document.querySelectorAll(".filters-card, .bento")) {
+  for (const el of document.querySelectorAll(".filters, .stage")) {
     el.classList.remove("swap");
     void el.offsetWidth; // chạy lại hiệu ứng
     el.classList.add("swap");
@@ -71,8 +72,20 @@ function renderGreeting() {
 for (const m of MODES) $("t-" + m).addEventListener("click", () => switchMode(m));
 $("spin").addEventListener("click", () => {
   if (!state.slots.length) return;
+  resetTrio(); // bốc 3 và vòng quay dùng chung cột kết quả
   mascotSpinning();
   spin(onPicked);
+});
+
+/** Nút 🔄: xoá toàn bộ dữ liệu đã lưu rồi tải lại trang như mới (hỏi lại trước khi xoá). */
+$("resetBtn").addEventListener("click", () => {
+  const ok = confirm(
+    "Làm mới toàn bộ dữ liệu?\n\nSẽ xoá: món/chỗ đã thích, đã loại, lịch sử đã ra, " +
+    "các mục bạn tự thêm và số lần đã chốt.\nKhông khôi phục lại được.",
+  );
+  if (!ok) return;
+  clearAll();
+  location.reload();
 });
 
 bindFilters(refreshWheel);

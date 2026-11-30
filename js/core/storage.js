@@ -20,3 +20,12 @@ export function save(key, value) {
     /* bỏ qua: không lưu được thì thôi */
   }
 }
+
+/** Xoá mọi dữ liệu của trang này (chỉ các khoá có tiền tố "sgq-"). */
+export function clearAll() {
+  try {
+    Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => localStorage.removeItem(k));
+  } catch {
+    /* bỏ qua */
+  }
+}

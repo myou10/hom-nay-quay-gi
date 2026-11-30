@@ -12,7 +12,8 @@ function render(onPicked) {
   const left = options.filter((o) => !o.out);
   const decided = left.length === 1;
 
-  $("trio").innerHTML = options
+  const hint = decided ? "👥 Cả nhóm đã chốt" : "👥 Mỗi người lần lượt loại một cái";
+  $("trio").innerHTML = `<p class="todo-lbl">${hint}</p>` + options
     .map((o, i) => {
       const isWinner = decided && !o.out;
       let action = "";

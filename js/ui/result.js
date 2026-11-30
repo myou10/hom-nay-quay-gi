@@ -1,12 +1,20 @@
-// "Vé" kết quả: hiện món/chỗ trúng và các nút Google Maps, Thích, Loại, Sao chép.
+// Cột kết quả: hiện món/chỗ/hoạt động trúng, gợi ý, chỗ gần đó và các nút Thích, Loại, Sao chép.
 
 import { $, esc } from "../utils/dom.js";
 import { state, persist } from "../core/state.js";
 import { PRICE, AREA, ACT_CAT, WHO, FOOD_NEAR } from "../data/labels.js";
+import { PLACES } from "../data/places.js";
 import { TEXTS } from "../data/texts.js";
 import { mapsUrl, nearbyUrl, nearPlaceUrl } from "../utils/maps.js";
 import { requestLocation, savedLocation } from "../utils/location.js";
+import { distanceKm, formatKm } from "../utils/geo.js";
 import { toast } from "./toast.js";
+
+/** Bán kính tối đa khi liệt kê "Làm ở đâu" theo vị trí người dùng */
+const MAX_KM = 10;
+
+/** Tra địa điểm theo tên (dùng cho danh sách "Làm ở đâu" của tab Làm gì) */
+const PLACE_BY_NAME = new Map(PLACES.map((p) => [p.name, p]));
 
 function tagsHtml(item) {
   const tags = [`<span class="tag">${PRICE[item.price]}</span>`];
@@ -15,43 +23,79 @@ function tagsHtml(item) {
     if (item.rainy) tags.push(`<span class="tag r">Hợp trời mưa</span>`);
   } else if (state.mode === "di") {
     if (item.area) tags.push(`<span class="tag">${AREA[item.area]}</span>`);
-    else if (!item.custom) tags.push(`<span class="tag">Có ở nhiều quận</span>`);
     tags.push(item.indoor ? `<span class="tag r">Trong nhà</span>` : `<span class="tag">Ngoài trời</span>`);
+    const me = savedLocation();
+    if (me && item.geo) tags.push(`<span class="tag r">📍 Cách bạn ${formatKm(distanceKm(me, item.geo))}</span>`);
   } else {
     if (item.cat) tags.push(`<span class="tag">${ACT_CAT[item.cat]}</span>`);
     if (item.who?.length) tags.push(`<span class="tag">${item.who.map((w) => WHO[w]).join(" · ")}</span>`);
     tags.push(item.indoor ? `<span class="tag r">Làm được khi mưa</span>` : `<span class="tag">Ngoài trời</span>`);
   }
-  return tags.join("");
+  return `<div class="tags">${tags.join("")}</div>`;
 }
 
-/** Khối "Làm gì ở đây" / "Gợi ý cách làm" (chỉ hiện khi có trường todo). */
+/** "Làm gì ở đây" / "Gợi ý cách làm" (chỉ hiện khi có trường todo). */
 function todoHtml(item) {
   if (!item.todo?.length) return "";
   return `<p class="todo-lbl">${TEXTS[state.mode].todoLabel}</p>
     <ul class="todo">${item.todo.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
 }
 
-/** Viết hoa chữ cái đầu cho nhãn nút: "công viên" -> "Công viên" */
 const upperFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-
-/** Nút mở Google Maps dạng chip */
 const chipLink = (label, url) => `<a class="chip-link" href="${url}" target="_blank" rel="noopener">${esc(label)}</a>`;
 
 /**
- * Tab Làm gì: các nút tìm chỗ làm hoạt động quanh người dùng.
- * Chưa có vị trí thì tìm theo "gần đây"; bấm "Dùng vị trí của tôi" để mở Maps đúng quanh chỗ mình đứng.
+ * Sắp các địa điểm theo vị trí người dùng:
+ * chỗ có toạ độ trong MAX_KM xếp gần trước; chỗ không có toạ độ (rạp phim, TTTM...) để cuối.
+ * Nếu không chỗ nào trong MAX_KM thì giữ lại chỗ gần nhất để người dùng vẫn có gợi ý.
  */
-function nearbyHtml(item) {
-  if (state.mode !== "lam" || !item.nearby?.length) return "";
-  const coords = savedLocation();
-  const note = coords
-    ? "Đang tìm quanh vị trí của bạn, trong khoảng 10 km."
-    : `<button class="link-btn" data-action="locate">Dùng vị trí của tôi</button> để tìm đúng quanh chỗ bạn đứng. Web không lưu vị trí.`;
+function sortByDistance(places, me) {
+  const withKm = places.filter((p) => p.geo).map((p) => ({ p, km: distanceKm(me, p.geo) })).sort((a, b) => a.km - b.km);
+  const near = withKm.filter((x) => x.km <= MAX_KM);
+  const rest = places.filter((p) => !p.geo).map((p) => ({ p, km: null }));
+  return { rows: [...(near.length ? near : withKm.slice(0, 1)), ...rest], noneNear: !near.length && withKm.length > 0 };
+}
+
+function spotRow({ p, km }) {
+  const meta = [p.area ? AREA[p.area] : "Nhiều nơi", km != null ? formatKm(km) : ""].filter(Boolean).join(" · ");
+  // Chỗ có toạ độ: mở đúng địa điểm. Chỗ chung chung (rạp phim, quán board game...): tìm quanh người dùng.
+  const url = p.geo ? mapsUrl(p, "di") : nearbyUrl(p.name, savedLocation());
+  return `<li><a class="spot" href="${url}" target="_blank" rel="noopener">
+    <span class="spot-name">${esc(p.name)}</span><span class="spot-meta">${esc(meta)} ↗</span></a></li>`;
+}
+
+/**
+ * Tab Làm gì: "📍 Làm ở đâu" = danh sách địa điểm cụ thể (spots) + nút tìm thêm trên Google Maps (nearby).
+ */
+function whereHtml(item) {
+  if (state.mode !== "lam") return "";
+  const places = (item.spots || []).map((n) => PLACE_BY_NAME.get(n)).filter(Boolean);
+  if (!places.length && !item.nearby?.length) return "";
+
+  const me = savedLocation();
+  let list = "";
+  let note;
+  if (places.length) {
+    const { rows, noneNear } = me ? sortByDistance(places, me) : { rows: places.map((p) => ({ p, km: null })), noneNear: false };
+    list = `<ul class="spots">${rows.map(spotRow).join("")}</ul>`;
+    if (noneNear) note = `Không có chỗ nào trong ${MAX_KM} km, đây là chỗ gần bạn nhất.`;
+  }
+  const hasGeo = places.some((p) => p.geo);
+  if (!note) {
+    if (me && hasGeo) note = `Xếp theo khoảng cách từ bạn, trong ${MAX_KM} km.`;
+    else if (me) note = "Các chỗ này có ở nhiều nơi, bấm để tìm chỗ gần bạn trên Google Maps.";
+    else note = `<button class="link-btn" data-action="locate">Dùng vị trí của tôi</button> để ${hasGeo ? "xếp theo khoảng cách" : "tìm đúng quanh chỗ bạn đứng"}. Web không lưu vị trí.`;
+  }
+  const more = item.nearby?.length
+    ? `<p class="loc-note">${places.length ? "Tìm thêm trên Google Maps:" : "Tìm trên Google Maps:"}</p>
+       <div class="chips-row">${item.nearby.map((q) => chipLink(upperFirst(q), nearbyUrl(q, me))).join("")}</div>`
+    : "";
+
   return `<div class="nearby">
-    <p class="todo-lbl">📍 Làm ở đâu gần bạn</p>
-    <div class="chips-row">${item.nearby.map((q) => chipLink(upperFirst(q), nearbyUrl(q, coords))).join("")}</div>
+    <p class="todo-lbl">📍 Làm ở đâu</p>
+    ${list}
     <p class="loc-note">${note}</p>
+    ${more}
   </div>`;
 }
 
@@ -65,32 +109,30 @@ function foodNearHtml(item) {
   </div>`;
 }
 
-/** Tab Làm gì đã có nút tìm chỗ riêng nên không cần nút "Mở Google Maps". */
-function hasMaps() {
-  return state.mode !== "lam";
-}
-
-/** Hiện một kết quả trong vé. */
+/** Hiện một kết quả. */
 export function showResult(item) {
   state.current = item;
   const isFav = state.fav.includes(item.name);
+  // Tab Làm gì đã có danh sách "Làm ở đâu" nên không cần nút "Mở Google Maps"
+  const mapsBtn = state.mode !== "lam"
+    ? `<a class="btn p" href="${mapsUrl(item, state.mode)}" target="_blank" rel="noopener">Mở Google Maps</a>` : "";
   $("rlbl").textContent = TEXTS[state.mode].resultLabel;
   $("result").innerHTML = `
     <p class="res">${esc(item.name)}</p>
     <p class="desc">${esc(item.desc)}</p>
-    <div class="tags">${tagsHtml(item)}</div>
+    ${tagsHtml(item)}
     ${todoHtml(item)}
-    ${nearbyHtml(item)}
+    ${whereHtml(item)}
     ${foodNearHtml(item)}
     <div class="acts">
-      ${hasMaps(item) ? `<a class="btn p" href="${mapsUrl(item, state.mode)}" target="_blank" rel="noopener">Mở Google Maps</a>` : ""}
-      <button class="btn" data-action="fav">${isFav ? "💛 Bỏ thích" : "🤍 Thích (ra nhiều hơn)"}</button>
-      <button class="btn" data-action="ban">Không bao giờ ra nữa</button>
-      <button class="btn" data-action="copy">Sao chép gửi nhóm</button>
+      ${mapsBtn}
+      <button class="btn" data-action="fav">${isFav ? "💛 Bỏ thích" : "🤍 Thích"}</button>
+      <button class="btn" data-action="ban">Không ra nữa</button>
+      <button class="btn" data-action="copy">Sao chép</button>
     </div>`;
 }
 
-/** Vé trống ban đầu. */
+/** Cột kết quả lúc chưa quay. */
 export function showPlaceholder() {
   state.current = null;
   $("rlbl").textContent = "Kết quả";
@@ -124,14 +166,14 @@ function copy(item) {
   );
 }
 
-/** Xin vị trí (trình duyệt sẽ hỏi người dùng), xong thì vẽ lại vé với link quanh vị trí đó. */
+/** Xin vị trí (trình duyệt sẽ hỏi người dùng), xong thì vẽ lại với khoảng cách. */
 function locate(item) {
   toast("Đang lấy vị trí…");
   requestLocation().then((coords) => {
     if (state.current !== item) return; // người dùng đã quay ra kết quả khác
     if (coords) {
       showResult(item);
-      toast("Đã có vị trí, các nút sẽ tìm quanh bạn");
+      toast("Đã có vị trí, đang xếp theo khoảng cách");
     } else {
       toast("Không lấy được vị trí, vẫn tìm theo “gần đây” nhé");
     }
@@ -139,7 +181,7 @@ function locate(item) {
 }
 
 /**
- * Gắn sự kiện cho các nút trong vé.
+ * Gắn sự kiện cho các nút trong cột kết quả.
  * @param {{ onBan: () => void, onFav: () => void }} handlers
  *   onBan: sau khi loại một lựa chọn (cần dựng lại vòng quay, danh sách)
  *   onFav: sau khi thích / bỏ thích (cần cập nhật số liệu)
