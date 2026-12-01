@@ -32,25 +32,36 @@ export const FOOD_NEAR = [
   ["☕ Cafe", "quán cà phê"],
 ];
 
-/** Khu vực (dùng trong trường `area` của places.js) */
+/**
+ * Thành phố: hàng chip "Khu vực" (tab Ăn gì, Đi đâu) và trường `city` của places.js
+ * (địa điểm không ghi `city` là ở TP.HCM).
+ *   name  – tên hiện trên chip / nhãn
+ *   title – tên dùng trong tiêu đề, vd "Sài Gòn, hôm nay ăn gì?"
+ *   center – tâm gần đúng [vĩ độ, kinh độ], dùng để tìm quán khi chọn thành phố ở tab Ăn gì
+ */
+export const CITY = {
+  hcm: { name: "TP.HCM", title: "Sài Gòn", center: [10.7769, 106.7009] },
+  hn: { name: "Hà Nội", title: "Hà Nội", center: [21.0285, 105.8542] },
+  dn: { name: "Đà Nẵng", title: "Đà Nẵng", center: [16.0678, 108.2208] },
+  hue: { name: "Huế", title: "Huế", center: [16.4637, 107.5909] },
+  hp: { name: "Hải Phòng", title: "Hải Phòng", center: [20.8449, 106.6881] },
+  ct: { name: "Cần Thơ", title: "Cần Thơ", center: [10.0341, 105.7880] },
+  nha: { name: "Nha Trang", title: "Nha Trang", center: [12.2388, 109.1967] },
+  dl: { name: "Đà Lạt", title: "Đà Lạt", center: [11.9404, 108.4583] },
+};
+
+/** Thành phố của một địa điểm (mặc định TP.HCM) */
+export const cityOf = (item) => item.city || "hcm";
+
+/**
+ * Khu trong TP.HCM (trường `area` của places.js, venues.js): chỉ để hiện "ở quận nào",
+ * không còn là bộ lọc (bộ lọc giờ theo thành phố).
+ */
 export const AREA = {
   tt: "Trung tâm Q1, Q3", cl: "Q4, Q5, Q6, Q8", tb: "Q10, Q11, Tân Bình, Tân Phú",
   bt: "Bình Thạnh, Phú Nhuận, Gò Vấp",
-  q7: "Quận 7", td: "Thủ Đức", nt: "Ngoại thành",
+  q7: "Quận 7", td: "Thủ Đức", nt: "Ngoại thành TP.HCM",
 };
 
-/**
- * Tâm gần đúng của từng khu [vĩ độ, kinh độ], dùng để tìm quán "ở khu X" (tab Ăn gì).
- * "Ngoại thành" quá rộng nên không có tâm: chỉ mở Google Maps.
- */
-export const AREA_CENTER = {
-  tt: [10.778, 106.695], cl: [10.754, 106.663], tb: [10.785, 106.656],
-  bt: [10.803, 106.693], q7: [10.733, 106.718], td: [10.82, 106.75],
-};
-
-/** Từ khoá khu vực khi tìm quán trên Google Maps (tab Ăn gì) */
-export const AREA_QUERY = {
-  tt: "Quận 1, Quận 3", cl: "Quận 4, Quận 5, Quận 6, Quận 8", tb: "Quận 10, Quận 11, Tân Bình, Tân Phú",
-  bt: "Bình Thạnh, Phú Nhuận, Gò Vấp",
-  q7: "Quận 7", td: "Thủ Đức", nt: "Ngoại thành",
-};
+/** Nhãn "ở đâu" của một địa điểm: quận (nếu ở TP.HCM) hoặc tên thành phố */
+export const whereLabel = (item) => (cityOf(item) === "hcm" ? AREA[item.area] || "" : CITY[cityOf(item)].name);

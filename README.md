@@ -1,6 +1,6 @@
 # Sài Gòn ăn gì, đi đâu
 
-Vòng quay giúp chọn món ăn, chỗ đi chơi hoặc việc để làm ở TP.HCM.
+Vòng quay giúp chọn món ăn, chỗ đi chơi hoặc việc để làm ở TP.HCM và các thành phố lớn (Hà Nội, Đà Nẵng, Huế, Hải Phòng, Cần Thơ, Nha Trang, Đà Lạt).
 Ba tab: **Ăn gì** (món ăn), **Đi đâu** (địa điểm, kèm gợi ý làm gì ở đó), **Làm gì** (hoạt động không cần địa điểm cụ thể).
 
 Web: https://myou10.github.io/saigon-an-gi-di-dau/
@@ -19,12 +19,12 @@ styles/
 js/
   main.js               Điểm khởi động, nối các phần lại với nhau
   data/                 DỮ LIỆU (chỉ chứa dữ liệu, không có logic)
-    foods.js            Danh sách món ăn
-    places.js           Danh sách địa điểm: gợi ý "làm gì ở đây" (todo), toạ độ (geo) để tính khoảng cách
+    foods.js            Danh sách món ăn (img = ảnh minh hoạ Wikimedia Commons)
+    places.js           Danh sách địa điểm: city (thành phố), ticket (giá vé), img (ảnh), todo, geo (toạ độ)
     activities.js       Danh sách hoạt động cho tab Làm gì; spots = chỗ cụ thể nên đến (tên, hoặc [tên, ghi chú]), nearby = từ khoá tìm trên Maps
     venues.js           Chỗ cụ thể cho "Làm ở đâu" (TTTM, hồ bơi, xưởng gốm, karaoke...): địa chỉ, khu vực, toạ độ
     foodSearch.js       Từ khoá tìm quán bán từng món trên OpenStreetMap (tab Ăn gì)
-    labels.js           Nhãn cho mã giá, bữa, kiểu, khu vực (kèm tâm từng khu), nhóm hoạt động, đi với ai
+    labels.js           Nhãn: thành phố (CITY, kèm tâm), quận ở TP.HCM (AREA), bữa, kiểu, nhóm hoạt động, đi với ai
     texts.js            Câu chữ theo tab, lời chào, câu linh vật nói
   core/                 LOGIC (không đụng tới giao diện)
     state.js            Trạng thái chung: tab, bộ lọc, thích, loại, lịch sử
@@ -67,6 +67,9 @@ js/
 | Đổi tiêu đề, câu chữ theo tab, câu bé thỏ nói | `js/data/texts.js` |
 | Đổi màu, độ dày viền, font | `styles/theme.css` |
 | Sửa hình linh vật (cô bé) | khối `<svg class="mascot">` trong `index.html` |
+| Thêm / sửa câu cô bé nói (chọn ngẫu nhiên) | `mascotIdle`, `mascotPicked`, `MASCOT_TEXT` trong `js/data/texts.js` |
+| Thêm thành phố mới | `CITY` trong `js/data/labels.js`, rồi thêm địa điểm có `city: "<mã>"` trong `places.js` |
+| Thêm / đổi ảnh | trường `img` trong `foods.js` / `places.js`: lấy ảnh có giấy phép CC trên Wikimedia Commons, giữ nguyên `credit` + `page` |
 | Đổi cách ưu tiên món thích / món trời mưa | `js/core/picker.js` |
 | Đổi cách lọc | `js/core/catalog.js` |
 | Đổi số ô, tốc độ quay | `js/ui/wheel.js` (nhớ sửa cả thời gian `transition` của `#w` trong `styles/components.css`) |
@@ -85,5 +88,6 @@ rồi mở http://localhost:8000
 ## Dịch vụ bên ngoài
 
 - **OpenStreetMap** (miễn phí, không cần khoá): Nominatim đổi địa chỉ thành toạ độ và tìm quán theo tên; Overpass tìm quán theo loại. Máy chủ miễn phí đôi khi quá tải nên web chờ tối đa 6 giây rồi chuyển sang Nominatim. Dữ liệu quán ở TP.HCM chưa đầy đủ.
+- **Wikimedia Commons**: ảnh địa điểm và ảnh minh hoạ món ăn (giấy phép CC / public domain), luôn ghi tác giả + link trang ảnh dưới ảnh.
 - **Google Maps**: chỉ mở link tìm kiếm khi người dùng bấm, không gọi API.
 - Vị trí / địa chỉ người dùng không lưu lại, chỉ gửi tới OpenStreetMap để tìm quán.

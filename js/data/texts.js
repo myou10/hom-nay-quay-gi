@@ -6,10 +6,22 @@ const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 /** Câu chữ thay đổi theo tab */
 export const TEXTS = {
   an: {
-    title: "Sài Gòn, hôm nay ăn gì?",
+    // Tiêu đề theo thành phố đang chọn; null = "📍 Gần tôi"
+    title: (city) => (city ? `${city}, hôm nay ăn gì?` : "Hôm nay ăn gì?"),
     // Câu bé thỏ nói khi đang rảnh (chọn ngẫu nhiên) và khi đã chốt
-    mascotIdle: ["Đói bụng quá à…", "Hôm nay ăn gì ta?", "Bấm quay giùm tui đi!"],
-    mascotPicked: (name) => `Chốt ${name} nha! 😋`,
+    mascotIdle: [
+      "Đói bụng quá à…", "Hôm nay ăn gì ta?", "Bấm quay giùm tui đi!",
+      "Bụng tui đang biểu tình nè 🥺", "Ăn gì cũng được… mà đừng hỏi tui 😶",
+      "Calo hôm nay để mai tính!", "Ăn no rồi mới có sức giảm cân chứ!",
+      "Tui nghe mùi đồ nướng đâu đây…", "Đừng để tui đói, tui hay dỗi lắm đó 😤",
+    ],
+    mascotPicked: [
+      (name) => `Chốt ${name} nha! 😋`,
+      (name) => `${name}! Nghe thôi đã chảy nước miếng 🤤`,
+      (name) => `Vòng quay đã phán: ${name}. Không cãi nha!`,
+      (name) => `${name} hả? Hợp gu tui ghê 💕`,
+      (name) => `Đi ăn ${name} liền, kẻo hết món 🏃‍♀️`,
+    ],
     unit: "món",
     resultLabel: "Hôm nay ăn",
     placeholder: "Bấm mũi tên giữa vòng quay để xem hôm nay ăn món gì.",
@@ -18,23 +30,42 @@ export const TEXTS = {
     mapsSuffix: " gần đây",
   },
   di: {
-    title: "Sài Gòn, hôm nay đi đâu?",
-    mascotIdle: ["Đi đâu chơi ta?", "Ở nhà hoài chán quá à…", "Bấm quay giùm tui đi!"],
-    mascotPicked: (name, item) => (item.todo?.length
-      ? `Đi ${name} thôi! Nhớ ${lowerFirst(item.todo[0])} nha 🛵`
-      : `Đi ${name} thôi! 🛵`),
+    title: (city) => `${city || "Sài Gòn"}, hôm nay đi đâu?`,
+    mascotIdle: [
+      "Đi đâu chơi ta?", "Ở nhà hoài mọc rêu luôn rồi nè…", "Bấm quay giùm tui đi!",
+      "Xách balo lên và đi thôi! 🎒", "Cuối tuần mà nằm nhà là phí lắm á!",
+      "Tui muốn đi đâu đó chụp hình sống ảo 📸", "Nhớ sạc pin điện thoại trước khi đi nha!",
+    ],
+    mascotPicked: [
+      (name, item) => (item.todo?.length
+        ? `Đi ${name} thôi! Nhớ ${lowerFirst(item.todo[0])} nha 🛵`
+        : `Đi ${name} thôi! 🛵`),
+      (name) => `${name}! Mặc đồ đẹp vào, mình đi chụp hình 📸`,
+      (name) => `Lên đồ, đổ xăng, thẳng tiến ${name}! 🛵💨`,
+      (name) => `${name} hả? Nhớ rủ tui theo nha 🥰`,
+    ],
     todoLabel: "✨ Làm gì ở đây",
     unit: "địa điểm",
     resultLabel: "Hôm nay đi",
     placeholder: "Bấm mũi tên giữa vòng quay để xem hôm nay đi đâu chơi.",
     rainChip: "Trời đang mưa (chỉ chỗ trong nhà)",
     copyPrefix: "Chốt đi: ",
-    mapsSuffix: " TP.HCM",
+    mapsSuffix: "", // tab Đi đâu: maps.js tự thêm tên thành phố của địa điểm
   },
   lam: {
-    title: "Sài Gòn, hôm nay làm gì?",
-    mascotIdle: ["Chán quá, làm gì vui vui đi!", "Hôm nay thử cái gì mới ta?", "Bấm quay giùm tui đi!"],
-    mascotPicked: (name) => `Làm “${name}” nha! ✨`,
+    // Hoạt động và danh sách "Làm ở đâu" hiện chỉ có ở TP.HCM
+    title: () => "Sài Gòn, hôm nay làm gì?",
+    mascotIdle: [
+      "Chán quá, làm gì vui vui đi!", "Hôm nay thử cái gì mới ta?", "Bấm quay giùm tui đi!",
+      "Lướt điện thoại cả ngày mỏi mắt quá à 😵‍💫", "Làm gì đó để tối nay có chuyện kể nè!",
+      "Thử một điều chưa làm bao giờ đi 🌟", "Tui cấm bạn nằm dài nguyên ngày nha 🙅‍♀️",
+    ],
+    mascotPicked: [
+      (name) => `Làm “${name}” nha! ✨`,
+      (name) => `“${name}” — nghe là thấy vui rồi 🥳`,
+      (name) => `Quyết vậy đi: ${name}! Xong nhớ kể tui nghe 💬`,
+      (name) => `${name}? Ý hay đó, đi liền! 🚀`,
+    ],
     todoLabel: "✨ Gợi ý cách làm",
     unit: "hoạt động",
     resultLabel: "Hôm nay làm",
@@ -45,9 +76,9 @@ export const TEXTS = {
   },
 };
 
-/** Câu bé thỏ nói không phụ thuộc tab */
+/** Câu linh vật nói không phụ thuộc tab (mảng = chọn ngẫu nhiên một câu) */
 export const MASCOT_TEXT = {
-  spinning: "Quay quay quay…",
+  spinning: ["Quay quay quay…", "Chóng mặt quá à 😵", "Hồi hộp ghê…", "Cầu trời ra món ngon 🙏", "Xoay xoay xoay… sắp ra rồi!"],
   empty: "Hết lựa chọn rồi, nới bộ lọc ra nha!",
 };
 

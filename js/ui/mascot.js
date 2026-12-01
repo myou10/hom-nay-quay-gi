@@ -1,4 +1,4 @@
-// Bé thỏ linh vật: đổi câu trong bong bóng thoại và kiểu nhún nhảy theo tình huống.
+// Cô bé linh vật: đổi câu trong bong bóng thoại (câu chọn ngẫu nhiên từ js/data/texts.js) và kiểu nhún nhảy theo tình huống.
 // Câu chữ nằm ở js/data/texts.js, kiểu chuyển động nằm ở styles/components.css.
 
 import { $ } from "../utils/dom.js";
@@ -27,19 +27,21 @@ function setMood(mood) {
   if (mood === "happy") moodTimer = setTimeout(() => el.classList.remove("happy"), HAPPY_MS);
 }
 
+/** Chọn ngẫu nhiên một phần tử; nếu không phải mảng thì trả lại chính nó. */
+const pick = (x) => (Array.isArray(x) ? x[Math.floor(Math.random() * x.length)] : x);
+
 export function mascotIdle() {
-  const lines = TEXTS[state.mode].mascotIdle;
-  say(lines[Math.floor(Math.random() * lines.length)]);
+  say(pick(TEXTS[state.mode].mascotIdle));
   setMood("");
 }
 
 export function mascotSpinning() {
-  say(MASCOT_TEXT.spinning);
+  say(pick(MASCOT_TEXT.spinning));
   setMood("excited");
 }
 
 export function mascotPicked(item) {
-  say(TEXTS[state.mode].mascotPicked(item.name, item));
+  say(pick(TEXTS[state.mode].mascotPicked)(item.name, item));
   setMood("happy");
 }
 

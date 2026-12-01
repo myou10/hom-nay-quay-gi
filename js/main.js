@@ -15,6 +15,7 @@ import { renderStats } from "./ui/stats.js";
 import { openList, bindListDialog } from "./ui/listDialog.js";
 import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged } from "./ui/mascot.js";
 import { toast } from "./ui/toast.js";
+import { CITY } from "./data/labels.js";
 import { savedLocation, onLocationChange } from "./utils/location.js";
 
 /** Danh sách lựa chọn đổi (bộ lọc, thêm/xoá, loại): vẽ lại vòng quay và số liệu. */
@@ -35,11 +36,18 @@ function onPicked(item) {
 
 const MODES = ["an", "di", "lam"];
 
+/** Tiêu đề theo tab và thành phố đang chọn, vd "Hà Nội, hôm nay ăn gì?" */
+function renderTitle() {
+  const code = state.filters[state.mode]?.city;
+  const city = code && code !== "all" ? CITY[code]?.title : null;
+  $("title").textContent = TEXTS[state.mode].title(city);
+}
+
 /** Chuyển giữa tab "Ăn gì", "Đi đâu" và "Làm gì". */
 function setMode(mode) {
   state.mode = mode;
   for (const m of MODES) $("t-" + m).setAttribute("aria-selected", m === mode);
-  $("title").textContent = TEXTS[mode].title;
+  renderTitle();
   showPlaceholder();
   mascotIdle();
   resetTrio();
@@ -73,7 +81,7 @@ function renderGreeting() {
 
 /** Tab Ăn gì + "📍 Gần tôi" mà chưa có vị trí: phải hỏi vị trí trước khi quay / bốc 3. */
 function needsLocation() {
-  return state.mode === "an" && state.filters.an.area === "all" && !savedLocation();
+  return state.mode === "an" && state.filters.an.city === "all" && !savedLocation();
 }
 
 /** Nhắc người dùng cho biết vị trí: rung khung vị trí và đưa con trỏ vào ô địa chỉ. */
@@ -123,8 +131,9 @@ $("resetBtn").addEventListener("click", () => {
 });
 
 bindFilters(() => {
+  renderTitle();
   refreshWheel();
-  // Đổi khu vực ở tab Ăn gì: cập nhật lại link Google Maps của kết quả đang hiện
+  // Đổi khu vực ở tab Ăn gì: cập nhật lại danh sách quán và link Google Maps của kết quả đang hiện
   if (state.current && state.mode === "an") showResult(state.current);
 });
 bindResultActions({

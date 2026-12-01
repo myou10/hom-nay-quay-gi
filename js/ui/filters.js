@@ -1,15 +1,18 @@
-// Hàng chip bộ lọc (Ăn gì: Bữa, Khu vực · Đi đâu: Khu vực · Làm gì: Nhóm, Đi với · Tuỳ chọn).
+// Hàng chip bộ lọc (Ăn gì: Bữa, Khu vực = Gần tôi / thành phố · Đi đâu: Khu vực = thành phố · Làm gì: Nhóm, Đi với · Tuỳ chọn).
 // Bộ lọc "Ngân sách" và "Kiểu" (Đi đâu) đã bỏ; state vẫn giữ price / type = "all" nên không lọc theo chúng.
 
 import { $, esc } from "../utils/dom.js";
 import { state, persist, currentFilters } from "../core/state.js";
-import { MEAL, AREA, ACT_CAT, WHO } from "../data/labels.js";
+import { MEAL, CITY, ACT_CAT, WHO } from "../data/labels.js";
+
+/** Chip thành phố: [mã, tên] */
+const CITY_CHIPS = Object.entries(CITY).map(([code, c]) => [code, c.name]);
 import { TEXTS } from "../data/texts.js";
 import { savedLocation, locationLabel, requestLocation, setLocation } from "../utils/location.js";
 import { geocodeAddress } from "../utils/osm.js";
 import { toast } from "./toast.js";
 
-/** Một hàng chip; key là tên trường trong bộ lọc (price, meal, type, area). */
+/** Một hàng chip; key là tên trường trong bộ lọc (meal, city, cat, who). */
 function chipRow(label, key, options) {
   const f = currentFilters();
   const chips = options
@@ -48,10 +51,10 @@ export function renderFilters() {
 
   if (state.mode === "an") {
     html += chipRow("Bữa", "meal", [["all", "Bữa nào cũng được"], ...Object.entries(MEAL)]);
-    html += chipRow("Khu vực", "area", [["all", "📍 Gần tôi"], ...Object.entries(AREA)]);
-    if (f.area === "all") html += locationBox();
+    html += chipRow("Khu vực", "city", [["all", "📍 Gần tôi"], ...CITY_CHIPS]);
+    if (f.city === "all") html += locationBox();
   } else if (state.mode === "di") {
-    html += chipRow("Khu vực", "area", [["all", "Khắp Sài Gòn"], ...Object.entries(AREA)]);
+    html += chipRow("Khu vực", "city", CITY_CHIPS);
   } else {
     html += chipRow("Nhóm", "cat", [["all", "Gì cũng được"], ...Object.entries(ACT_CAT)]);
     html += chipRow("Đi với", "who", [["all", "Ai cũng được"], ...Object.entries(WHO)]);

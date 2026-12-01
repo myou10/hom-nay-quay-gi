@@ -2,7 +2,7 @@
 // link chỉ mở trang Google Maps với từ khoá và khu vực đã chọn sẵn.
 
 import { TEXTS } from "../data/texts.js";
-import { AREA_QUERY } from "../data/labels.js";
+import { CITY, cityOf } from "../data/labels.js";
 
 const SEARCH = "https://www.google.com/maps/search/";
 
@@ -13,12 +13,14 @@ const searchLink = (text) => `${SEARCH}?api=1&query=${encodeURIComponent(text)}`
 
 /**
  * Link cho một lựa chọn (nút "Mở Google Maps" và khung danh sách).
- * Hoạt động có từ khoá tìm chỗ (nearby) thì tìm chỗ gần đây, còn lại tìm theo tên
- * kèm hậu tố của tab (" gần đây" / " TP.HCM").
+ *  - Tab Ăn gì: tìm quán bán món theo thành phố đang chọn, hoặc quanh vị trí ("Gần tôi").
+ *  - Tab Đi đâu: tìm theo tên địa điểm kèm tên thành phố của nó.
+ *  - Tab Làm gì: hoạt động có từ khoá tìm chỗ (nearby) thì tìm chỗ gần đây.
  */
-export function mapsUrl(item, mode, { area = "all", coords = null } = {}) {
-  if (mode === "an") return foodUrl(item.name, area, coords);
+export function mapsUrl(item, mode, { city = "all", coords = null } = {}) {
+  if (mode === "an") return foodUrl(item.name, city, coords);
   if (item.nearby?.length) return searchLink(item.nearby[0] + " gần đây");
+  if (mode === "di") return searchLink(`${item.name}, ${CITY[cityOf(item)].name}`);
   return searchLink(item.name + TEXTS[mode].mapsSuffix);
 }
 
@@ -35,10 +37,10 @@ export function nearbyUrl(query, coords) {
 
 /**
  * Tìm quán bán món `name` (tab Ăn gì).
- * Đã chọn khu vực: tìm trong khu đó. "Gần tôi": tìm quanh vị trí người dùng (hoặc "gần đây").
+ * Đã chọn thành phố: tìm trong thành phố đó. "Gần tôi" (city = "all"): tìm quanh vị trí người dùng.
  */
-export function foodUrl(name, area, coords) {
-  if (area && area !== "all" && AREA_QUERY[area]) return searchLink(`${name} ${AREA_QUERY[area]}, TP.HCM`);
+export function foodUrl(name, city, coords) {
+  if (city && city !== "all" && CITY[city]) return searchLink(`${name} ${CITY[city].name}`);
   return nearbyUrl(name, coords);
 }
 
@@ -48,6 +50,6 @@ export function placeUrl(name, [lat, lng]) {
 }
 
 /** Tìm `query` quanh một địa điểm, ví dụ "nhà hàng Hàn Quốc gần Dinh Độc Lập, TP.HCM". */
-export function nearPlaceUrl(query, placeName) {
-  return searchLink(`${query} gần ${placeName}, TP.HCM`);
+export function nearPlaceUrl(query, place) {
+  return searchLink(`${query} gần ${place.name}, ${CITY[cityOf(place)].name}`);
 }

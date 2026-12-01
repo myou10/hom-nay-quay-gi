@@ -65,10 +65,26 @@ function cleanAddress(text) {
   return { query: s, near };
 }
 
-async function nominatim(q, limit) {
-  const params = new URLSearchParams({
-    q, format: "json", limit: String(limit), countrycodes: "vn", viewbox: HCM_VIEWBOX, bounded: "1", "accept-language": "vi",
-  });
+/**
+ * Địa chỉ có nhắc tới tỉnh / thành khác TP.HCM thì tìm trên cả nước, không ép vào TP.HCM.
+ * (Danh sách các thành phố, tỉnh hay gặp; tỉnh khác không có ở đây vẫn tìm được ở bước dự phòng.)
+ */
+const NOT_HCM = new RegExp([
+  "hà nội", "ha noi", "hanoi", "đà nẵng", "da nang", "huế", "\\bhue\\b", "hải phòng", "hai phong", "cần thơ", "can tho",
+  "nha trang", "khánh hòa", "khánh hoà", "đà lạt", "da lat", "lâm đồng", "vũng tàu", "vung tau", "biên hòa", "biên hoà",
+  "đồng nai", "quy nhơn", "bình định", "hạ long", "quảng ninh", "phú quốc", "kiên giang", "hội an", "quảng nam",
+  "nghệ an", "\\bvinh\\b", "thanh hóa", "thanh hoá", "buôn ma thuột", "đắk lắk", "pleiku", "gia lai", "phan thiết",
+  "mũi né", "sa pa", "sapa", "lào cai", "ninh bình", "quảng bình", "an giang", "long xuyên", "châu đốc", "tây ninh",
+  "mỹ tho", "tiền giang", "bến tre", "vĩnh long", "sóc trăng", "bạc liêu", "cà mau", "rạch giá", "hà giang",
+].join("|"), "i");
+
+async function nominatim(q, limit, { inHcm = true } = {}) {
+  const params = new URLSearchParams({ q, format: "json", limit: String(limit), "accept-language": "vi" });
+  if (inHcm) {
+    params.set("countrycodes", "vn");
+    params.set("viewbox", HCM_VIEWBOX);
+    params.set("bounded", "1");
+  }
   const res = await fetch(`${NOMINATIM}?${params}`);
   if (!res.ok) throw new Error("nominatim " + res.status);
   return res.json();
@@ -79,6 +95,9 @@ async function nominatim(q, limit) {
  * Thử cả địa chỉ đã làm sạch, rồi chỉ phần đầu (vd tên chỗ / số nhà + đường) nếu không ra.
  */
 export async function geocodeAddress(text) {
+  // Địa chỉ ở tỉnh / thành khác (vd "Hồ Gươm, Hà Nội"): tìm trên toàn bộ bản đồ, không ép vào TP.HCM
+  if (NOT_HCM.test(text)) return toResult((await nominatim(text, 1, { inHcm: false }))[0]);
+
   const { query, near } = cleanAddress(text);
   if (!query) return null;
   const first = query.split(",")[0].trim();
@@ -88,11 +107,16 @@ export async function geocodeAddress(text) {
     hits = await nominatim(q, near ? 5 : 1);
     if (hits.length) break;
   }
-  if (!hits.length) return null;
+  // Không thấy trong TP.HCM: có thể là địa chỉ nơi khác, tìm trên toàn bộ bản đồ
+  if (!hits.length) return toResult((await nominatim(text, 1, { inHcm: false }))[0]);
   // Có tên quận: chọn kết quả gần tâm quận nhất
   const dist = (h) => distanceKm({ lat: near[0], lng: near[1] }, [Number(h.lat), Number(h.lon)]);
-  const hit = near ? hits.reduce((a, b) => (dist(b) < dist(a) ? b : a)) : hits[0];
-  // Tên ngắn: 3 phần đầu của địa chỉ đầy đủ, vd "Capital Building, 123, Đường Lê Lợi"
+  return toResult(near ? hits.reduce((a, b) => (dist(b) < dist(a) ? b : a)) : hits[0]);
+}
+
+/** Kết quả Nominatim -> { lat, lng, label } (label: 3 phần đầu của địa chỉ, vd "Capital Building, 123, Đường Lê Lợi"). */
+function toResult(hit) {
+  if (!hit) return null;
   const label = hit.display_name.split(",").slice(0, 3).map((s) => s.trim()).join(", ");
   return { lat: Number(hit.lat), lng: Number(hit.lon), label };
 }

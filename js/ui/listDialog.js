@@ -6,7 +6,7 @@ import { mapsUrl } from "../utils/maps.js";
 import { state, currentFilters } from "../core/state.js";
 import { savedLocation } from "../utils/location.js";
 import { filteredItems } from "../core/catalog.js";
-import { MEAL, PLACE_TYPE, AREA, ACT_CAT, WHO } from "../data/labels.js";
+import { MEAL, PLACE_TYPE, whereLabel, ACT_CAT, WHO } from "../data/labels.js";
 import { TEXTS } from "../data/texts.js";
 
 /** Bỏ dấu tiếng Việt để tìm "pho" cũng ra "Phở". */
@@ -23,7 +23,8 @@ function tagsHtml(item) {
     if (item.area) tags.push("Gợi ý khu " + item.area);
     if (item.rainy) tags.push("Hợp trời mưa");
   } else if (state.mode === "di") {
-    if (item.area) tags.push(AREA[item.area]);
+    const where = whereLabel(item);
+    if (where) tags.push(where);
     else if (!item.custom) tags.push("Có ở nhiều quận");
     if (item.types?.length) tags.push(item.types.map((t) => PLACE_TYPE[t]).join(" · "));
     tags.push(item.indoor ? "Trong nhà" : "Ngoài trời");
@@ -45,7 +46,7 @@ function itemHtml(item, onWheel) {
       ${item.todo?.length ? `<p class="li-todo">✨ ${esc(item.todo.join(" · "))}</p>` : ""}
       <div class="tags">${tagsHtml(item)}</div>
     </div>
-    ${state.mode !== "lam" || item.nearby?.length ? `<a class="btn" href="${mapsUrl(item, state.mode, { area: currentFilters().area, coords: savedLocation() })}" target="_blank" rel="noopener">Google Maps</a>` : ""}
+    ${state.mode !== "lam" || item.nearby?.length ? `<a class="btn" href="${mapsUrl(item, state.mode, { city: currentFilters().city, coords: savedLocation() })}" target="_blank" rel="noopener">Google Maps</a>` : ""}
   </li>`;
 }
 

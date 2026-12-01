@@ -4,6 +4,7 @@ import { FOODS } from "../data/foods.js";
 import { PLACES } from "../data/places.js";
 import { ACTIVITIES } from "../data/activities.js";
 import { state, currentFilters } from "./state.js";
+import { cityOf } from "../data/labels.js";
 
 /** Dữ liệu có sẵn của từng tab */
 const BASE = { an: FOODS, di: PLACES, lam: ACTIVITIES };
@@ -40,8 +41,8 @@ function matches(item, f, includeBanned) {
 
   if (state.mode === "di") {
     if (f.type !== "all" && !item.types.includes(f.type)) return false;
-    // area "" nghĩa là có ở nhiều quận, hợp với mọi khu vực
-    if (f.area !== "all" && item.area && item.area !== f.area) return false;
+    // Lọc theo thành phố (địa điểm không ghi city là ở TP.HCM)
+    if (f.city && f.city !== "all" && cityOf(item) !== f.city) return false;
     return true;
   }
 

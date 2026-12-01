@@ -153,6 +153,15 @@
   background: var(--pink); white-space: nowrap; border: 2px solid var(--outline);
 }
 .tag.r { background: var(--sky); }
+/* Ảnh địa điểm (tab Đi đâu) + dòng ghi nguồn Wikimedia Commons */
+.place-photo { margin: 0 0 14px; }
+.place-photo img {
+  display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+  border: 3px solid var(--outline); border-radius: var(--radius-sm); background: var(--cream);
+}
+.place-photo figcaption { margin-top: 4px; font-size: 11px; color: var(--soft); }
+.place-photo figcaption a { color: inherit; }
+
 /* Giá vé (tab Đi đâu): chữ có thể dài nên cho xuống dòng */
 .tag.ticket { background: var(--butter); white-space: normal; border-radius: 14px; }
 .ticket-note { margin: -10px 0 14px; font-size: 12px; }

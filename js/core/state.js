@@ -18,9 +18,10 @@ export const state = {
 
   /** Bộ lọc riêng cho từng tab. "all" nghĩa là không lọc. */
   filters: {
-    // area ở tab Ăn gì không loại món nào, chỉ đổi chỗ tìm quán trên Google Maps
-    an: { price: "all", meal: mealByHour(new Date().getHours()), area: "all", rain: false },
-    di: { price: "all", type: "all", area: "all", rain: false },
+    // city ở tab Ăn gì không loại món nào, chỉ đổi chỗ tìm quán: "all" = 📍 Gần tôi, còn lại là mã trong CITY
+    an: { price: "all", meal: mealByHour(new Date().getHours()), city: "all", rain: false },
+    // city ở tab Đi đâu lọc địa điểm theo thành phố (mặc định TP.HCM)
+    di: { price: "all", type: "all", city: "hcm", rain: false },
     lam: { price: "all", cat: "all", who: "all", rain: false },
   },
 
