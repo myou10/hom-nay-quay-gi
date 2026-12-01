@@ -4,6 +4,7 @@ import { $, esc } from "../utils/dom.js";
 import { state, persist, currentFilters } from "../core/state.js";
 import { PRICE, AREA, ACT_CAT, WHO, FOOD_NEAR } from "../data/labels.js";
 import { PLACES } from "../data/places.js";
+import { VENUES } from "../data/venues.js";
 import { TEXTS } from "../data/texts.js";
 import { mapsUrl, nearbyUrl, nearPlaceUrl } from "../utils/maps.js";
 import { requestLocation, savedLocation } from "../utils/location.js";
@@ -13,8 +14,15 @@ import { toast } from "./toast.js";
 /** Bán kính tối đa khi liệt kê "Làm ở đâu" theo vị trí người dùng */
 const MAX_KM = 10;
 
-/** Tra địa điểm theo tên (dùng cho danh sách "Làm ở đâu" của tab Làm gì) */
-const PLACE_BY_NAME = new Map(PLACES.map((p) => [p.name, p]));
+/** Tra chỗ theo tên (dùng cho danh sách "Làm ở đâu" của tab Làm gì). venues.js có địa chỉ nên ưu tiên. */
+const PLACE_BY_NAME = new Map([...PLACES, ...VENUES].map((p) => [p.name, p]));
+
+/** Mục trong spots là "tên" hoặc ["tên", "ghi chú"] -> địa điểm kèm ghi chú riêng của hoạt động. */
+function resolveSpot(spot) {
+  const [name, note] = Array.isArray(spot) ? spot : [spot, ""];
+  const place = PLACE_BY_NAME.get(name);
+  return place ? { ...place, note } : null;
+}
 
 function tagsHtml(item) {
   const tags = [`<span class="tag">${PRICE[item.price]}</span>`];
@@ -58,10 +66,14 @@ function sortByDistance(places, me) {
 
 function spotRow({ p, km }) {
   const meta = [p.area ? AREA[p.area] : "Nhiều nơi", km != null ? formatKm(km) : ""].filter(Boolean).join(" · ");
-  // Chỗ có toạ độ: mở đúng địa điểm. Chỗ chung chung (rạp phim, quán board game...): tìm quanh người dùng.
-  const url = p.geo ? mapsUrl(p, "di") : nearbyUrl(p.name, savedLocation());
+  // Chỗ có địa chỉ hoặc toạ độ: mở đúng chỗ đó. Chỗ chung chung (rạp phim, quán board game...): tìm quanh người dùng.
+  const url = p.addr ? mapsUrl({ name: `${p.name}, ${p.addr}` }, "di")
+    : p.geo ? mapsUrl(p, "di") : nearbyUrl(p.name, savedLocation());
+  // Dòng phụ: ghi chú riêng của hoạt động (vd "Timezone, tầng 4") + địa chỉ; không có địa chỉ thì dùng mô tả
+  const detail = [p.note, p.addr || p.desc].filter(Boolean).join(" · ");
   return `<li><a class="spot" href="${url}" target="_blank" rel="noopener">
-    <span class="spot-name">${esc(p.name)}</span><span class="spot-meta">${esc(meta)} ↗</span></a></li>`;
+    <span class="spot-main"><span class="spot-name">${esc(p.name)}</span>${detail ? `<span class="spot-detail">${esc(detail)}</span>` : ""}</span>
+    <span class="spot-meta">${esc(meta)} ↗</span></a></li>`;
 }
 
 /**
@@ -69,7 +81,7 @@ function spotRow({ p, km }) {
  */
 function whereHtml(item) {
   if (state.mode !== "lam") return "";
-  const places = (item.spots || []).map((n) => PLACE_BY_NAME.get(n)).filter(Boolean);
+  const places = (item.spots || []).map(resolveSpot).filter(Boolean);
   if (!places.length && !item.nearby?.length) return "";
 
   const me = savedLocation();
@@ -86,6 +98,7 @@ function whereHtml(item) {
     else if (me) note = "Các chỗ này có ở nhiều nơi, bấm để tìm chỗ gần bạn trên Google Maps.";
     else note = `<button class="link-btn" data-action="locate">Dùng vị trí của tôi</button> để ${hasGeo ? "xếp theo khoảng cách" : "tìm đúng quanh chỗ bạn đứng"}. Web không lưu vị trí.`;
   }
+  if (places.some((p) => p.addr)) note += " Địa chỉ, tầng lấy từ các trang tổng hợp, nên kiểm tra lại trước khi đi.";
   const more = item.nearby?.length
     ? `<p class="loc-note">${places.length ? "Tìm thêm trên Google Maps:" : "Tìm trên Google Maps:"}</p>
        <div class="chips-row">${item.nearby.map((q) => chipLink(upperFirst(q), nearbyUrl(q, me))).join("")}</div>`
