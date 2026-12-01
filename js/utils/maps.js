@@ -45,6 +45,14 @@ export function foodUrl(name, city, coords) {
   return nearbyUrl(name, coords);
 }
 
+/**
+ * Quán được đánh giá cao: tìm "<món> ngon nổi tiếng" quanh `coords` trên Google Maps.
+ * Google tự xếp quán theo độ liên quan và đánh giá, người dùng thấy số sao / lượt đánh giá thật, web không tốn phí.
+ */
+export function topRatedUrl(name, coords) {
+  return nearbyUrl(`${name} ngon nổi tiếng`, coords);
+}
+
 /** Mở một quán nổi tiếng: tìm "tên quán, thành phố" trên Google Maps. */
 export function famousUrl(name, cityName) {
   return searchLink(`${name}, ${cityName}`);

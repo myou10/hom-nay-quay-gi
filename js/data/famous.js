@@ -8,7 +8,7 @@
 //
 // Nguồn (tra 12/2026):
 //   - MICHELIN Guide Vietnam, danh sách Bib Gourmand chính thức (guide.michelin.com): TP.HCM, Hà Nội, Đà Nẵng.
-//   - Các bài tổng hợp / báo: vinwonders, vinpearl, mia.vn, grab food blog, vnexpress, znews, toplist, fptshop,
+//   - Các bài tổng hợp / báo: vinwonders, vinpearl, mia.vn, grab food blog, vnexpress, znews, toplist, fptshop, vietcetera,
 //     vietnamairlines, vietnamnet. Chỉ lấy quán được ít nhất một bài nêu đích danh là nổi tiếng / lâu năm.
 //   - Chuỗi: các thương hiệu có nhiều chi nhánh ở Việt Nam; chi nhánh từng thành phố cần kiểm tra trên Google Maps.
 // Quán có thể đóng cửa hoặc chuyển địa điểm; web luôn nhắc người dùng kiểm tra trước khi đi.
@@ -63,6 +63,7 @@ export const FAMOUS = {
     "Poke cá hồi": q(PRESS, "Poke Saigon (Lý Tự Trọng)"),
     "Bánh bao": q(PRESS, "Bánh bao Hồng Phát"),
     "Cơm chay": q(MICHELIN, "Chay Garden", "Hum Garden"),
+    "Bánh khọt": q(PRESS, "Bánh khọt Cô Ba Vũng Tàu", "Bánh khọt Thùy Lê (đường 3/2, Q10)", "Bánh khọt Cối Đá"),
   },
   hn: {
     "Phở bò": [
@@ -89,6 +90,11 @@ export const FAMOUS = {
     "Sushi, đồ Nhật": q(PRESS, "Sio Sushi"),
     "Lẩu gà lá é": q(PRESS, "Lẩu gà lá é Thắng Béo"),
     "Cơm chay": q(MICHELIN, "Ưu Đàm Chay"),
+    "Chả cá Lã Vọng": q(PRESS, "Chả cá Lã Vọng (14 Chả Cá)", "Chả cá Thăng Long (Đường Thành)"),
+    "Bún thang": q(PRESS, "Bún thang Cầu Gỗ (48 Cầu Gỗ)", "Bún thang Hàng Hành"),
+    "Bún ốc": q(PRESS, "Bún ốc cô Huệ (Nguyễn Siêu)", "Bún ốc Phương Dung (Phủ Tây Hồ)"),
+    "Phở cuốn": q(PRESS, "Phở cuốn Hưng Bền (Trấn Vũ)", "Phở cuốn Hương Mai (Ngũ Xã)", "Phở cuốn Hương Sơn (Ngũ Xã)"),
+    "Cà phê trứng": q(PRESS, "Cafe Giảng (Nguyễn Hữu Huân)", "Cafe Đinh (Đinh Tiên Hoàng)"),
   },
   dn: {
     "Bánh xèo": q(MICHELIN, "Bánh Xèo Tôm Nhảy Cô Ba", "Bánh Xèo 76"),
@@ -99,31 +105,48 @@ export const FAMOUS = {
     "Cơm gà xối mỡ": q(PRESS, "Cơm gà Tài Ký (Điện Biên Phủ)", "Cơm gà Hồng Ngọc"),
     "Ốc": q(PRESS, "Ốc hút Cây Bàng"),
     "Cơm chay": q(MICHELIN, "Ngọc Chi Chay"),
+    "Bún chả cá": [...q(MICHELIN, "Bún Chả Cá 109 (Nguyễn Chí Thanh)"), ...q(PRESS, "Bún chả cá Bà Lữ")],
+    "Bánh tráng cuốn thịt heo": q(PRESS, "Bánh tráng thịt heo Trần", "Bánh tráng thịt heo Mậu", "Bánh tráng cuốn thịt heo Bà Mua"),
+    "Cao lầu": q(PRESS + " · ở Hội An", "Cao lầu Thanh (Hội An)", "Cao lầu Bá Lễ (Hội An)"),
+    "Cơm gà Hội An": q(PRESS + " · ở Hội An", "Cơm gà Bà Buội (Hội An)", "Cơm gà Ty (Hội An)"),
   },
   hue: {
     "Bún bò Huế": q(PRESS, "Bún bò Mụ Rơi", "Bún bò O Phụng", "Bún bò Huế Bà Gái", "Bún bò Cẩm (Lê Lợi)"),
     "Bánh bèo, bánh bột lọc": q(PRESS, "Quán Bà Đỏ", "Huế Xưa (Nguyễn Bỉnh Khiêm)"),
     "Chè": q(PRESS, "Chè Hẻm (Hùng Vương)"),
     "Bún thịt nướng": q(PRESS, "Bún thịt nướng Đào Duy Từ"),
+    "Cơm hến": q(PRESS, "Cơm hến Hoa Đông (Cồn Hến)", "Cơm hến Bà Cam"),
+    "Bánh khoái": q(PRESS, "Bánh khoái Lạc Thiện (Đinh Tiên Hoàng)", "Bánh khoái Hạnh (Phó Đức Chính)"),
+    "Chè Huế": q(PRESS, "Chè Hẻm (Hùng Vương)"),
+    "Cà phê muối": q(PRESS, "Cà phê muối (10 Nguyễn Lương Bằng)"),
   },
   hp: {
     "Bánh đa cua": q(PRESS, "Bánh đa cua Bà Cụ", "Bánh đa cua Kỳ Đồng", "Bánh đa cua Cô Yến", "Bánh đa cua Huyền Trang (Thiên Lôi)"),
     "Bánh mì": [{ name: "Bánh mì cay Bà Già", note: PRESS + " · bánh mì cay" }, { name: "Bánh mì cay Ông Cuông (Hàng Kênh)", note: PRESS + " · bánh mì cay" }],
+    "Nem cua bể": q(PRESS, "Nem cua bể Thuận Yến (Trần Nhật Duật)", "Nem cua bể Nga (Trần Nhật Duật)"),
+    "Bánh mì cay": q(PRESS, "Bánh mì cay Bà Già (Lê Lợi)", "Bánh mì cay Ông Cuông (Hàng Kênh)"),
+    "Bún cá cay": q(PRESS, "Bún cá cay 153 Lê Lai", "Bún cá cay Lê Lợi", "Bún cá Văn Cao"),
   },
   ct: {
     "Bánh xèo": q(PRESS, "Bánh Xèo 7 Tới"),
     "Bún riêu cua": q(PRESS, "Bún riêu cua Phượng (Đinh Tiên Hoàng)", "Bún riêu Nguyễn Hiền"),
+    "Bánh cống": q(PRESS, "Bánh xèo bánh cống Huê Viên (Đề Thám)"),
   },
   nha: {
     "Hải sản": q(PRESS, "Hải sản Thanh Sương (Trần Phú)", "Hải sản Bờ Kè", "Hải sản Hạnh Xuân"),
     "Ốc": q(PRESS, "Quán ốc Xuân Anh"),
     "Bánh canh cua": [{ name: "Bánh canh Bà Thừa", note: PRESS + " · bánh canh chả cá" }, { name: "Bánh canh Cô Hà", note: PRESS + " · bánh canh chả cá" }],
+    "Nem nướng Nha Trang": q(PRESS, "Nem nướng Đặng Văn Quyên (Lãn Ông)", "Nem nướng Vũ Thành An (Lê Lợi)"),
+    "Bún sứa": q(PRESS, "Bún cá sứa Năm Beo (Phan Bội Châu)", "Bún cá Cây Bàng (Hàn Thuyên)"),
+    "Bún chả cá": q(PRESS, "Bún cá Năm Beo (Phan Bội Châu)", "Bún cá Cây Bàng (Hàn Thuyên)"),
   },
   dl: {
     "Lẩu gà lá é": q(PRESS, "Lẩu gà lá é Tao Ngộ", "Lẩu gà lá é 668", "Quán Tư Béo"),
     "Bánh tráng nướng": q(PRESS, "Bánh tráng nướng Dì Đinh"),
     "Bún bò Huế": [{ name: "Bún bò Xuân An (Nhà Chung)", note: PRESS + " · bún bò Đà Lạt" }],
     "Lẩu bò": q(PRESS, "Quán Kim Gia"),
+    "Bánh căn": q(PRESS, "Bánh căn Cô Lệ (Yersin)", "Bánh căn Nhà Chung"),
+    "Bánh mì xíu mại": q(PRESS, "Xíu mại Cầu Nhà Đèn", "Bánh mì xíu mại Hoàng Diệu", "Bánh mì xíu mại Bé Linh"),
   },
 };
 

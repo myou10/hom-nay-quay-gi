@@ -6,7 +6,7 @@ import { CITY, nearestCity, whereLabel, ACT_CAT, WHO } from "../data/labels.js";
 import { PLACES } from "../data/places.js";
 import { VENUES } from "../data/venues.js";
 import { TEXTS } from "../data/texts.js";
-import { mapsUrl, nearbyUrl, placeUrl, famousUrl } from "../utils/maps.js";
+import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js";
 import { FAMOUS, CHAINS } from "../data/famous.js";
 
 /** Món này ở thành phố `city` có quán nổi tiếng / chuỗi nào không */
@@ -233,14 +233,18 @@ function foodWhereHtml(item) {
     return `<div class="nearby"><p class="todo-lbl">📍 Quán gần bạn</p>
       <p class="loc-note">Cho biết vị trí ở khung “Vị trí” phía trên để xem quán gần bạn.</p></div>`;
   }
+  // Nút mở Google Maps tìm quán được đánh giá cao quanh chỗ đang tìm (số sao, lượt đánh giá thật của Google)
+  const top = `<a class="btn gmaps-top" href="${topRatedUrl(item.name, found.center)}" target="_blank" rel="noopener">⭐ Xem quán ${esc(item.name)} được đánh giá cao trên Google Maps ↗</a>`;
   // Món này chưa có quán nổi tiếng / chuỗi ở đó: danh sách bản đồ đóng vai "⭐ Gợi ý quán"
   // để mục quán không bao giờ trống (nói rõ đây không phải quán được bình chọn).
   if (!hasFamous(item, found.city)) {
     return `<div class="nearby"><p class="todo-lbl">⭐ Gợi ý quán ${esc(found.where)}</p>
-      <p class="loc-note">Món này chưa có quán được Michelin hay báo chí bình chọn ở đây; đây là các quán bán món này gần nhất, lấy từ bản đồ. Bấm <b>Mở Google Maps</b> để xem quán được đánh giá cao.</p>
+      <p class="loc-note">Món này chưa có quán được Michelin hay báo chí bình chọn ở đây. Xem số sao và đánh giá thật trên Google Maps, hoặc các quán gần nhất lấy từ bản đồ bên dưới.</p>
+      ${top}
       <div id="foodSpots"><p class="loc-note loading">Đang tìm quán trên bản đồ…</p></div></div>`;
   }
   return `<div class="nearby"><p class="todo-lbl">📍 ${esc(found.title || `Quán ${found.where}`)}</p>
+    ${top}
     <div id="foodSpots"><p class="loc-note loading">Đang tìm quán trên bản đồ…</p></div></div>`;
 }
 
