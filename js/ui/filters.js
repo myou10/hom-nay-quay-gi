@@ -70,7 +70,7 @@ export function renderFilters() {
 
 /**
  * Gắn sự kiện bấm chip.
- * @param {() => void} onFilterChange gọi khi bộ lọc đổi (cần dựng lại vòng quay)
+ * @param {(key: string) => void} onFilterChange gọi khi bộ lọc đổi (cần dựng lại vòng quay); key = tên bộ lọc vừa đổi
  */
 export function bindFilters(onFilterChange) {
   // Khung vị trí: dùng GPS / đổi vị trí
@@ -109,7 +109,7 @@ export function bindFilters(onFilterChange) {
     toast("Đang tìm địa chỉ…");
     try {
       const hit = await geocodeAddress(text);
-      if (!hit) { toast("Không tìm thấy địa chỉ này ở TP.HCM, thử ghi rõ hơn (số nhà, đường, quận)"); return; }
+      if (!hit) { toast("Không tìm thấy địa chỉ này, thử ghi rõ hơn (số nhà, đường, quận / thành phố)"); return; }
       setLocation({ lat: hit.lat, lng: hit.lng }, hit.label);
       toast("Đã có vị trí, bấm quay thôi!");
     } catch {
@@ -133,10 +133,11 @@ export function bindFilters(onFilterChange) {
     }
 
     const f = currentFilters();
+    if (key !== "rain" && f[key] === btn.dataset.value) return; // bấm lại chip đang chọn: không làm gì
     if (key === "rain") f.rain = !f.rain;
     else f[key] = btn.dataset.value;
 
     renderFilters();
-    onFilterChange();
+    onFilterChange(key);
   });
 }

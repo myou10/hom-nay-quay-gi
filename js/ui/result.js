@@ -6,7 +6,8 @@ import { CITY, whereLabel, ACT_CAT, WHO, FOOD_NEAR } from "../data/labels.js";
 import { PLACES } from "../data/places.js";
 import { VENUES } from "../data/venues.js";
 import { TEXTS } from "../data/texts.js";
-import { mapsUrl, nearbyUrl, nearPlaceUrl, placeUrl } from "../utils/maps.js";
+import { mapsUrl, nearbyUrl, nearPlaceUrl, placeUrl, famousUrl } from "../utils/maps.js";
+import { FAMOUS } from "../data/famous.js";
 import { findFoodNear } from "../utils/osm.js";
 import { requestLocation, savedLocation, locationError } from "../utils/location.js";
 import { distanceKm, formatKm } from "../utils/geo.js";
@@ -26,14 +27,14 @@ function resolveSpot(spot) {
 }
 
 /**
- * Tab Đi đâu / Ăn gì: ảnh địa điểm hoặc ảnh minh hoạ món (Wikimedia Commons) + dòng ghi nguồn.
+ * Ảnh của mục vừa ra (cả 3 tab, Wikimedia Commons) + dòng ghi nguồn.
  * Giấy phép CC bắt buộc ghi tác giả, giấy phép và link tới trang ảnh, nên không bỏ figcaption.
  */
 function photoHtml(item) {
-  if (state.mode === "lam" || !item.img) return "";
+  if (!item.img) return "";
   const { src, page, credit } = item.img;
-  // Ảnh món ăn chỉ để minh hoạ món, không phải ảnh của quán cụ thể
-  const note = item.img.note || (state.mode === "an" ? "Ảnh minh hoạ" : "");
+  // Ảnh món ăn / hoạt động chỉ để minh hoạ, không phải ảnh của một quán / chỗ cụ thể
+  const note = item.img.note || (state.mode !== "di" ? "Ảnh minh hoạ" : "");
   const caption = [note, `Ảnh: <a href="${esc(page)}" target="_blank" rel="noopener">${esc(credit || "Wikimedia Commons")}</a>, Wikimedia Commons`]
     .filter(Boolean).join(" · ");
   return `<figure class="place-photo">
@@ -146,7 +147,28 @@ function foodCenter() {
     return me ? { center: me, where: "quanh bạn" } : null;
   }
   const c = CITY[city];
-  return c ? { center: { lat: c.center[0], lng: c.center[1] }, where: `ở trung tâm ${c.name}` } : null;
+  return c ? { center: { lat: c.center[0], lng: c.center[1] }, where: `ở trung tâm ${c.name}`, title: `Quán khác ở trung tâm ${c.name}` } : null;
+}
+
+/**
+ * Tab Ăn gì, đã chọn một thành phố: "⭐ Quán nổi tiếng" (Michelin Bib Gourmand / báo chí nhắc nhiều, xem famous.js).
+ * Món chưa có trong danh sách thì nói rõ, và gợi ý bấm Google Maps (tìm "<món> ngon nổi tiếng <thành phố>").
+ */
+function famousHtml(item) {
+  const city = currentFilters().city;
+  if (state.mode !== "an" || !city || city === "all") return "";
+  const cityName = CITY[city].name;
+  const list = FAMOUS[city]?.[item.name];
+  if (!list?.length) {
+    return `<div class="nearby"><p class="todo-lbl">⭐ Quán nổi tiếng</p>
+      <p class="loc-note">Chưa có danh sách quán nổi tiếng cho món này ở ${esc(cityName)}. Bấm <b>Mở Google Maps</b> để xem các quán được đánh giá cao.</p></div>`;
+  }
+  const rows = list.map((q) => `<li><a class="spot" href="${famousUrl(q.name, cityName)}" target="_blank" rel="noopener">
+    <span class="spot-main"><span class="spot-name">${esc(q.name)}</span><span class="spot-detail">${esc(q.note)}</span></span>
+    <span class="spot-meta">Xem bản đồ ↗</span></a></li>`).join("");
+  return `<div class="nearby"><p class="todo-lbl">⭐ Quán nổi tiếng ở ${esc(cityName)}</p>
+    <ul class="spots">${rows}</ul>
+    <p class="loc-note">Theo MICHELIN Guide (Bib Gourmand) hoặc được nhiều báo, trang du lịch nhắc tới. Nên xem giờ mở cửa trên Google Maps trước khi đi.</p></div>`;
 }
 
 /** Tab Ăn gì: khung "Quán gần bạn" — vẽ khung chờ, danh sách quán tải sau (loadFoodSpots). */
@@ -157,7 +179,7 @@ function foodWhereHtml() {
     return `<div class="nearby"><p class="todo-lbl">📍 Quán gần bạn</p>
       <p class="loc-note">Cho biết vị trí ở khung “Vị trí” phía trên để xem quán gần bạn.</p></div>`;
   }
-  return `<div class="nearby"><p class="todo-lbl">📍 Quán ${esc(found.where)}</p>
+  return `<div class="nearby"><p class="todo-lbl">📍 ${esc(found.title || `Quán ${found.where}`)}</p>
     <div id="foodSpots"><p class="loc-note loading">Đang tìm quán trên bản đồ…</p></div></div>`;
 }
 
@@ -217,6 +239,7 @@ export function showResult(item) {
     ${tagsHtml(item)}
     ${todoHtml(item)}
     ${whereHtml(item)}
+    ${famousHtml(item)}
     ${foodWhereHtml()}
     ${foodNearHtml(item)}
     <div class="acts">

@@ -40,8 +40,14 @@ export function nearbyUrl(query, coords) {
  * Đã chọn thành phố: tìm trong thành phố đó. "Gần tôi" (city = "all"): tìm quanh vị trí người dùng.
  */
 export function foodUrl(name, city, coords) {
-  if (city && city !== "all" && CITY[city]) return searchLink(`${name} ${CITY[city].name}`);
+  // Chọn thành phố: tìm "ngon nổi tiếng" để Google Maps ưu tiên quán được đánh giá cao
+  if (city && city !== "all" && CITY[city]) return searchLink(`${name} ngon nổi tiếng ${CITY[city].name}`);
   return nearbyUrl(name, coords);
+}
+
+/** Mở một quán nổi tiếng: tìm "tên quán, thành phố" trên Google Maps. */
+export function famousUrl(name, cityName) {
+  return searchLink(`${name}, ${cityName}`);
 }
 
 /** Mở đúng một quán: tìm theo tên, bản đồ đặt tâm ngay toạ độ quán (zoom sát). */

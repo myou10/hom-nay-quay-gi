@@ -24,6 +24,7 @@ js/
     activities.js       Danh sách hoạt động cho tab Làm gì; spots = chỗ cụ thể nên đến (tên, hoặc [tên, ghi chú]), nearby = từ khoá tìm trên Maps
     venues.js           Chỗ cụ thể cho "Làm ở đâu" (TTTM, hồ bơi, xưởng gốm, karaoke...): địa chỉ, khu vực, toạ độ
     foodSearch.js       Từ khoá tìm quán bán từng món trên OpenStreetMap (tab Ăn gì)
+    famous.js           Quán nổi tiếng theo thành phố + món (Michelin Bib Gourmand / báo chí), hiện khi chọn thành phố
     labels.js           Nhãn: thành phố (CITY, kèm tâm), quận ở TP.HCM (AREA), bữa, kiểu, nhóm hoạt động, đi với ai
     texts.js            Câu chữ theo tab, lời chào, câu linh vật nói
   core/                 LOGIC (không đụng tới giao diện)
@@ -69,6 +70,7 @@ js/
 | Sửa hình linh vật (cô bé) | khối `<svg class="mascot">` trong `index.html` |
 | Thêm / sửa câu cô bé nói (chọn ngẫu nhiên) | `mascotIdle`, `mascotPicked`, `MASCOT_TEXT` trong `js/data/texts.js` |
 | Thêm thành phố mới | `CITY` trong `js/data/labels.js`, rồi thêm địa điểm có `city: "<mã>"` trong `places.js` |
+| Thêm quán nổi tiếng cho một món ở một thành phố | `js/data/famous.js` (ghi đúng tên món như foods.js) |
 | Thêm / đổi ảnh | trường `img` trong `foods.js` / `places.js`: lấy ảnh có giấy phép CC trên Wikimedia Commons, giữ nguyên `credit` + `page` |
 | Đổi cách ưu tiên món thích / món trời mưa | `js/core/picker.js` |
 | Đổi cách lọc | `js/core/catalog.js` |

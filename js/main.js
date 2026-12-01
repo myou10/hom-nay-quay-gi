@@ -130,11 +130,18 @@ $("resetBtn").addEventListener("click", () => {
   location.reload();
 });
 
-bindFilters(() => {
+bindFilters((key) => {
   renderTitle();
   refreshWheel();
-  // Đổi khu vực ở tab Ăn gì: cập nhật lại danh sách quán và link Google Maps của kết quả đang hiện
-  if (state.current && state.mode === "an") showResult(state.current);
+  if (key === "city") {
+    // Đổi khu vực: kết quả / bốc 3 cũ thuộc chỗ cũ nên xoá đi, quay lại từ đầu
+    showPlaceholder();
+    resetTrio();
+    mascotIdle();
+  } else if (state.current && state.mode === "an") {
+    // Đổi bộ lọc khác ở tab Ăn gì: giữ món, cập nhật lại danh sách quán và link Google Maps
+    showResult(state.current);
+  }
 });
 bindResultActions({
   onBan: () => { refreshWheel(); renderLists(); },
