@@ -1,4 +1,4 @@
-// Hàng chip bộ lọc (Bữa / Kiểu, Khu vực / Nhóm, Đi với, Tuỳ chọn).
+// Hàng chip bộ lọc (Bữa, Khu vực / Kiểu, Khu vực / Nhóm, Đi với, Tuỳ chọn).
 // Bộ lọc "Ngân sách" đã bỏ; state vẫn giữ price: "all" nên không lọc theo giá.
 
 import { $ } from "../utils/dom.js";
@@ -24,6 +24,7 @@ export function renderFilters() {
 
   if (state.mode === "an") {
     html += chipRow("Bữa", "meal", [["all", "Bữa nào cũng được"], ...Object.entries(MEAL)]);
+    html += chipRow("Khu vực", "area", [["all", "📍 Gần tôi"], ...Object.entries(AREA)]);
   } else if (state.mode === "di") {
     html += chipRow("Kiểu", "type", [["all", "Gì cũng được"], ...Object.entries(PLACE_TYPE)]);
     html += chipRow("Khu vực", "area", [["all", "Khắp Sài Gòn"], ...Object.entries(AREA)]);

@@ -1,7 +1,7 @@
 // Cột kết quả: hiện món/chỗ/hoạt động trúng, gợi ý, chỗ gần đó và các nút Thích, Loại, Sao chép.
 
 import { $, esc } from "../utils/dom.js";
-import { state, persist } from "../core/state.js";
+import { state, persist, currentFilters } from "../core/state.js";
 import { PRICE, AREA, ACT_CAT, WHO, FOOD_NEAR } from "../data/labels.js";
 import { PLACES } from "../data/places.js";
 import { TEXTS } from "../data/texts.js";
@@ -99,6 +99,17 @@ function whereHtml(item) {
   </div>`;
 }
 
+/** Tab Ăn gì: tìm quán bán món này theo khu vực đang chọn, hoặc quanh vị trí người dùng. */
+function foodWhereHtml() {
+  if (state.mode !== "an") return "";
+  const area = currentFilters().area;
+  let note;
+  if (area && area !== "all") note = `Nút <b>Mở Google Maps</b> sẽ tìm quán ở khu ${esc(AREA[area])}. Đổi khu ở hàng “Khu vực” phía trên.`;
+  else if (savedLocation()) note = "Nút <b>Mở Google Maps</b> sẽ tìm quán quanh vị trí của bạn, trong khoảng 10 km.";
+  else note = `<button class="link-btn" data-action="locate">Dùng vị trí của tôi</button> để tìm quán đúng quanh chỗ bạn đứng, hoặc chọn một khu ở hàng “Khu vực”. Web không lưu vị trí.`;
+  return `<div class="nearby"><p class="todo-lbl">📍 Tìm quán gần đó</p><p class="loc-note">${note}</p></div>`;
+}
+
 /** Tab Đi đâu: các nút tìm quán ăn theo loại quanh địa điểm vừa quay ra. */
 function foodNearHtml(item) {
   if (state.mode !== "di") return "";
@@ -115,7 +126,7 @@ export function showResult(item) {
   const isFav = state.fav.includes(item.name);
   // Tab Làm gì đã có danh sách "Làm ở đâu" nên không cần nút "Mở Google Maps"
   const mapsBtn = state.mode !== "lam"
-    ? `<a class="btn p" href="${mapsUrl(item, state.mode)}" target="_blank" rel="noopener">Mở Google Maps</a>` : "";
+    ? `<a class="btn p" href="${mapsUrl(item, state.mode, { area: currentFilters().area, coords: savedLocation() })}" target="_blank" rel="noopener">Mở Google Maps</a>` : "";
   $("rlbl").textContent = TEXTS[state.mode].resultLabel;
   $("result").innerHTML = `
     <p class="res">${esc(item.name)}</p>
@@ -123,6 +134,7 @@ export function showResult(item) {
     ${tagsHtml(item)}
     ${todoHtml(item)}
     ${whereHtml(item)}
+    ${foodWhereHtml()}
     ${foodNearHtml(item)}
     <div class="acts">
       ${mapsBtn}

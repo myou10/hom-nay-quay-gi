@@ -8,8 +8,11 @@ import { pickOne, pickMany } from "../core/picker.js";
 const MAX_SLOTS = 10;            // số ô tối đa trên vòng quay
 const CENTER = 200;              // tâm vòng quay trong viewBox 400x400
 const RADIUS = 184;              // bán kính phần có màu (chừa viền đĩa than bên ngoài)
-const LABEL_X = 356;             // vị trí cuối chữ tên món, tính từ trái viewBox
+const LABEL_X = 366;             // vị trí cuối chữ tên món, tính từ trái viewBox
 const LABEL_MAX = 17;            // tên dài hơn sẽ bị cắt và thêm "…"
+const HUB_CLEAR = 46;            // chữ phải dừng cách tâm ít nhất chừng này (nút quay ở giữa + khoảng hở)
+const LABEL_ROOM = LABEL_X - CENTER - HUB_CLEAR; // chiều dài tối đa của chữ
+const FONT_MIN = 12;             // chữ dài thì thu nhỏ dần tới cỡ này, vẫn dài nữa mới cắt
 const SPIN_TURNS = 6;            // số vòng quay đủ trước khi dừng
 const SPIN_MS = 4300;            // khớp với thời gian transition của #w trong components.css
 const SPIN_MS_REDUCED = 450;     // khi người dùng bật "giảm chuyển động"
@@ -50,8 +53,36 @@ function sliceSvg(item, i, n) {
   return `<path d="${slicePath(i, n)}" fill="${sliceColor(i, n)}" stroke="${OUTLINE}" stroke-width="3" stroke-linejoin="round"/>
     <text transform="rotate(${angle - 90} ${CENTER} ${CENTER})" x="${LABEL_X}" y="${CENTER}"
       text-anchor="end" dominant-baseline="middle" font-size="${fontSize}" font-weight="700"
-      fill="${INK}">${esc(label)}</text>`;
+      fill="${INK}" data-full="${esc(item.name)}" data-size="${fontSize}"><title>${esc(item.name)}</title>${esc(label)}</text>`;
 }
+
+/**
+ * Cho tên món vừa khoảng trống giữa viền và nút quay ở tâm:
+ * thu nhỏ chữ trước, vẫn dài thì cắt bớt và thêm "…". Rê chuột vào ô để xem tên đầy đủ.
+ */
+function fitLabels() {
+  for (const t of document.querySelectorAll("#w text[data-full]")) {
+    const full = t.dataset.full;
+    const title = t.querySelector("title");
+    const setText = (s) => { t.lastChild.textContent = s; };
+    let size = Number(t.dataset.size);
+    t.setAttribute("font-size", size);
+    setText(full);
+    while (t.getComputedTextLength() > LABEL_ROOM && size > FONT_MIN) {
+      size -= 1;
+      t.setAttribute("font-size", size);
+    }
+    let cut = full.length;
+    while (t.getComputedTextLength() > LABEL_ROOM && cut > 1) {
+      cut -= 1;
+      setText(full.slice(0, cut).trimEnd() + "…");
+    }
+    if (title) title.textContent = full;
+  }
+}
+
+// Phông chữ tải xong có thể làm chữ rộng ra, nên canh lại một lần nữa
+document.fonts?.ready.then(() => fitLabels());
 
 const GROOVES_SVG = GROOVES
   .map((r) => `<circle cx="${CENTER}" cy="${CENTER}" r="${r}" fill="none" stroke="${INK}" stroke-opacity=".07" stroke-width="1.2"/>`)
@@ -85,6 +116,7 @@ export function buildWheel() {
   $("spin").disabled = false;
   const n = state.slots.length;
   g.innerHTML = state.slots.map((item, i) => sliceSvg(item, i, n)).join("") + GROOVES_SVG;
+  fitLabels();
 }
 
 /**

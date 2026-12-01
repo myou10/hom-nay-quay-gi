@@ -3,7 +3,8 @@
 
 import { $, esc } from "../utils/dom.js";
 import { mapsUrl } from "../utils/maps.js";
-import { state } from "../core/state.js";
+import { state, currentFilters } from "../core/state.js";
+import { savedLocation } from "../utils/location.js";
 import { filteredItems } from "../core/catalog.js";
 import { PRICE, MEAL, PLACE_TYPE, AREA, ACT_CAT, WHO } from "../data/labels.js";
 import { TEXTS } from "../data/texts.js";
@@ -42,7 +43,7 @@ function itemHtml(item, onWheel) {
       ${item.todo?.length ? `<p class="li-todo">✨ ${esc(item.todo.join(" · "))}</p>` : ""}
       <div class="tags">${tagsHtml(item)}</div>
     </div>
-    ${state.mode !== "lam" || item.nearby?.length ? `<a class="btn" href="${mapsUrl(item, state.mode)}" target="_blank" rel="noopener">Google Maps</a>` : ""}
+    ${state.mode !== "lam" || item.nearby?.length ? `<a class="btn" href="${mapsUrl(item, state.mode, { area: currentFilters().area, coords: savedLocation() })}" target="_blank" rel="noopener">Google Maps</a>` : ""}
   </li>`;
 }
 

@@ -51,7 +51,7 @@
 .chip[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
 /* ---------- Vòng quay kiểu đĩa than ---------- */
-.wheelbox { position: relative; width: 100%; max-width: 400px; }
+.wheelbox { position: relative; width: 100%; max-width: 480px; }
 .wheel { width: 100%; height: auto; display: block; filter: drop-shadow(0 14px 22px rgba(120, 70, 60, .22)); }
 #w { transform-origin: 200px 200px; transition: transform 4.2s cubic-bezier(.15, .7, .1, 1); }
 /* Kim chỉ: kích thước cố định, không chặn cú bấm chuột */
@@ -67,13 +67,13 @@
 /* Nút quay tròn ở tâm đĩa, có icon mũi tên xoay */
 .spin-hub {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 2;
-  width: 21%; aspect-ratio: 1; padding: 0; display: grid; place-items: center;
-  border: 4px solid var(--outline); border-radius: 50%;
+  width: 15%; aspect-ratio: 1; padding: 0; display: grid; place-items: center;
+  border: 3px solid var(--outline); border-radius: 50%;
   background: var(--accent); color: var(--outline); cursor: pointer;
   box-shadow: 0 4px 0 var(--outline), 0 10px 22px var(--accent-glow);
   transition: transform .15s ease;
 }
-.spin-hub svg { width: 52%; height: 52%; transition: transform .3s ease; }
+.spin-hub svg { width: 44%; height: 44%; transition: transform .3s ease; }
 .spin-hub:hover:not(:disabled) svg { transform: rotate(60deg); }
 .spin-hub:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--outline), 0 6px 14px var(--accent-glow); }
 .spin-hub:disabled { opacity: .7; cursor: default; }
