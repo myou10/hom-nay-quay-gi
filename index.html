@@ -48,15 +48,17 @@
           <circle cx="200" cy="200" r="198" fill="#6e3a52"/>
           <circle cx="200" cy="200" r="192" fill="none" stroke="#8a5470" stroke-width="2"/>
           <g id="w"></g>
-          <!-- Nhãn giữa đĩa -->
-          <circle cx="200" cy="200" r="38" fill="#f29bb2" stroke="#6e3a52" stroke-width="4"/>
-          <circle cx="200" cy="200" r="26" fill="none" stroke="#fff6ec" stroke-opacity=".6" stroke-width="1.5"/>
-          <circle cx="200" cy="200" r="7" fill="#6e3a52"/>
         </svg>
+        <!-- Nút quay ở giữa đĩa: bấm mũi tên để quay -->
+        <button class="spin-hub" id="spin" title="Quay" aria-label="Quay vòng quay">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 12a8 8 0 1 1-2.34-5.66"/>
+            <path d="M20 4v5h-5"/>
+          </svg>
+        </button>
       </div>
 
       <div class="actions">
-        <button class="spin" id="spin">Quay ngay</button>
         <button class="btn" id="trioBtn" title="Bốc 3 lựa chọn, mỗi người lần lượt loại một cái">👥 Bốc 3</button>
         <button class="btn" id="listBtn">📋 Danh sách</button>
       </div>

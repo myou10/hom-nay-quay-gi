@@ -95,6 +95,7 @@ export function spin(onDone) {
   if (spinning || !state.slots.length) return;
   spinning = true;
   $("spin").disabled = true;
+  $("spin").classList.add("is-spinning");
 
   const n = state.slots.length;
   const winner = state.slots.indexOf(pickOne(state.slots));
@@ -106,6 +107,7 @@ export function spin(onDone) {
   setTimeout(() => {
     spinning = false;
     $("spin").disabled = false;
+    $("spin").classList.remove("is-spinning");
     onDone(state.slots[winner]);
   }, reduced ? SPIN_MS_REDUCED : SPIN_MS);
 }
