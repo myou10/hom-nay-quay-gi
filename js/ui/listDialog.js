@@ -7,7 +7,7 @@ import { state, persist, currentFilters } from "../core/state.js";
 import { toast } from "./toast.js";
 import { savedLocation } from "../utils/location.js";
 import { filteredItems } from "../core/catalog.js";
-import { MEAL, PLACE_TYPE, whereLabel, ACT_CAT, WHO } from "../data/labels.js";
+import { MEAL, PLACE_TYPE, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js";
 import { TEXTS } from "../data/texts.js";
 
 /** Bỏ dấu tiếng Việt để tìm "pho" cũng ra "Phở". */
@@ -20,7 +20,7 @@ function tagsHtml(item) {
   const tags = [];
   if (state.mode === "di" && item.ticket) tags.push("🎟️ " + item.ticket);
   if (state.mode === "an") {
-    if (item.special) tags.push("⭐ Đặc sản " + item.special);
+    if (item.special) tags.push("⭐ Đặc sản " + specialLabel(item.special));
     if (item.meals) tags.push([...item.meals].map((m) => MEAL[m]).join(" · "));
     if (item.area) tags.push("Gợi ý khu " + item.area);
     if (item.rainy) tags.push("Hợp trời mưa");

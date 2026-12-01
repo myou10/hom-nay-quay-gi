@@ -43,6 +43,7 @@ js/
     trio.js             Bốc 3 lựa chọn
     lists.js            Lịch sử, thêm món riêng, trả lại món đã loại
     toast.js            Thông báo nhỏ
+    theme.js            Nút 🌙 / ☀️ chuyển chế độ sáng / tối (nhớ lựa chọn; chưa chọn thì theo máy)
   utils/
     dom.js              Hàm tiện ích: lấy phần tử, thoát ký tự HTML
     maps.js             Tạo link Google Maps: theo tên, quanh bạn (~10 km), quanh một địa điểm
@@ -68,7 +69,8 @@ js/
 | Đánh dấu món đặc sản (chip "⭐ Món đặc sản") | trường `special: "<tỉnh / vùng>"` trong `js/data/foods.js` |
 | Thêm khu vực, kiểu địa điểm, nhóm hoạt động, mức giá | `js/data/labels.js` |
 | Đổi tiêu đề, câu chữ theo tab, câu bé thỏ nói | `js/data/texts.js` |
-| Đổi màu, độ dày viền, font | `styles/theme.css` |
+| Đổi màu, độ dày viền, font (mỗi màu ghi 2 giá trị: chế độ sáng, chế độ tối) | `styles/theme.css` |
+| Thêm / sửa tỉnh sáp nhập 2025 dùng cho nhãn đặc sản ("Nam Định cũ (nay thuộc Ninh Bình)") | `MERGED_INTO`, `PLACE_PROVINCE` trong `js/data/labels.js` |
 | Sửa hình linh vật (cô bé) | khối `<svg class="mascot">` trong `index.html` |
 | Thêm / sửa câu cô bé nói (chọn ngẫu nhiên) | `mascotIdle`, `mascotPicked`, `MASCOT_TEXT` trong `js/data/texts.js` |
 | Thêm thành phố mới | `CITY` trong `js/data/labels.js`, rồi thêm địa điểm có `city: "<mã>"` trong `places.js` |

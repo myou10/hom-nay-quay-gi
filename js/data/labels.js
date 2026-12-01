@@ -79,3 +79,43 @@ export const AREA = {
 
 /** Nhãn "ở đâu" của một địa điểm: quận (nếu ở TP.HCM) hoặc tên thành phố */
 export const whereLabel = (item) => (cityOf(item) === "hcm" ? AREA[item.area] || "" : CITY[cityOf(item)].name);
+
+/**
+ * Sáp nhập tỉnh từ 01/7/2025 (Nghị quyết 202/2025/QH15): 63 → 34 tỉnh thành.
+ * Tỉnh cũ → tỉnh mới, chỉ ghi các tỉnh cũ có tên tỉnh mới KHÁC tên mình
+ * (tỉnh giữ tên như Cần Thơ, Gia Lai, Lâm Đồng... thì không cần ghi chú).
+ */
+const MERGED_INTO = {
+  "Hà Giang": "Tuyên Quang", "Yên Bái": "Lào Cai", "Bắc Kạn": "Thái Nguyên",
+  "Vĩnh Phúc": "Phú Thọ", "Hòa Bình": "Phú Thọ", "Bắc Giang": "Bắc Ninh", "Thái Bình": "Hưng Yên",
+  "Hải Dương": "Hải Phòng", "Hà Nam": "Ninh Bình", "Nam Định": "Ninh Bình", "Quảng Bình": "Quảng Trị",
+  "Quảng Nam": "Đà Nẵng", "Kon Tum": "Quảng Ngãi", "Bình Định": "Gia Lai", "Ninh Thuận": "Khánh Hòa",
+  "Đắk Nông": "Lâm Đồng", "Bình Thuận": "Lâm Đồng", "Phú Yên": "Đắk Lắk",
+  "Bà Rịa - Vũng Tàu": "TP.HCM", "Bình Dương": "TP.HCM", "Bình Phước": "Đồng Nai", "Long An": "Tây Ninh",
+  "Sóc Trăng": "Cần Thơ", "Hậu Giang": "Cần Thơ", "Bến Tre": "Vĩnh Long", "Trà Vinh": "Vĩnh Long",
+  "Tiền Giang": "Đồng Tháp", "Bạc Liêu": "Cà Mau", "Kiên Giang": "An Giang",
+};
+
+/** Thành phố / thị xã hay gặp trong tên đặc sản → tỉnh (cũ) chứa nó */
+const PLACE_PROVINCE = {
+  "Nha Trang": "Khánh Hòa", "Đà Lạt": "Lâm Đồng", "Hội An": "Quảng Nam", "Vũng Tàu": "Bà Rịa - Vũng Tàu",
+  "Quy Nhơn": "Bình Định", "Phan Thiết": "Bình Thuận", "Buôn Ma Thuột": "Đắk Lắk", "Mỹ Tho": "Tiền Giang",
+  "Long Xuyên": "An Giang", "Phú Quốc": "Kiên Giang", "Hạ Long": "Quảng Ninh", "Sa Pa": "Lào Cai",
+};
+
+/**
+ * Nhãn đặc sản ghi rõ tỉnh cũ / tỉnh mới sau sáp nhập 2025, ví dụ:
+ *  "Nam Định" → "Nam Định cũ (nay thuộc Ninh Bình)"
+ *  "Hội An"   → "Hội An (Quảng Nam cũ, nay thuộc Đà Nẵng)"
+ *  "Nha Trang"→ "Nha Trang (Khánh Hòa)" · "Hà Nội", "Miền Tây" → giữ nguyên
+ */
+export function specialLabel(special) {
+  if (!special) return "";
+  const province = PLACE_PROVINCE[special];
+  if (province) {
+    const now = MERGED_INTO[province];
+    return now ? `${special} (${province} cũ, nay thuộc ${now})` : `${special} (${province})`;
+  }
+  const now = MERGED_INTO[special];
+  return now ? `${special} cũ (nay thuộc ${now})` : special;
+}

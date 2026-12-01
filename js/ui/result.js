@@ -2,7 +2,7 @@
 
 import { $, esc } from "../utils/dom.js";
 import { state, persist, currentFilters } from "../core/state.js";
-import { CITY, nearestCity, whereLabel, ACT_CAT, WHO } from "../data/labels.js";
+import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js";
 import { PLACES } from "../data/places.js";
 import { VENUES } from "../data/venues.js";
 import { TEXTS } from "../data/texts.js";
@@ -55,7 +55,7 @@ function ticketTag(item) {
 function tagsHtml(item) {
   const tags = [];
   if (state.mode === "an") {
-    if (item.special) tags.push(`<span class="tag special">⭐ Đặc sản ${esc(item.special)}</span>`);
+    if (item.special) tags.push(`<span class="tag special">⭐ Đặc sản ${esc(specialLabel(item.special))}</span>`);
     if (item.area) tags.push(`<span class="tag">Gợi ý khu ${esc(item.area)}</span>`);
     if (item.rainy) tags.push(`<span class="tag r">Hợp trời mưa</span>`);
   } else if (state.mode === "di") {

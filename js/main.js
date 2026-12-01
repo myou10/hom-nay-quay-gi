@@ -16,6 +16,7 @@ import { openList, bindListDialog } from "./ui/listDialog.js";
 import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged } from "./ui/mascot.js";
 import { toast } from "./ui/toast.js";
 import { savedLocation, onLocationChange } from "./utils/location.js";
+import { bindTheme } from "./ui/theme.js";
 
 /** Danh sách lựa chọn đổi (bộ lọc, thêm/xoá, loại): vẽ lại vòng quay và số liệu. */
 function refreshWheel() {
@@ -127,6 +128,7 @@ $("resetBtn").addEventListener("click", () => {
   location.reload();
 });
 
+bindTheme();
 bindFilters((key) => {
   renderTitle();
   refreshWheel();

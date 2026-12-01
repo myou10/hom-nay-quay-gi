@@ -323,7 +323,9 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
 /* ---------- Màn hình nhỏ ---------- */
 @media (max-width: 560px) {
   .row b { width: 100%; }
-  .tab { flex: 1; padding: 0 8px; font-size: 14px; }
+  .tab { flex: 1; padding: 0 4px; font-size: 13px; white-space: nowrap; }
+  /* 2 nút tròn (sáng / tối, làm mới) nhỏ lại để 3 tab không bị xuống dòng */
+  .icon-btn { width: 40px; height: 40px; font-size: 16px; }
   .actions .spin { width: 100%; }
   .actions .btn { flex: 1; justify-content: center; }
   .mascot { width: 88px; }
