@@ -2,7 +2,7 @@
 
 import { $, esc } from "../utils/dom.js";
 import { state, persist, currentFilters } from "../core/state.js";
-import { PRICE, AREA, AREA_CENTER, ACT_CAT, WHO, FOOD_NEAR } from "../data/labels.js";
+import { AREA, AREA_CENTER, ACT_CAT, WHO, FOOD_NEAR } from "../data/labels.js";
 import { PLACES } from "../data/places.js";
 import { VENUES } from "../data/venues.js";
 import { TEXTS } from "../data/texts.js";
@@ -25,12 +25,18 @@ function resolveSpot(spot) {
   return place ? { ...place, note } : null;
 }
 
+/** Tab Đi đâu: nhãn giá vé (🎟️), chỉ khi địa điểm có trường ticket. Món ăn và hoạt động không ghi giá. */
+function ticketTag(item) {
+  return item.ticket ? `<span class="tag ticket">🎟️ ${esc(item.ticket)}</span>` : "";
+}
+
 function tagsHtml(item) {
-  const tags = [`<span class="tag">${PRICE[item.price]}</span>`];
+  const tags = [];
   if (state.mode === "an") {
     if (item.area) tags.push(`<span class="tag">Gợi ý khu ${esc(item.area)}</span>`);
     if (item.rainy) tags.push(`<span class="tag r">Hợp trời mưa</span>`);
   } else if (state.mode === "di") {
+    tags.push(ticketTag(item));
     if (item.area) tags.push(`<span class="tag">${AREA[item.area]}</span>`);
     tags.push(item.indoor ? `<span class="tag r">Trong nhà</span>` : `<span class="tag">Ngoài trời</span>`);
     const me = savedLocation();
@@ -40,7 +46,9 @@ function tagsHtml(item) {
     if (item.who?.length) tags.push(`<span class="tag">${item.who.map((w) => WHO[w]).join(" · ")}</span>`);
     tags.push(item.indoor ? `<span class="tag r">Làm được khi mưa</span>` : `<span class="tag">Ngoài trời</span>`);
   }
-  return `<div class="tags">${tags.join("")}</div>`;
+  const priceNote = state.mode === "di" && /\d/.test(item.ticket || "")
+    ? `<p class="loc-note ticket-note">Giá vé tham khảo (2024–2025), có thể đã đổi.</p>` : "";
+  return `<div class="tags">${tags.join("")}</div>${priceNote}`;
 }
 
 /** "Làm gì ở đây" / "Gợi ý cách làm" (chỉ hiện khi có trường todo). */

@@ -30,7 +30,8 @@ function addCustom(onListChange) {
     toast("Đã có trong danh sách");
     return;
   }
-  state.custom[state.mode].push({ n: name, p: Number($("newP").value) });
+  // Không còn chọn mức giá: lưu p = 2 (mức giữa) để dữ liệu cũ / mới cùng dạng
+  state.custom[state.mode].push({ n: name, p: 2 });
   persist("custom");
   input.value = "";
   renderLists();

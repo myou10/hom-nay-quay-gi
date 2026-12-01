@@ -6,7 +6,7 @@ import { mapsUrl } from "../utils/maps.js";
 import { state, currentFilters } from "../core/state.js";
 import { savedLocation } from "../utils/location.js";
 import { filteredItems } from "../core/catalog.js";
-import { PRICE, MEAL, PLACE_TYPE, AREA, ACT_CAT, WHO } from "../data/labels.js";
+import { MEAL, PLACE_TYPE, AREA, ACT_CAT, WHO } from "../data/labels.js";
 import { TEXTS } from "../data/texts.js";
 
 /** Bỏ dấu tiếng Việt để tìm "pho" cũng ra "Phở". */
@@ -15,7 +15,9 @@ function plain(text) {
 }
 
 function tagsHtml(item) {
-  const tags = [PRICE[item.price]];
+  // Không ghi giá cho món ăn và hoạt động; địa điểm ghi giá vé (nếu có)
+  const tags = [];
+  if (state.mode === "di" && item.ticket) tags.push("🎟️ " + item.ticket);
   if (state.mode === "an") {
     if (item.meals) tags.push([...item.meals].map((m) => MEAL[m]).join(" · "));
     if (item.area) tags.push("Gợi ý khu " + item.area);

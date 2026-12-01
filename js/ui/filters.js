@@ -1,9 +1,9 @@
-// Hàng chip bộ lọc (Bữa, Khu vực / Kiểu, Khu vực / Nhóm, Đi với, Tuỳ chọn).
-// Bộ lọc "Ngân sách" đã bỏ; state vẫn giữ price: "all" nên không lọc theo giá.
+// Hàng chip bộ lọc (Ăn gì: Bữa, Khu vực · Đi đâu: Khu vực · Làm gì: Nhóm, Đi với · Tuỳ chọn).
+// Bộ lọc "Ngân sách" và "Kiểu" (Đi đâu) đã bỏ; state vẫn giữ price / type = "all" nên không lọc theo chúng.
 
 import { $, esc } from "../utils/dom.js";
 import { state, persist, currentFilters } from "../core/state.js";
-import { MEAL, PLACE_TYPE, AREA, ACT_CAT, WHO } from "../data/labels.js";
+import { MEAL, AREA, ACT_CAT, WHO } from "../data/labels.js";
 import { TEXTS } from "../data/texts.js";
 import { savedLocation, locationLabel, requestLocation, setLocation } from "../utils/location.js";
 import { geocodeAddress } from "../utils/osm.js";
@@ -51,7 +51,6 @@ export function renderFilters() {
     html += chipRow("Khu vực", "area", [["all", "📍 Gần tôi"], ...Object.entries(AREA)]);
     if (f.area === "all") html += locationBox();
   } else if (state.mode === "di") {
-    html += chipRow("Kiểu", "type", [["all", "Gì cũng được"], ...Object.entries(PLACE_TYPE)]);
     html += chipRow("Khu vực", "area", [["all", "Khắp Sài Gòn"], ...Object.entries(AREA)]);
   } else {
     html += chipRow("Nhóm", "cat", [["all", "Gì cũng được"], ...Object.entries(ACT_CAT)]);
