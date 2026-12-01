@@ -3,7 +3,8 @@
 
 import { $, esc } from "../utils/dom.js";
 import { mapsUrl } from "../utils/maps.js";
-import { state, currentFilters } from "../core/state.js";
+import { state, persist, currentFilters } from "../core/state.js";
+import { toast } from "./toast.js";
 import { savedLocation } from "../utils/location.js";
 import { filteredItems } from "../core/catalog.js";
 import { MEAL, PLACE_TYPE, whereLabel, ACT_CAT, WHO } from "../data/labels.js";
@@ -19,6 +20,7 @@ function tagsHtml(item) {
   const tags = [];
   if (state.mode === "di" && item.ticket) tags.push("🎟️ " + item.ticket);
   if (state.mode === "an") {
+    if (item.special) tags.push("⭐ Đặc sản " + item.special);
     if (item.meals) tags.push([...item.meals].map((m) => MEAL[m]).join(" · "));
     if (item.area) tags.push("Gợi ý khu " + item.area);
     if (item.rainy) tags.push("Hợp trời mưa");
@@ -38,7 +40,11 @@ function tagsHtml(item) {
 
 function itemHtml(item, onWheel) {
   const banned = state.ban.includes(item.name);
-  const marks = (onWheel.has(item.name) ? "🎡 " : "") + (state.fav.includes(item.name) ? "⭐ " : "");
+  const marks = (onWheel.has(item.name) ? "🎡 " : "") + (state.fav.includes(item.name) ? "⭐ " : "") + (item.custom ? "✍️ " : "");
+  const maps = state.mode !== "lam" || item.nearby?.length
+    ? `<a class="btn" href="${mapsUrl(item, state.mode, { coords: savedLocation() })}" target="_blank" rel="noopener">Google Maps</a>` : "";
+  // Mục người dùng tự thêm thì có nút xoá
+  const del = item.custom ? `<button class="btn" data-del-custom="${esc(item.name)}">Xoá</button>` : "";
   return `<li class="li ${banned ? "banned" : ""}">
     <div>
       <p class="li-name">${marks}${esc(item.name)}${banned ? " · Đã loại" : ""}</p>
@@ -46,8 +52,18 @@ function itemHtml(item, onWheel) {
       ${item.todo?.length ? `<p class="li-todo">✨ ${esc(item.todo.join(" · "))}</p>` : ""}
       <div class="tags">${tagsHtml(item)}</div>
     </div>
-    ${state.mode !== "lam" || item.nearby?.length ? `<a class="btn" href="${mapsUrl(item, state.mode, { city: currentFilters().city, coords: savedLocation() })}" target="_blank" rel="noopener">Google Maps</a>` : ""}
+    <div class="li-acts">${maps}${del}</div>
   </li>`;
+}
+
+/** Thanh chọn nguồn vòng quay + dòng giải thích. */
+function renderSource() {
+  const src = state.source[state.mode];
+  for (const b of document.querySelectorAll(".src-btn")) b.setAttribute("aria-checked", b.dataset.source === src);
+  const unit = TEXTS[state.mode].unit;
+  $("srcNote").textContent = src === "mine"
+    ? `Vòng quay chỉ dùng các ${unit} bạn tự nhập (${state.custom[state.mode].length} mục). Thêm ở ô bên dưới.`
+    : `Vòng quay dùng danh sách web gợi ý, cộng các ${unit} bạn tự thêm (đánh dấu ✍️).`;
 }
 
 function render() {
@@ -59,11 +75,33 @@ function render() {
   const unit = TEXTS[state.mode].unit;
   const tabName = { an: "Ăn gì", di: "Đi đâu", lam: "Làm gì" }[state.mode];
 
-  $("listMode").textContent = tabName + " · theo bộ lọc đang chọn";
+  const mine = state.source[state.mode] === "mine";
+  renderSource();
+  $("listMode").textContent = tabName + (mine ? " · danh sách của tôi" : " · theo bộ lọc đang chọn");
   $("listTitle").textContent = `${items.length} ${unit}`;
+  const empty = search ? "Không tìm thấy tên này."
+    : mine ? "Chưa có mục nào. Gõ tên vào ô phía trên rồi bấm ＋ Thêm."
+    : "Không có lựa chọn nào hợp bộ lọc. Thử nới bộ lọc ra nhé.";
   $("listItems").innerHTML = items.length
     ? items.map((x) => itemHtml(x, onWheel)).join("")
-    : `<li class="li-empty">${search ? "Không tìm thấy tên này." : "Không có lựa chọn nào hợp bộ lọc. Thử nới bộ lọc ra nhé."}</li>`;
+    : `<li class="li-empty">${empty}</li>`;
+}
+
+/** Thêm một mục người dùng tự nhập vào tab đang mở. */
+function addCustom(onListChange) {
+  const input = $("listNewName");
+  const name = input.value.trim();
+  if (!name) return;
+  if (state.custom[state.mode].some((x) => x.n.toLowerCase() === name.toLowerCase())) {
+    toast("Mục này đã có trong danh sách của bạn");
+    return;
+  }
+  state.custom[state.mode].push({ n: name, p: 2 });
+  persist("custom");
+  input.value = "";
+  onListChange();
+  render();
+  toast("Đã thêm " + name);
 }
 
 export function openList() {
@@ -73,8 +111,37 @@ export function openList() {
   $("listItems").scrollTop = 0;
 }
 
-export function bindListDialog() {
+/**
+ * @param {() => void} onListChange gọi khi danh sách lựa chọn đổi (dựng lại vòng quay, khung "bạn tự thêm")
+ */
+export function bindListDialog(onListChange) {
   const dialog = $("listDialog");
+  // Chọn nguồn vòng quay: Web gợi ý / Danh sách của tôi (lưu riêng cho từng tab)
+  for (const b of document.querySelectorAll(".src-btn")) {
+    b.addEventListener("click", () => {
+      if (state.source[state.mode] === b.dataset.source) return;
+      state.source[state.mode] = b.dataset.source;
+      persist("source");
+      onListChange();
+      render();
+    });
+  }
+  $("listAddForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    addCustom(onListChange);
+  });
+  $("listItems").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-del-custom]");
+    if (!btn) return;
+    const list = state.custom[state.mode];
+    const i = list.findIndex((x) => x.n === btn.dataset.delCustom);
+    if (i < 0) return;
+    list.splice(i, 1);
+    persist("custom");
+    onListChange();
+    render();
+    toast("Đã xoá");
+  });
   $("listClose").addEventListener("click", () => dialog.close());
   // Bấm ra vùng tối bên ngoài khung thì đóng
   dialog.addEventListener("click", (e) => {

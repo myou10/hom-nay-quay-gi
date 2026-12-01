@@ -1,7 +1,9 @@
 // "Đi nhóm, không ai chịu chọn?": bốc 3 lựa chọn, loại dần tới khi còn 1.
+// (Tab Làm gì chọn "Một mình" thì câu hướng dẫn đổi thành tự loại dần.)
 
 import { $, esc } from "../utils/dom.js";
 import { filteredItems } from "../core/catalog.js";
+import { state } from "../core/state.js";
 import { pickMany } from "../core/picker.js";
 import { toast } from "./toast.js";
 
@@ -12,7 +14,11 @@ function render(onPicked) {
   const left = options.filter((o) => !o.out);
   const decided = left.length === 1;
 
-  const hint = decided ? "👥 Cả nhóm đã chốt" : "👥 Mỗi người lần lượt loại một cái";
+  // Tab Làm gì đang chọn "Một mình": không có "mỗi người", tự loại dần cái ít thích
+  const alone = state.mode === "lam" && state.filters.lam.who === "mot";
+  const hint = decided
+    ? (alone ? "🙋 Chốt rồi nha!" : "👥 Cả nhóm đã chốt")
+    : (alone ? "🙋 Loại dần cái bạn ít thích, còn lại là chốt" : "👥 Mỗi người lần lượt loại một cái");
   $("trio").innerHTML = `<p class="todo-lbl">${hint}</p>` + options
     .map((o, i) => {
       const isWinner = decided && !o.out;

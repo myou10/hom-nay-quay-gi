@@ -1,12 +1,9 @@
-// Hàng chip bộ lọc (Ăn gì: Bữa, Khu vực = Gần tôi / thành phố · Đi đâu: Khu vực = thành phố · Làm gì: Nhóm, Đi với · Tuỳ chọn).
+// Hàng chip bộ lọc (Ăn gì: Kiểu món, Bữa, Khu vực = Gần tôi / Khác · Đi đâu: Khu vực, Đi với · Làm gì: Nhóm, Đi với · Tuỳ chọn).
 // Bộ lọc "Ngân sách" và "Kiểu" (Đi đâu) đã bỏ; state vẫn giữ price / type = "all" nên không lọc theo chúng.
 
 import { $, esc } from "../utils/dom.js";
 import { state, persist, currentFilters } from "../core/state.js";
-import { MEAL, CITY, ACT_CAT, WHO } from "../data/labels.js";
-
-/** Chip thành phố: [mã, tên] */
-const CITY_CHIPS = Object.entries(CITY).map(([code, c]) => [code, c.name]);
+import { MEAL, FOOD_KIND, NEAR, ACT_CAT, WHO } from "../data/labels.js";
 import { TEXTS } from "../data/texts.js";
 import { savedLocation, locationLabel, requestLocation, setLocation, locationError } from "../utils/location.js";
 import { geocodeAddress } from "../utils/osm.js";
@@ -32,11 +29,11 @@ function locationBox() {
   const here = savedLocation();
   if (here) {
     return `<div class="row loc-box"><b>Vị trí</b>
-      <span class="loc-now">📍 Đang tìm quán quanh: <strong>${esc(locationLabel())}</strong></span>
+      <span class="loc-now">📍 Vị trí của bạn: <strong>${esc(locationLabel())}</strong></span>
       <button class="chip" data-loc="change">Đổi vị trí</button></div>`;
   }
   return `<div class="row loc-box need" id="locBox"><b>Vị trí</b>
-    <span class="loc-ask">Bạn đang ở đâu? Cho mình biết để tìm quán gần bạn:</span>
+    <span class="loc-ask">Bạn đang ở đâu? Cho mình biết để gợi ý quanh bạn:</span>
     <button class="chip loc-gps" data-loc="gps">📍 Dùng vị trí hiện tại</button>
     <form class="loc-form" data-loc-form>
       <input id="locInput" type="text" placeholder="hoặc gõ địa chỉ, vd 123 Lê Lợi, Q1" aria-label="Địa chỉ của bạn" maxlength="120" autocomplete="street-address">
@@ -50,17 +47,24 @@ export function renderFilters() {
   let html = "";
 
   if (state.mode === "an") {
+    html += chipRow("Kiểu", "kind", [["all", "Gì cũng được"], ...Object.entries(FOOD_KIND)]);
     html += chipRow("Bữa", "meal", [["all", "Bữa nào cũng được"], ...Object.entries(MEAL)]);
-    html += chipRow("Khu vực", "city", [["all", "📍 Gần tôi"], ...CITY_CHIPS]);
-    if (f.city === "all") html += locationBox();
+    html += chipRow("Khu vực", "near", Object.entries(NEAR));
+    html += locationBox();
   } else if (state.mode === "di") {
-    html += chipRow("Khu vực", "city", CITY_CHIPS);
+    html += chipRow("Khu vực", "near", Object.entries(NEAR));
+    html += locationBox();
+    html += chipRow("Đi với", "who", [["all", "Ai cũng được"], ...Object.entries(WHO)]);
   } else {
     html += chipRow("Nhóm", "cat", [["all", "Gì cũng được"], ...Object.entries(ACT_CAT)]);
     html += chipRow("Đi với", "who", [["all", "Ai cũng được"], ...Object.entries(WHO)]);
   }
 
+  // Chip "Món đặc sản" chỉ có ở tab Ăn gì
+  const special = state.mode === "an"
+    ? `<button class="chip" data-key="special" aria-pressed="${f.special}">⭐ Món đặc sản</button>` : "";
   html += `<div class="row"><b>Tuỳ chọn</b>
+    ${special}
     <button class="chip" data-key="rain" aria-pressed="${f.rain}">${TEXTS[state.mode].rainChip}</button>
     <button class="chip" data-key="noRepeat" aria-pressed="${state.noRepeat}">Hạn chế lặp lại</button>
   </div>`;
@@ -133,8 +137,9 @@ export function bindFilters(onFilterChange) {
     }
 
     const f = currentFilters();
-    if (key !== "rain" && f[key] === btn.dataset.value) return; // bấm lại chip đang chọn: không làm gì
-    if (key === "rain") f.rain = !f.rain;
+    const toggle = key === "rain" || key === "special"; // chip bật / tắt
+    if (!toggle && f[key] === btn.dataset.value) return; // bấm lại chip đang chọn: không làm gì
+    if (toggle) f[key] = !f[key];
     else f[key] = btn.dataset.value;
 
     renderFilters();

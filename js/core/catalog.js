@@ -4,7 +4,17 @@ import { FOODS } from "../data/foods.js";
 import { PLACES } from "../data/places.js";
 import { ACTIVITIES } from "../data/activities.js";
 import { state, currentFilters } from "./state.js";
-import { cityOf } from "../data/labels.js";
+import { NEAR_KM } from "../data/labels.js";
+import { savedLocation } from "../utils/location.js";
+import { distanceKm } from "../utils/geo.js";
+
+/**
+ * Khoảng cách (km) từ người dùng tới một địa điểm. Địa điểm chung chung không có toạ độ
+ * (rạp phim, trung tâm thương mại, quán board game...) thì ở đâu cũng có, tính là 0 km.
+ */
+export function placeKm(item, me) {
+  return item.geo ? distanceKm(me, item.geo) : 0;
+}
 
 /** Dữ liệu có sẵn của từng tab */
 const BASE = { an: FOODS, di: PLACES, lam: ACTIVITIES };
@@ -22,6 +32,8 @@ export function allItems() {
   const custom = (state.custom[mode] || []).map((c) => ({
     ...CUSTOM_DEFAULTS[mode], name: c.n, price: c.p, custom: true,
   }));
+  // Chế độ "Danh sách của tôi": chỉ quay các mục người dùng tự nhập
+  if (state.source[mode] === "mine") return custom;
   return [...BASE[mode], ...custom];
 }
 
@@ -34,6 +46,11 @@ function matches(item, f, includeBanned) {
 
   if (state.mode === "an") {
     // Trời mưa ở tab Ăn gì không loại món nào, chỉ ưu tiên món nóng (xem picker.js)
+    if (f.kind && f.kind !== "all" && item.kind !== f.kind) return false;
+    // Chip "Món đặc sản": chỉ món có ghi nơi nổi tiếng
+    if (f.special && !item.special) return false;
+    // "c" = Tối, khuya: món hợp tối ("c") hoặc khuya ("k") đều được
+    if (f.meal === "c") return item.meals.includes("c") || item.meals.includes("k");
     return f.meal === "all" || item.meals.includes(f.meal);
   }
 
@@ -41,8 +58,12 @@ function matches(item, f, includeBanned) {
 
   if (state.mode === "di") {
     if (f.type !== "all" && !item.types.includes(f.type)) return false;
-    // Lọc theo thành phố (địa điểm không ghi city là ở TP.HCM)
-    if (f.city && f.city !== "all" && cityOf(item) !== f.city) return false;
+    // "📍 Gần tôi": chỉ địa điểm trong NEAR_KM quanh người dùng.
+    // "🎲 Khác": không lọc khoảng cách, gần hay xa tuỳ vòng quay. Chưa có vị trí thì không lọc.
+    const me = savedLocation();
+    if (me && f.near === "near" && placeKm(item, me) > NEAR_KM) return false;
+    // Đi với ai: địa điểm không ghi `who` thì hợp mọi kiểu (một mình, hẹn hò, nhóm bạn)
+    if (f.who && f.who !== "all" && item.who && !item.who.includes(f.who)) return false;
     return true;
   }
 

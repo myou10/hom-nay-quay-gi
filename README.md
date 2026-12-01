@@ -19,12 +19,12 @@ styles/
 js/
   main.js               Điểm khởi động, nối các phần lại với nhau
   data/                 DỮ LIỆU (chỉ chứa dữ liệu, không có logic)
-    foods.js            Danh sách món ăn (img = ảnh minh hoạ Wikimedia Commons)
+    foods.js            Danh sách món ăn: kind (kiểu), special (đặc sản của vùng nào), img (ảnh Openverse / Wikimedia Commons)
     places.js           Danh sách địa điểm: city (thành phố), ticket (giá vé), img (ảnh), todo, geo (toạ độ)
     activities.js       Danh sách hoạt động cho tab Làm gì; spots = chỗ cụ thể nên đến (tên, hoặc [tên, ghi chú]), nearby = từ khoá tìm trên Maps
     venues.js           Chỗ cụ thể cho "Làm ở đâu" (TTTM, hồ bơi, xưởng gốm, karaoke...): địa chỉ, khu vực, toạ độ
     foodSearch.js       Từ khoá tìm quán bán từng món trên OpenStreetMap (tab Ăn gì)
-    famous.js           Quán nổi tiếng theo thành phố + món (Michelin Bib Gourmand / báo chí), hiện khi chọn thành phố
+    famous.js           Quán nổi tiếng theo thành phố + món (Michelin / báo chí) và chuỗi toàn quốc (CHAINS)
     labels.js           Nhãn: thành phố (CITY, kèm tâm), quận ở TP.HCM (AREA), bữa, kiểu, nhóm hoạt động, đi với ai
     texts.js            Câu chữ theo tab, lời chào, câu linh vật nói
   core/                 LOGIC (không đụng tới giao diện)
@@ -34,11 +34,11 @@ js/
     picker.js           Chọn ngẫu nhiên có trọng số
     history.js          Ghi lịch sử kết quả, đếm số lần đã chốt
   ui/                   GIAO DIỆN (mỗi khu trên màn hình một file)
-    filters.js          Hàng chip bộ lọc + khung hỏi vị trí khi chọn "📍 Gần tôi"
+    filters.js          Hàng chip bộ lọc (Khu vực = 📍 Gần tôi / 🎲 Khác) + khung hỏi vị trí
     wheel.js            Vẽ và quay vòng quay
     mascot.js           Cô bé linh vật: câu nói và nhún nhảy theo tình huống
     stats.js            3 thẻ số liệu, số chạy dần lên
-    listDialog.js       Khung "Xem toàn bộ danh sách": tìm kiếm, xem cả món đã loại
+    listDialog.js       Khung "Danh sách": chọn nguồn vòng quay (Web gợi ý / Danh sách của tôi), thêm / xoá mục tự nhập, tìm kiếm
     result.js           Vé kết quả, danh sách quán gần bạn / chỗ làm, các nút Maps, Thích, Loại, Sao chép
     trio.js             Bốc 3 lựa chọn
     lists.js            Lịch sử, thêm món riêng, trả lại món đã loại
@@ -63,7 +63,9 @@ js/
 | Thêm chỗ cụ thể cho "Làm ở đâu" | `js/data/venues.js`, rồi ghi tên vào `spots` trong `activities.js` |
 | Món ăn tìm ra ít / sai quán gần bạn: sửa từ khoá tìm | `js/data/foodSearch.js` |
 | Đổi số quán, bán kính tìm quán gần bạn | `MAX_RESULTS`, `RADII` trong `js/utils/osm.js` |
-| Đổi các loại quán ăn gợi ý quanh địa điểm (Việt, Hàn, Thái...) | `FOOD_NEAR` trong `js/data/labels.js` |
+| Đổi bán kính "📍 Gần tôi" ở tab Đi đâu (mặc định 40 km) | `NEAR_KM` trong `js/data/labels.js` |
+| Đổi cách chọn điểm ngẫu nhiên khi chọn "🎲 Khác" ở tab Ăn gì | `randomCenter` trong `js/ui/result.js` |
+| Đánh dấu món đặc sản (chip "⭐ Món đặc sản") | trường `special: "<tỉnh / vùng>"` trong `js/data/foods.js` |
 | Thêm khu vực, kiểu địa điểm, nhóm hoạt động, mức giá | `js/data/labels.js` |
 | Đổi tiêu đề, câu chữ theo tab, câu bé thỏ nói | `js/data/texts.js` |
 | Đổi màu, độ dày viền, font | `styles/theme.css` |
@@ -71,7 +73,10 @@ js/
 | Thêm / sửa câu cô bé nói (chọn ngẫu nhiên) | `mascotIdle`, `mascotPicked`, `MASCOT_TEXT` trong `js/data/texts.js` |
 | Thêm thành phố mới | `CITY` trong `js/data/labels.js`, rồi thêm địa điểm có `city: "<mã>"` trong `places.js` |
 | Thêm quán nổi tiếng cho một món ở một thành phố | `js/data/famous.js` (ghi đúng tên món như foods.js) |
-| Thêm / đổi ảnh | trường `img` trong `foods.js` / `places.js`: lấy ảnh có giấy phép CC trên Wikimedia Commons, giữ nguyên `credit` + `page` |
+| Thêm chuỗi quán (KFC, Phúc Long...) cho một món | `CHAINS` trong `js/data/famous.js`; tên hãng để tìm quán: `brands` trong `js/data/foodSearch.js` |
+| Đổi kiểu món (Việt, Hàn, Thái...) | `FOOD_KIND` trong `js/data/labels.js` và trường `kind` trong `foods.js` |
+| Đánh dấu địa điểm hợp đi với ai (bộ lọc "Đi với" ở Đi đâu) | trường `who` trong `js/data/places.js` (không ghi = hợp mọi kiểu) |
+| Thêm / đổi ảnh | trường `img` trong `foods.js` / `places.js`: ảnh chụp thật (không dùng ảnh AI), giấy phép CC0 / CC BY / CC BY-SA trên Openverse hoặc Wikimedia Commons, giữ nguyên `credit` + `page` |
 | Đổi cách ưu tiên món thích / món trời mưa | `js/core/picker.js` |
 | Đổi cách lọc | `js/core/catalog.js` |
 | Đổi số ô, tốc độ quay | `js/ui/wheel.js` (nhớ sửa cả thời gian `transition` của `#w` trong `styles/components.css`) |

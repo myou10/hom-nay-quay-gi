@@ -2,13 +2,18 @@
 
 import { $, esc } from "../utils/dom.js";
 import { state, persist, currentFilters } from "../core/state.js";
-import { CITY, whereLabel, ACT_CAT, WHO, FOOD_NEAR } from "../data/labels.js";
+import { CITY, nearestCity, whereLabel, ACT_CAT, WHO } from "../data/labels.js";
 import { PLACES } from "../data/places.js";
 import { VENUES } from "../data/venues.js";
 import { TEXTS } from "../data/texts.js";
-import { mapsUrl, nearbyUrl, nearPlaceUrl, placeUrl, famousUrl } from "../utils/maps.js";
-import { FAMOUS } from "../data/famous.js";
-import { findFoodNear } from "../utils/osm.js";
+import { mapsUrl, nearbyUrl, placeUrl, famousUrl } from "../utils/maps.js";
+import { FAMOUS, CHAINS } from "../data/famous.js";
+
+/** Món này ở thành phố `city` có quán nổi tiếng / chuỗi nào không */
+function hasFamous(item, city) {
+  return Boolean((city && FAMOUS[city]?.[item.name]?.length) || CHAINS[item.name]?.length);
+}
+import { findFoodNear, findPlacesNear } from "../utils/osm.js";
 import { requestLocation, savedLocation, locationError } from "../utils/location.js";
 import { distanceKm, formatKm } from "../utils/geo.js";
 import { toast } from "./toast.js";
@@ -50,12 +55,14 @@ function ticketTag(item) {
 function tagsHtml(item) {
   const tags = [];
   if (state.mode === "an") {
+    if (item.special) tags.push(`<span class="tag special">⭐ Đặc sản ${esc(item.special)}</span>`);
     if (item.area) tags.push(`<span class="tag">Gợi ý khu ${esc(item.area)}</span>`);
     if (item.rainy) tags.push(`<span class="tag r">Hợp trời mưa</span>`);
   } else if (state.mode === "di") {
     tags.push(ticketTag(item));
     const where = whereLabel(item);
     if (where) tags.push(`<span class="tag">${esc(where)}</span>`);
+    if (item.who?.length) tags.push(`<span class="tag">${item.who.map((w) => WHO[w]).join(" · ")}</span>`);
     tags.push(item.indoor ? `<span class="tag r">Trong nhà</span>` : `<span class="tag">Ngoài trời</span>`);
     const me = savedLocation();
     if (me && item.geo) tags.push(`<span class="tag r">📍 Cách bạn ${formatKm(distanceKm(me, item.geo))}</span>`);
@@ -114,18 +121,23 @@ function whereHtml(item) {
   const me = savedLocation();
   let list = "";
   let note;
-  if (places.length) {
-    const { rows, noneNear } = me ? sortByDistance(places, me) : { rows: places.map((p) => ({ p, km: null })), noneNear: false };
-    list = `<ul class="spots">${rows.map(spotRow).join("")}</ul>`;
-    if (noneNear) note = `Không có chỗ nào trong ${MAX_KM} km, đây là chỗ gần bạn nhất.`;
+  // Chỗ gợi ý sẵn (venues.js / places.js) đều ở TP.HCM. Có vị trí người dùng thì chỉ giữ chỗ trong MAX_KM;
+  // không có chỗ nào gần (vd người dùng ở Hà Nội) thì tìm chỗ thật quanh người dùng trên bản đồ (loadActSpots).
+  const near = me ? sortByDistance(places, me) : null;
+  const curatedNear = near && !near.noneNear ? near.rows.filter((r) => r.km != null) : [];
+  if (me && curatedNear.length) {
+    list = `<ul class="spots">${curatedNear.map(spotRow).join("")}</ul>`;
+    note = `Xếp theo khoảng cách từ bạn, trong ${MAX_KM} km.`;
+    if (curatedNear.some((r) => r.p.addr)) note += " Địa chỉ, tầng lấy từ các trang tổng hợp, nên kiểm tra lại trước khi đi.";
+  } else if (me && item.nearby?.length) {
+    list = `<div id="actSpots"><p class="loc-note loading">Đang tìm chỗ quanh bạn trên bản đồ…</p></div>`;
+    note = "";
+  } else if (places.length) {
+    list = `<ul class="spots">${places.map((p) => spotRow({ p, km: null })).join("")}</ul>`;
+    note = `Các chỗ trên ở TP.HCM. <button class="link-btn" data-action="locate">Dùng vị trí của tôi</button> để tìm chỗ quanh bạn, ở đâu cũng được. Web không lưu vị trí.`;
+  } else {
+    note = `<button class="link-btn" data-action="locate">Dùng vị trí của tôi</button> để tìm đúng quanh chỗ bạn đứng. Web không lưu vị trí.`;
   }
-  const hasGeo = places.some((p) => p.geo);
-  if (!note) {
-    if (me && hasGeo) note = `Xếp theo khoảng cách từ bạn, trong ${MAX_KM} km.`;
-    else if (me) note = "Các chỗ này có ở nhiều nơi, bấm để tìm chỗ gần bạn trên Google Maps.";
-    else note = `<button class="link-btn" data-action="locate">Dùng vị trí của tôi</button> để ${hasGeo ? "xếp theo khoảng cách" : "tìm đúng quanh chỗ bạn đứng"}. Web không lưu vị trí.`;
-  }
-  if (places.some((p) => p.addr)) note += " Địa chỉ, tầng lấy từ các trang tổng hợp, nên kiểm tra lại trước khi đi.";
   const more = item.nearby?.length
     ? `<p class="loc-note">${places.length ? "Tìm thêm trên Google Maps:" : "Tìm trên Google Maps:"}</p>
        <div class="chips-row">${item.nearby.map((q) => chipLink(upperFirst(q), nearbyUrl(q, me))).join("")}</div>`
@@ -134,50 +146,99 @@ function whereHtml(item) {
   return `<div class="nearby">
     <p class="todo-lbl">📍 Làm ở đâu</p>
     ${list}
-    <p class="loc-note">${note}</p>
+    ${note ? `<p class="loc-note">${note}</p>` : ""}
     ${more}
   </div>`;
 }
 
-/** Tab Ăn gì: tâm để tìm quán — vị trí người dùng ("Gần tôi", ở đâu cũng được) hoặc trung tâm thành phố đã chọn. */
-function foodCenter() {
-  const city = currentFilters().city;
-  if (!city || city === "all") {
-    const me = savedLocation();
-    return me ? { center: me, where: "quanh bạn" } : null;
+/** Tab Làm gì, có vị trí mà không có chỗ gợi ý sẵn gần đó: tìm chỗ thật quanh người dùng rồi điền vào #actSpots. */
+async function loadActSpots(item) {
+  const me = savedLocation();
+  if (!me || !$("actSpots") || !item.nearby?.length) return;
+  let html;
+  try {
+    const { places, radiusKm } = await findPlacesNear(item.nearby, me);
+    if (state.current !== item || !$("actSpots")) return;
+    html = places.length
+      ? `<ul class="spots">${places.map(foodSpotRow).join("")}</ul>
+         <p class="loc-note">${places.length} chỗ gần bạn nhất trong ${radiusKm} km (đường chim bay), lấy từ bản đồ OpenStreetMap nên có thể thiếu; bấm các nút bên dưới để tìm thêm trên Google Maps.</p>`
+      : `<p class="loc-note">Bản đồ chưa có chỗ nào phù hợp trong ${radiusKm} km quanh bạn. Bấm các nút bên dưới để tìm trên Google Maps.</p>`;
+  } catch {
+    if (state.current !== item || !$("actSpots")) return;
+    html = `<p class="loc-note">Không tải được danh sách (mạng hoặc máy chủ bản đồ bận). <button class="link-btn" data-action="retryFood">Thử lại</button></p>`;
   }
-  const c = CITY[city];
-  return c ? { center: { lat: c.center[0], lng: c.center[1] }, where: `ở trung tâm ${c.name}`, title: `Quán khác ở trung tâm ${c.name}` } : null;
+  $("actSpots").innerHTML = html;
 }
 
 /**
- * Tab Ăn gì, đã chọn một thành phố: "⭐ Quán nổi tiếng" (Michelin Bib Gourmand / báo chí nhắc nhiều, xem famous.js).
- * Món chưa có trong danh sách thì nói rõ, và gợi ý bấm Google Maps (tìm "<món> ngon nổi tiếng <thành phố>").
+ * Chế độ "🎲 Khác": chọn ngẫu nhiên một điểm để tìm quán, có lúc gần có lúc xa người dùng:
+ *  - nửa số lần: một khu gần, cách 3–12 km theo hướng ngẫu nhiên (thường vẫn trong thành phố);
+ *  - nửa còn lại: một thành phố khác trong CITY (lệch tâm ~2 km cho đỡ trùng), chắc chắn có quán.
+ */
+function randomCenter(me) {
+  if (Math.random() < 0.5) {
+    const km = 3 + Math.random() * 9;
+    const angle = Math.random() * 2 * Math.PI;
+    return { lat: me.lat + (km / 111) * Math.cos(angle), lng: me.lng + (km / (111 * Math.cos((me.lat * Math.PI) / 180))) * Math.sin(angle) };
+  }
+  const here = nearestCity(me);
+  const others = Object.entries(CITY).filter(([code]) => code !== here);
+  const [, c] = others[Math.floor(Math.random() * others.length)];
+  return { lat: c.center[0] + (Math.random() - 0.5) * 0.03, lng: c.center[1] + (Math.random() - 0.5) * 0.03 };
+}
+
+/**
+ * Tab Ăn gì: tâm để tìm quán. "Gần tôi" = vị trí người dùng; "Khác" = điểm ngẫu nhiên (state.farCenter,
+ * chọn lại mỗi lần ra kết quả mới). Kèm thành phố gần tâm đó (để hiện quán nổi tiếng) nếu có.
+ */
+function foodCenter() {
+  const me = savedLocation();
+  if (!me) return null;
+  if (currentFilters().near === "far" && state.farCenter) {
+    const c = state.farCenter;
+    const city = nearestCity(c);
+    const km = formatKm(distanceKm(me, [c.lat, c.lng]));
+    const where = city ? `ở ${CITY[city].name} (cách bạn ~${km})` : `ở một khu cách bạn ~${km}`;
+    return { center: c, city, where, title: `Quán ${where}` };
+  }
+  return { center: me, city: nearestCity(me), where: "quanh bạn" };
+}
+
+/**
+ * Tab Ăn gì: "⭐ Quán nổi tiếng" của thành phố gần chỗ tìm quán (Michelin Bib Gourmand / báo chí, xem famous.js)
+ * cộng chuỗi toàn quốc. Không có gì thì foodWhereHtml hiện "⭐ Gợi ý quán" từ bản đồ thay thế.
  */
 function famousHtml(item) {
-  const city = currentFilters().city;
-  if (state.mode !== "an" || !city || city === "all") return "";
+  if (state.mode !== "an") return "";
+  const city = foodCenter()?.city;
+  if (!city) return "";
   const cityName = CITY[city].name;
-  const list = FAMOUS[city]?.[item.name];
-  if (!list?.length) {
-    return `<div class="nearby"><p class="todo-lbl">⭐ Quán nổi tiếng</p>
-      <p class="loc-note">Chưa có danh sách quán nổi tiếng cho món này ở ${esc(cityName)}. Bấm <b>Mở Google Maps</b> để xem các quán được đánh giá cao.</p></div>`;
-  }
+  // Quán riêng của thành phố trước, rồi chuỗi có ở nhiều tỉnh thành
+  const list = [...(FAMOUS[city]?.[item.name] || []), ...(CHAINS[item.name] || [])];
+  // Không có quán nào được bình chọn: foodWhereHtml sẽ hiện "⭐ Gợi ý quán" từ bản đồ thay thế
+  if (!list.length) return "";
   const rows = list.map((q) => `<li><a class="spot" href="${famousUrl(q.name, cityName)}" target="_blank" rel="noopener">
     <span class="spot-main"><span class="spot-name">${esc(q.name)}</span><span class="spot-detail">${esc(q.note)}</span></span>
     <span class="spot-meta">Xem bản đồ ↗</span></a></li>`).join("");
   return `<div class="nearby"><p class="todo-lbl">⭐ Quán nổi tiếng ở ${esc(cityName)}</p>
     <ul class="spots">${rows}</ul>
-    <p class="loc-note">Theo MICHELIN Guide (Bib Gourmand) hoặc được nhiều báo, trang du lịch nhắc tới. Nên xem giờ mở cửa trên Google Maps trước khi đi.</p></div>`;
+    <p class="loc-note">Theo MICHELIN Guide (Bib Gourmand), báo chí / trang ẩm thực, hoặc là chuỗi nhiều chi nhánh. Nên xem giờ mở cửa trên Google Maps trước khi đi.</p></div>`;
 }
 
 /** Tab Ăn gì: khung "Quán gần bạn" — vẽ khung chờ, danh sách quán tải sau (loadFoodSpots). */
-function foodWhereHtml() {
+function foodWhereHtml(item) {
   if (state.mode !== "an") return "";
   const found = foodCenter();
   if (!found) {
     return `<div class="nearby"><p class="todo-lbl">📍 Quán gần bạn</p>
       <p class="loc-note">Cho biết vị trí ở khung “Vị trí” phía trên để xem quán gần bạn.</p></div>`;
+  }
+  // Món này chưa có quán nổi tiếng / chuỗi ở đó: danh sách bản đồ đóng vai "⭐ Gợi ý quán"
+  // để mục quán không bao giờ trống (nói rõ đây không phải quán được bình chọn).
+  if (!hasFamous(item, found.city)) {
+    return `<div class="nearby"><p class="todo-lbl">⭐ Gợi ý quán ${esc(found.where)}</p>
+      <p class="loc-note">Món này chưa có quán được Michelin hay báo chí bình chọn ở đây; đây là các quán bán món này gần nhất, lấy từ bản đồ. Bấm <b>Mở Google Maps</b> để xem quán được đánh giá cao.</p>
+      <div id="foodSpots"><p class="loc-note loading">Đang tìm quán trên bản đồ…</p></div></div>`;
   }
   return `<div class="nearby"><p class="todo-lbl">📍 ${esc(found.title || `Quán ${found.where}`)}</p>
     <div id="foodSpots"><p class="loc-note loading">Đang tìm quán trên bản đồ…</p></div></div>`;
@@ -214,23 +275,19 @@ async function loadFoodSpots(item) {
   $("foodSpots").innerHTML = html;
 }
 
-/** Tab Đi đâu: các nút tìm quán ăn theo loại quanh địa điểm vừa quay ra. */
-function foodNearHtml(item) {
-  if (state.mode !== "di") return "";
-  return `<div class="nearby">
-    <p class="todo-lbl">🍽️ Ăn gì gần đây</p>
-    <div class="chips-row">${FOOD_NEAR.map(([label, q]) => chipLink(label, nearPlaceUrl(q, item))).join("")}</div>
-    <p class="loc-note">Mở Google Maps tìm quán quanh ${esc(item.name)}, quán gần nhất hiện trước.</p>
-  </div>`;
-}
-
 /** Hiện một kết quả. */
 export function showResult(item) {
+  // Kết quả mới ở chế độ "🎲 Khác" (tab Ăn gì): chọn lại điểm ngẫu nhiên để tìm quán
+  const me = savedLocation();
+  if (state.mode === "an" && currentFilters().near === "far" && me && (state.current !== item || !state.farCenter)) {
+    state.farCenter = randomCenter(me);
+  }
   state.current = item;
   const isFav = state.fav.includes(item.name);
   // Tab Làm gì đã có danh sách "Làm ở đâu" nên không cần nút "Mở Google Maps"
+  const center = state.mode === "an" ? foodCenter()?.center : me;
   const mapsBtn = state.mode !== "lam"
-    ? `<a class="btn p" href="${mapsUrl(item, state.mode, { city: currentFilters().city, coords: savedLocation() })}" target="_blank" rel="noopener">Mở Google Maps</a>` : "";
+    ? `<a class="btn p" href="${mapsUrl(item, state.mode, { coords: center || me })}" target="_blank" rel="noopener">Mở Google Maps</a>` : "";
   $("rlbl").textContent = TEXTS[state.mode].resultLabel;
   $("result").innerHTML = `
     ${photoHtml(item)}
@@ -240,8 +297,7 @@ export function showResult(item) {
     ${todoHtml(item)}
     ${whereHtml(item)}
     ${famousHtml(item)}
-    ${foodWhereHtml()}
-    ${foodNearHtml(item)}
+    ${foodWhereHtml(item)}
     <div class="acts">
       ${mapsBtn}
       <button class="btn" data-action="fav">${isFav ? "💛 Bỏ thích" : "🤍 Thích"}</button>
@@ -249,6 +305,7 @@ export function showResult(item) {
       <button class="btn" data-action="copy">Sao chép</button>
     </div>`;
   if (state.mode === "an") loadFoodSpots(item);
+  if (state.mode === "lam") loadActSpots(item);
 }
 
 /** Cột kết quả lúc chưa quay. */

@@ -4,8 +4,21 @@
 /** Mức giá: mã số -> nhãn */
 export const PRICE = { 1: "Dưới 50k", 2: "50–150k", 3: "Trên 150k" };
 
+/** Kiểu món (trường `kind` của foods.js): hàng chip "Kiểu" ở tab Ăn gì */
+export const FOOD_KIND = {
+  viet: "🍜 Việt", han: "🍲 Hàn", thai: "🌶️ Thái", nhat: "🍣 Nhật",
+  anvat: "🍢 Ăn vặt & cafe", au: "🍕 Món Âu", khac: "🥡 Món khác",
+};
+
+/** Khu vực (tab Ăn gì, Đi đâu): gần vị trí người dùng, hoặc "Khác" = ngẫu nhiên gần / xa vị trí đó */
+export const NEAR = { near: "📍 Gần tôi", far: "🎲 Khác (gần hay xa tuỳ duyên)" };
+
+/** Bán kính "gần" của tab Đi đâu (km): trong khoảng này là Gần tôi, xa hơn là Khác */
+export const NEAR_KM = 40;
+
 /** Bữa ăn: mã 1 chữ -> nhãn (dùng trong trường `meals` của foods.js) */
-export const MEAL = { s: "Sáng", t: "Trưa", x: "Ăn vặt", c: "Tối", k: "Khuya" };
+// "Tối, khuya" gộp chung một chip (mã "c"); món ghi "k" (khuya) trong foods.js cũng tính là hợp mục này
+export const MEAL = { s: "Sáng", t: "Trưa", x: "Ăn vặt", c: "Tối, khuya" };
 
 /** Kiểu địa điểm (dùng trong trường `types` của places.js) */
 export const PLACE_TYPE = {
@@ -21,16 +34,6 @@ export const ACT_CAT = {
 
 /** Đi với ai (dùng trong trường `who` của activities.js) */
 export const WHO = { mot: "Một mình", hendo: "Hẹn hò", nhom: "Nhóm bạn" };
-
-/** Loại quán ăn gợi ý quanh một địa điểm ở tab Đi đâu: [nhãn nút, từ khoá tìm trên Google Maps] */
-export const FOOD_NEAR = [
-  ["🍜 Việt", "quán ăn Việt Nam"],
-  ["🍲 Hàn", "nhà hàng Hàn Quốc"],
-  ["🌶️ Thái", "nhà hàng Thái"],
-  ["🍣 Nhật", "nhà hàng Nhật"],
-  ["🍢 Ăn vặt", "quán ăn vặt"],
-  ["☕ Cafe", "quán cà phê"],
-];
 
 /**
  * Thành phố: hàng chip "Khu vực" (tab Ăn gì, Đi đâu) và trường `city` của places.js
@@ -52,6 +55,17 @@ export const CITY = {
 
 /** Thành phố của một địa điểm (mặc định TP.HCM) */
 export const cityOf = (item) => item.city || "hcm";
+
+/** Thành phố gần một toạ độ {lat, lng} nhất, nếu cách tâm không quá 80 km (để hiện quán nổi tiếng); không thì null */
+export function nearestCity({ lat, lng }) {
+  let best = null, bestKm = 80;
+  for (const [code, c] of Object.entries(CITY)) {
+    // Khoảng cách gần đúng (đủ dùng để so sánh trong phạm vi Việt Nam)
+    const km = Math.hypot((c.center[0] - lat) * 111, (c.center[1] - lng) * 111 * Math.cos((lat * Math.PI) / 180));
+    if (km < bestKm) { best = code; bestKm = km; }
+  }
+  return best;
+}
 
 /**
  * Khu trong TP.HCM (trường `area` của places.js, venues.js): chỉ để hiện "ở quận nào",

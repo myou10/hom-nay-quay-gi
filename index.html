@@ -18,7 +18,7 @@
   <header class="top">
     <div>
       <p class="hello" id="hello">Xin chào 👋</p>
-      <h1 id="title">Sài Gòn, hôm nay ăn gì?</h1>
+      <h1 id="title">Hôm nay ăn gì?</h1>
       <p class="today" id="today"></p>
     </div>
     <div class="top-actions">
@@ -37,7 +37,8 @@
   <!-- Khung chính: vòng quay bên trái, kết quả bên phải -->
   <main class="card stage">
     <div class="stage-wheel">
-      <!-- Vòng quay (js/ui/wheel.js) -->
+      <!-- Vòng quay (js/ui/wheel.js) + cô bé đứng bên cạnh -->
+      <div class="wheel-row">
       <div class="wheelbox">
         <svg class="pin" viewBox="0 0 30 40" aria-hidden="true">
           <path d="M15 38 L3 13 A13 13 0 1 1 27 13 Z" fill="#6e3a52"/>
@@ -58,13 +59,9 @@
         </button>
       </div>
 
-      <div class="actions">
-        <button class="btn" id="trioBtn" title="Bốc 3 lựa chọn, mỗi người lần lượt loại một cái">👥 Bốc 3</button>
-        <button class="btn" id="listBtn">📋 Danh sách</button>
-      </div>
-
-      <!-- Bé thỏ linh vật + bong bóng thoại (js/ui/mascot.js) -->
+      <!-- Cô bé linh vật + bong bóng thoại (js/ui/mascot.js), đứng cạnh vòng quay -->
       <div class="buddy">
+        <p class="bubble" id="bubble">Đói bụng quá à…</p>
         <!-- Cô bé tóc xoăn ôm gấu bông, cầm bong bóng trái tim (vẽ tay bằng SVG) -->
         <svg class="mascot" id="mascot" viewBox="0 0 170 210" aria-hidden="true">
           <g stroke="#d9688c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -122,8 +119,13 @@
           <path d="M22 64 c-4 -4 -9 0 -5 5 l5 5 5 -5 c4 -5 -1 -9 -5 -5Z" fill="#ffb3c8" stroke="#d9688c" stroke-width="1.5"/>
           <path d="M14 84 c-3 -3 -7 0 -4 4 l4 4 4 -4 c3 -4 -1 -7 -4 -4Z" fill="#ffc4d6" stroke="#d9688c" stroke-width="1.5"/>
         </svg>
-        <p class="bubble" id="bubble">Đói bụng quá à…</p>
       </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="trioBtn" title="Bốc 3 lựa chọn, mỗi người lần lượt loại một cái">👥 Bốc 3</button>
+        <button class="btn" id="listBtn">📋 Danh sách</button>
+      </div>
+
     </div>
 
     <!-- Kết quả (js/ui/result.js) + bốc 3 (js/ui/trio.js) -->
@@ -172,6 +174,16 @@
     </div>
     <button class="icon-btn" id="listClose" aria-label="Đóng">✕</button>
   </div>
+  <!-- Nguồn của vòng quay: danh sách web gợi ý, hoặc chỉ các mục người dùng tự nhập -->
+  <div class="src-switch" role="radiogroup" aria-label="Vòng quay lấy từ">
+    <button class="src-btn" data-source="web" role="radio">🌐 Web gợi ý</button>
+    <button class="src-btn" data-source="mine" role="radio">✍️ Danh sách của tôi</button>
+  </div>
+  <p class="src-note" id="srcNote"></p>
+  <form class="dlg-add" id="listAddForm">
+    <input id="listNewName" maxlength="60" placeholder="Thêm món / chỗ / hoạt động bạn muốn…" aria-label="Tên mục muốn thêm">
+    <button class="btn p" type="submit">＋ Thêm</button>
+  </form>
   <div class="dlg-tools">
     <input id="listSearch" type="search" placeholder="Tìm theo tên, gõ không dấu cũng được…" aria-label="Tìm theo tên">
     <label class="switch"><input type="checkbox" id="listShowBanned"> Hiện cả mục đã loại</label>

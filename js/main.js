@@ -15,7 +15,6 @@ import { renderStats } from "./ui/stats.js";
 import { openList, bindListDialog } from "./ui/listDialog.js";
 import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged } from "./ui/mascot.js";
 import { toast } from "./ui/toast.js";
-import { CITY } from "./data/labels.js";
 import { savedLocation, onLocationChange } from "./utils/location.js";
 
 /** Danh sách lựa chọn đổi (bộ lọc, thêm/xoá, loại): vẽ lại vòng quay và số liệu. */
@@ -36,11 +35,9 @@ function onPicked(item) {
 
 const MODES = ["an", "di", "lam"];
 
-/** Tiêu đề theo tab và thành phố đang chọn, vd "Hà Nội, hôm nay ăn gì?" */
+/** Tiêu đề theo tab, vd "Hôm nay ăn gì?" */
 function renderTitle() {
-  const code = state.filters[state.mode]?.city;
-  const city = code && code !== "all" ? CITY[code]?.title : null;
-  $("title").textContent = TEXTS[state.mode].title(city);
+  $("title").textContent = TEXTS[state.mode].title;
 }
 
 /** Chuyển giữa tab "Ăn gì", "Đi đâu" và "Làm gì". */
@@ -79,9 +76,9 @@ function renderGreeting() {
   $("today").textContent = date.charAt(0).toUpperCase() + date.slice(1);
 }
 
-/** Tab Ăn gì + "📍 Gần tôi" mà chưa có vị trí: phải hỏi vị trí trước khi quay / bốc 3. */
+/** Tab Ăn gì / Đi đâu mà chưa có vị trí: phải hỏi vị trí trước khi quay / bốc 3 (Gần tôi hay Khác đều tính từ đó). */
 function needsLocation() {
-  return state.mode === "an" && state.filters.an.city === "all" && !savedLocation();
+  return (state.mode === "an" || state.mode === "di") && state.source[state.mode] !== "mine" && !savedLocation();
 }
 
 /** Nhắc người dùng cho biết vị trí: rung khung vị trí và đưa con trỏ vào ô địa chỉ. */
@@ -133,8 +130,9 @@ $("resetBtn").addEventListener("click", () => {
 bindFilters((key) => {
   renderTitle();
   refreshWheel();
-  if (key === "city") {
-    // Đổi khu vực: kết quả / bốc 3 cũ thuộc chỗ cũ nên xoá đi, quay lại từ đầu
+  if (key === "near") {
+    // Đổi Gần tôi / Khác: kết quả / bốc 3 cũ thuộc chỗ cũ nên xoá đi, quay lại từ đầu
+    state.farCenter = null;
     showPlaceholder();
     resetTrio();
     mascotIdle();
@@ -148,7 +146,7 @@ bindResultActions({
   onFav: renderStats,
 });
 bindTrio(onPicked);
-bindListDialog();
+bindListDialog(() => { refreshWheel(); renderLists(); });
 $("listBtn").addEventListener("click", openList);
 $("statPoolBtn").addEventListener("click", openList);
 bindLists(refreshWheel);

@@ -138,7 +138,7 @@ function nameRegex(words) {
 function buildQuery(dish, { lat, lng }, radius) {
   const spec = FOOD_SEARCH[dish] || { words: [dish.toLowerCase()] };
   const around = `(around:${radius},${lat.toFixed(5)},${lng.toFixed(5)})`;
-  const nameRe = nameRegex(spec.words);
+  const nameRe = nameRegex([...spec.words, ...(spec.brands || [])]);
   const parts = [
     `nwr["amenity"~"${FOOD_AMENITY}"]["name"~"${nameRe}",i]${around};`,
     `nwr["shop"~"${FOOD_SHOP}"]["name"~"${nameRe}",i]${around};`,
@@ -184,12 +184,15 @@ async function nominatimFood(dish, center) {
   // Bỏ từ không dấu trùng với một từ có dấu ("pho" khi đã có "phở") để dành lượt cho từ khác
   const plain = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").trim();
   const accented = new Set(spec.words.filter((w) => plain(w) !== w.trim()).map(plain));
-  const words = spec.words.filter((w) => plain(w) !== w.trim() || !accented.has(w.trim()));
+  // Từ khoá chính của món, rồi tên các hãng, rồi các từ khoá còn lại (mỗi lần gọi một từ, tối đa NOMI_WORDS lần)
+  const own = spec.words.filter((w) => plain(w) !== w.trim() || !accented.has(w.trim()));
+  const words = [own[0], ...(spec.brands || []), ...own.slice(1)].filter(Boolean);
   // Nominatim có tật: nếu có quán tên đúng y "Phở" thì chỉ trả về đúng quán đó.
   // Từ khoá nào ra ≤ 1 quán thì thử thêm "quán <từ>" (vd "quán phở" ra nhiều hơn hẳn).
   const queue = words.map((w) => w.trim());
   let calls = 0;
-  while (queue.length && calls < NOMI_WORDS && out.length < MAX_RESULTS) {
+  // Lấy dư (gấp đôi) vì sau đó gộp chi nhánh cùng chuỗi có thể bớt đi nhiều quán
+  while (queue.length && calls < NOMI_WORDS && out.length < MAX_RESULTS * 2) {
     const q = queue.shift();
     if (calls) await new Promise((r) => setTimeout(r, 1100));
     calls += 1;
@@ -205,7 +208,7 @@ async function nominatimFood(dish, center) {
       const name = h.name.toLowerCase();
       // (riêng quán đúng loại, vd type "ice_cream" cho món kem, thì giữ dù tên không có chữ đó)
       const typeOk = spec.cuisine?.includes(h.type);
-      if (!typeOk && !spec.words.some((w) => name.includes(w.trim().toLowerCase()))) continue;
+      if (!typeOk && ![...spec.words, ...(spec.brands || [])].some((w) => name.includes(w.trim().toLowerCase()))) continue;
       const a = h.address || {};
       out.push({ name: h.name, addr: [a.house_number, a.road].filter(Boolean).join(" "), hours: "", geo: [Number(h.lat), Number(h.lon)] });
       found += 1;
@@ -215,14 +218,100 @@ async function nominatimFood(dish, center) {
   return out;
 }
 
-/** Bỏ trùng, tính khoảng cách, xếp gần trước, lấy tối đa MAX_RESULTS. */
-function finish(list, center) {
-  const seen = new Set();
+/** Chữ thường, bỏ dấu tiếng Việt, chỉ giữ chữ và số: "Nhà Hàng Gogi!" -> "nha hang gogi" */
+const plainText = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d")
+  .replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Chữ chung chung trong tên quán, không giúp phân biệt hãng */
+const GENERIC = new Set(["nha", "hang", "quan", "an", "tiem", "cua", "restaurant", "house", "the", "chi", "nhanh", "cn", "co", "so", "cs", "branch", "vietnam", "viet", "nam"]);
+
+/**
+ * "Hãng" của một quán để gộp các chi nhánh của cùng một chuỗi:
+ * "GoGi House", "Gogi House - Phan Văn Trị", "Nhà Hàng Gogi" -> "gogi".
+ * Bỏ phần sau dấu "-", "(", "|", bỏ chữ của chính món ("cơm tấm"...) và chữ chung chung, lấy 2 chữ đầu còn lại.
+ * Nhờ bỏ chữ của món nên "Cơm tấm Cali" và "Cơm tấm Thuận Kiều" vẫn là 2 hãng khác nhau.
+ */
+function brandKey(name, dishWords) {
+  let s = " " + plainText(name.split(/\s[-–|(]\s?|\(/)[0]) + " ";
+  for (const w of dishWords) {
+    const pw = plainText(w);
+    if (pw) s = s.replaceAll(" " + pw + " ", " ");
+  }
+  const tokens = s.trim().split(/\s+/).filter((t) => t && !GENERIC.has(t));
+  return tokens.slice(0, 2).join(" ") || plainText(name);
+}
+
+/**
+ * Bỏ trùng, tính khoảng cách, xếp gần trước; mỗi hãng / chuỗi chỉ giữ chi nhánh gần nhất
+ * để danh sách có nhiều hãng khác nhau; lấy tối đa MAX_RESULTS.
+ */
+function finish(list, center, dish) {
+  const words = (FOOD_SEARCH[dish] || { words: [dish] }).words;
+  const brands = new Set();
   return list
-    .filter((p) => { const k = p.name + p.geo[0].toFixed(4); return !seen.has(k) && seen.add(k); })
     .map((p) => ({ ...p, km: distanceKm(center, p.geo) }))
     .sort((a, b) => a.km - b.km)
+    .filter((p) => { const k = brandKey(p.name, words); return !brands.has(k) && brands.add(k); })
     .slice(0, MAX_RESULTS);
+}
+
+/**
+ * Tab Làm gì: tìm chỗ làm hoạt động (karaoke, hồ bơi, bowling...) quanh `center`, ở bất kỳ đâu.
+ * `keywords` là trường nearby của activities.js. Trả về { places, radiusKm } như findFoodNear.
+ * Overpass tìm mọi chỗ có tên chứa từ khoá; quá tải thì Nominatim tìm theo từng từ khoá.
+ */
+export async function findPlacesNear(keywords, center) {
+  const key = `act|${keywords.join(",")}|${center.lat.toFixed(3)}|${center.lng.toFixed(3)}`;
+  if (cache.has(key)) return cache.get(key);
+  const words = keywords.map((w) => w.trim()).filter(Boolean);
+  const plainWords = words.map(plainText);
+  const nameOk = (name) => plainWords.some((w) => (" " + plainText(name) + " ").includes(" " + w + " "));
+  const tidy = (list) => {
+    const brands = new Set();
+    return list
+      .filter((p) => nameOk(p.name))
+      .map((p) => ({ ...p, km: distanceKm(center, p.geo) }))
+      .sort((a, b) => a.km - b.km)
+      .filter((p) => { const k = brandKey(p.name, words); return !brands.has(k) && brands.add(k); })
+      .slice(0, MAX_RESULTS);
+  };
+
+  let places = [];
+  let radius = 3000;
+  try {
+    for (radius of [3000, 8000]) {
+      const around = `(around:${radius},${center.lat.toFixed(5)},${center.lng.toFixed(5)})`;
+      const elements = await overpass(`[out:json][timeout:20];nwr["name"~"${nameRegex(words)}",i]${around};out center 80;`);
+      places = tidy(elements.map((el) => {
+        const lat = el.lat ?? el.center?.lat;
+        const lng = el.lon ?? el.center?.lon;
+        return lat == null || !el.tags?.name ? null
+          : { name: el.tags.name, addr: shortAddr(el.tags), hours: el.tags.opening_hours || "", geo: [lat, lng] };
+      }).filter(Boolean));
+      if (places.length >= MIN_RESULTS) break;
+    }
+  } catch {
+    // Overpass quá tải: Nominatim tìm theo từng từ khoá trong khung ~8 km
+    const d = 0.07;
+    const viewbox = `${center.lng - d},${center.lat + d},${center.lng + d},${center.lat - d}`;
+    const out = [];
+    for (const [i, q] of words.slice(0, NOMI_WORDS).entries()) {
+      if (i) await new Promise((r) => setTimeout(r, 1100));
+      const params = new URLSearchParams({ q, format: "json", limit: "30", viewbox, bounded: "1", "accept-language": "vi", addressdetails: "1" });
+      const res = await fetch(`${NOMINATIM}?${params}`);
+      if (!res.ok) throw new Error("nominatim " + res.status);
+      for (const h of await res.json()) {
+        if (!h.name) continue;
+        const a = h.address || {};
+        out.push({ name: h.name, addr: [a.house_number, a.road].filter(Boolean).join(" "), hours: "", geo: [Number(h.lat), Number(h.lon)] });
+      }
+    }
+    places = tidy(out);
+    radius = 8000;
+  }
+  const result = { places, radiusKm: radius / 1000 };
+  cache.set(key, result);
+  return result;
 }
 
 /** Địa chỉ ngắn từ thẻ OpenStreetMap: "12 Lê Lợi" (có thể rỗng). */
@@ -253,16 +342,17 @@ export async function findFoodNear(dish, center) {
           })
           .filter(Boolean),
         center,
+        dish,
       );
       if (places.length >= MIN_RESULTS) break;
     }
     // Overpass chạy được nhưng ít quán: thêm kết quả tìm theo tên của Nominatim cho đủ
     if (places.length < MIN_RESULTS) {
-      try { places = finish([...places, ...(await nominatimFood(dish, center))], center); } catch { /* giữ kết quả Overpass */ }
+      try { places = finish([...places, ...(await nominatimFood(dish, center))], center, dish); } catch { /* giữ kết quả Overpass */ }
     }
   } catch {
     // Overpass quá tải: tìm theo tên bằng Nominatim (lỗi nữa thì để lỗi bay ra cho giao diện báo "Thử lại")
-    places = finish(await nominatimFood(dish, center), center);
+    places = finish(await nominatimFood(dish, center), center, dish);
     radius = 5000;
   }
   const result = { places, radiusKm: radius / 1000 };

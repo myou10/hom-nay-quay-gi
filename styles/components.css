@@ -118,7 +118,16 @@
 .actions .btn { min-height: 54px; }
 
 /* ---------- Bé thỏ linh vật + bong bóng thoại ---------- */
-.buddy { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+/* Vòng quay + cô bé đứng bên phải; bong bóng thoại trên đầu cô bé */
+.wheel-row { display: flex; align-items: flex-end; justify-content: center; gap: 6px; width: 100%; }
+.wheel-row .wheelbox { flex: 1 1 auto; min-width: 0; }
+.buddy { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 0 0 132px; margin-bottom: 6px; }
+.buddy .bubble { max-width: 132px; text-align: center; font-size: 13px; }
+/* Cô bé chiếm 132px + 6px khe bên phải vòng quay, nên lùi nút Bốc 3 / Danh sách sang trái
+   cùng khoảng đó để hàng nút nằm thẳng giữa vòng quay */
+.wheel-row + .actions { padding-right: 138px; }
+/* Đuôi bong bóng chỉ xuống cô bé */
+.buddy .bubble::before { left: 50%; top: auto; bottom: -8px; transform: translateX(-50%) rotate(-45deg); }
 .mascot { width: 104px; height: auto; flex: none; transform-origin: 50% 100%; animation: bob 3s ease-in-out infinite; }
 .mascot.excited { animation: wiggle .35s ease-in-out infinite; }
 .mascot.happy { animation: hop .5s ease 2; }
@@ -168,6 +177,7 @@
 
 /* Giá vé (tab Đi đâu): chữ có thể dài nên cho xuống dòng */
 .tag.ticket { background: var(--butter); white-space: normal; border-radius: 14px; }
+.tag.special { background: var(--butter); }
 .ticket-note { margin: -10px 0 14px; font-size: 12px; }
 
 /* "Làm gì ở đây" / "Gợi ý cách làm" */
@@ -263,6 +273,17 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
 .list-dialog::backdrop { background: rgba(79, 47, 66, .35); backdrop-filter: blur(3px); }
 .dlg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 20px 22px 10px; }
 .dlg-head h2 { font-size: 24px; font-weight: 800; }
+/* Khung Danh sách: chọn nguồn vòng quay (Web gợi ý / Danh sách của tôi) + ô thêm mục */
+.src-switch { display: flex; gap: 6px; margin: 0 22px 4px; padding: 4px; border: 2.5px solid var(--outline); border-radius: 999px; width: fit-content; }
+.src-btn { min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; font-weight: 700; font-size: 14px; }
+.src-btn[aria-checked=true] { background: var(--accent); color: var(--on-accent); }
+.src-note { margin: 0 22px 8px; font-size: 13px; color: var(--soft); }
+.dlg-add { display: flex; gap: 6px; margin: 0 22px 10px; }
+.dlg-add input {
+  flex: 1; min-width: 0; min-height: 44px; padding: 0 16px;
+  border: 2.5px solid var(--outline); border-radius: 999px; background: var(--card);
+}
+.li-acts { display: flex; gap: 6px; flex: none; }
 .dlg-tools { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 0 22px; }
 .dlg-tools input[type=search] {
   flex: 1 1 240px; min-height: 44px; padding: 0 16px;
@@ -304,6 +325,12 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
   .actions .spin { width: 100%; }
   .actions .btn { flex: 1; justify-content: center; }
   .mascot { width: 88px; }
+  /* Điện thoại: cô bé xuống dưới vòng quay, bong bóng bên phải như cũ */
+  .wheel-row { flex-direction: column; align-items: center; }
+  .wheel-row + .actions { padding-right: 0; }
+  .buddy { flex-direction: row-reverse; flex-basis: auto; margin: 12px 0 0; }
+  .buddy .bubble { max-width: 220px; text-align: left; }
+  .buddy .bubble::before { left: -8px; top: 50%; bottom: auto; transform: translateY(-50%) rotate(45deg); }
   .spot { flex-direction: column; gap: 2px; }
   .list-dialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
   .li { flex-direction: column; align-items: stretch; }

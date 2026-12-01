@@ -36,7 +36,7 @@ export function mascotIdle() {
 }
 
 export function mascotSpinning() {
-  say(pick(MASCOT_TEXT.spinning));
+  say(pick([...MASCOT_TEXT.spinning, ...(MASCOT_TEXT.spinningByMode[state.mode] || [])]));
   setMood("excited");
 }
 

@@ -6,8 +6,7 @@ const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 /** Câu chữ thay đổi theo tab */
 export const TEXTS = {
   an: {
-    // Tiêu đề theo thành phố đang chọn; null = "📍 Gần tôi"
-    title: (city) => (city ? `${city}, hôm nay ăn gì?` : "Hôm nay ăn gì?"),
+    title: "Hôm nay ăn gì?",
     // Câu bé thỏ nói khi đang rảnh (chọn ngẫu nhiên) và khi đã chốt
     mascotIdle: [
       "Đói bụng quá à…", "Hôm nay ăn gì ta?", "Bấm quay giùm tui đi!",
@@ -30,7 +29,7 @@ export const TEXTS = {
     mapsSuffix: " gần đây",
   },
   di: {
-    title: (city) => `${city || "Sài Gòn"}, hôm nay đi đâu?`,
+    title: "Hôm nay đi đâu?",
     mascotIdle: [
       "Đi đâu chơi ta?", "Ở nhà hoài mọc rêu luôn rồi nè…", "Bấm quay giùm tui đi!",
       "Xách balo lên và đi thôi! 🎒", "Cuối tuần mà nằm nhà là phí lắm á!",
@@ -53,8 +52,7 @@ export const TEXTS = {
     mapsSuffix: "", // tab Đi đâu: maps.js tự thêm tên thành phố của địa điểm
   },
   lam: {
-    // Hoạt động và danh sách "Làm ở đâu" hiện chỉ có ở TP.HCM
-    title: () => "Sài Gòn, hôm nay làm gì?",
+    title: "Hôm nay làm gì?",
     mascotIdle: [
       "Chán quá, làm gì vui vui đi!", "Hôm nay thử cái gì mới ta?", "Bấm quay giùm tui đi!",
       "Lướt điện thoại cả ngày mỏi mắt quá à 😵‍💫", "Làm gì đó để tối nay có chuyện kể nè!",
@@ -78,7 +76,13 @@ export const TEXTS = {
 
 /** Câu linh vật nói không phụ thuộc tab (mảng = chọn ngẫu nhiên một câu) */
 export const MASCOT_TEXT = {
-  spinning: ["Quay quay quay…", "Chóng mặt quá à 😵", "Hồi hộp ghê…", "Cầu trời ra món ngon 🙏", "Xoay xoay xoay… sắp ra rồi!"],
+  // Câu chung lúc đang quay; mỗi tab có thêm câu riêng (spinningByMode) để không lệch chủ đề
+  spinning: ["Quay quay quay…", "Chóng mặt quá à 😵", "Hồi hộp ghê…", "Xoay xoay xoay… sắp ra rồi!"],
+  spinningByMode: {
+    an: ["Cầu trời ra món ngon 🙏", "Bụng ơi ráng chờ chút nha…"],
+    di: ["Cầu trời ra chỗ đẹp 🙏", "Đi đâu đây ta… hồi hộp quá!"],
+    lam: ["Cầu trời ra trò vui 🙏", "Hôm nay mình sẽ làm gì đây ta…"],
+  },
   empty: "Hết lựa chọn rồi, nới bộ lọc ra nha!",
 };
 
