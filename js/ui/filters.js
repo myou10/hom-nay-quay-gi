@@ -8,7 +8,7 @@ import { MEAL, CITY, ACT_CAT, WHO } from "../data/labels.js";
 /** Chip thành phố: [mã, tên] */
 const CITY_CHIPS = Object.entries(CITY).map(([code, c]) => [code, c.name]);
 import { TEXTS } from "../data/texts.js";
-import { savedLocation, locationLabel, requestLocation, setLocation } from "../utils/location.js";
+import { savedLocation, locationLabel, requestLocation, setLocation, locationError } from "../utils/location.js";
 import { geocodeAddress } from "../utils/osm.js";
 import { toast } from "./toast.js";
 
@@ -83,11 +83,17 @@ export function bindFilters(onFilterChange) {
       return;
     }
     btn.disabled = true;
-    toast("Đang lấy vị trí…");
+    const oldText = btn.textContent;
+    btn.textContent = "⏳ Đang lấy vị trí… (có thể mất tới 40 giây)";
+    $("locErr")?.remove();
     requestLocation().then((coords) => {
+      if (coords) { toast("Đã có vị trí, bấm quay thôi!"); return; } // khung vị trí tự vẽ lại
       btn.disabled = false;
-      toast(coords ? "Đã có vị trí, bấm quay thôi!" : "Không lấy được vị trí, bạn gõ địa chỉ nhé");
-      if (!coords) $("locInput")?.focus();
+      btn.textContent = oldText;
+      // Lỗi hiện ngay trong khung (không tự ẩn như toast) để người dùng kịp đọc
+      btn.closest(".loc-box")?.insertAdjacentHTML("beforeend",
+        `<p class="loc-err" id="locErr" role="alert">⚠️ ${esc(locationError())}</p>`);
+      $("locInput")?.focus();
     });
   });
 

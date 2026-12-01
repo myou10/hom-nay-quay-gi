@@ -10,5 +10,6 @@ export function toast(text) {
   el.textContent = text;
   el.classList.add("on");
   clearTimeout(timer);
-  timer = setTimeout(() => el.classList.remove("on"), SHOW_MS);
+  // Câu dài (vd lý do không lấy được vị trí) hiện lâu hơn cho kịp đọc: ~60 ms mỗi ký tự
+  timer = setTimeout(() => el.classList.remove("on"), Math.max(SHOW_MS, text.length * 60));
 }

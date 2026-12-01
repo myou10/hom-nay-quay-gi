@@ -29,18 +29,50 @@ export function setLocation(next, name = "") {
   for (const fn of listeners) fn(coords);
 }
 
-/** Hỏi trình duyệt vị trí hiện tại. Trả về {lat, lng} hoặc null nếu bị từ chối / lỗi. */
-export function requestLocation() {
-  if (coords && label === "Vị trí hiện tại") return Promise.resolve(coords);
-  if (!navigator.geolocation) return Promise.resolve(null);
+/** Lý do lần lấy vị trí gần nhất thất bại (để hiện cho người dùng), hoặc "" */
+let lastError = "";
+export function locationError() {
+  return lastError;
+}
+
+/** Đổi mã lỗi của trình duyệt thành lời giải thích dễ hiểu. */
+function explain(err) {
+  if (!err) return "Trình duyệt này không hỗ trợ lấy vị trí.";
+  if (err.code === 1) {
+    return "Trình duyệt đang chặn quyền vị trí cho trang này. Bấm biểu tượng ổ khoá cạnh địa chỉ web → Vị trí → Cho phép, rồi tải lại trang.";
+  }
+  if (err.code === 2) {
+    return "Máy chưa xác định được vị trí (máy bàn hoặc cắm dây mạng thường không có GPS / Wi-Fi để định vị). Hãy bật Wi-Fi rồi thử lại, hoặc gõ địa chỉ.";
+  }
+  return "Chờ lâu quá mà máy chưa trả về vị trí. Thử lại lần nữa, hoặc gõ địa chỉ cho nhanh.";
+}
+
+/** Gọi getCurrentPosition một lần với tuỳ chọn cho trước; trả về Promise<{pos} | {err}>. */
+function tryOnce(options) {
   return new Promise((resolve) => {
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }, "Vị trí hiện tại");
-        resolve(coords);
-      },
-      () => resolve(null),
-      { timeout: 10000, maximumAge: 10 * 60 * 1000 },
-    );
+    navigator.geolocation.getCurrentPosition((pos) => resolve({ pos }), (err) => resolve({ err }), options);
   });
+}
+
+/**
+ * Hỏi trình duyệt vị trí hiện tại. Trả về {lat, lng} hoặc null (lý do xem locationError()).
+ * Lần 1: định vị nhanh (Wi-Fi / mạng), chấp nhận vị trí cũ trong 30 phút, chờ tối đa 15 giây.
+ * Lần 2 (nếu lần 1 hết giờ / không xác định được): bật độ chính xác cao, chờ thêm 25 giây.
+ * Không thử lại khi người dùng / trình duyệt chặn quyền.
+ */
+export async function requestLocation() {
+  if (coords && label === "Vị trí hiện tại") return coords;
+  lastError = "";
+  if (!navigator.geolocation) {
+    lastError = explain(null);
+    return null;
+  }
+  let r = await tryOnce({ enableHighAccuracy: false, timeout: 15000, maximumAge: 30 * 60 * 1000 });
+  if (r.err && r.err.code !== 1) r = await tryOnce({ enableHighAccuracy: true, timeout: 25000, maximumAge: 0 });
+  if (r.err) {
+    lastError = explain(r.err);
+    return null;
+  }
+  setLocation({ lat: r.pos.coords.latitude, lng: r.pos.coords.longitude }, "Vị trí hiện tại");
+  return coords;
 }

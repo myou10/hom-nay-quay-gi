@@ -8,7 +8,7 @@ import { VENUES } from "../data/venues.js";
 import { TEXTS } from "../data/texts.js";
 import { mapsUrl, nearbyUrl, nearPlaceUrl, placeUrl } from "../utils/maps.js";
 import { findFoodNear } from "../utils/osm.js";
-import { requestLocation, savedLocation } from "../utils/location.js";
+import { requestLocation, savedLocation, locationError } from "../utils/location.js";
 import { distanceKm, formatKm } from "../utils/geo.js";
 import { toast } from "./toast.js";
 
@@ -271,7 +271,7 @@ function locate(item) {
       showResult(item);
       toast("Đã có vị trí, đang xếp theo khoảng cách");
     } else {
-      toast("Không lấy được vị trí, vẫn tìm theo “gần đây” nhé");
+      toast(locationError() || "Không lấy được vị trí, vẫn tìm theo “gần đây” nhé");
     }
   });
 }
