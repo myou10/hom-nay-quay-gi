@@ -2,6 +2,7 @@
 // link chỉ mở trang Google Maps với từ khoá và khu vực đã chọn sẵn.
 
 import { TEXTS } from "../data/texts.js";
+import { AREA_QUERY } from "../data/labels.js";
 
 const SEARCH = "https://www.google.com/maps/search/";
 
@@ -15,7 +16,8 @@ const searchLink = (text) => `${SEARCH}?api=1&query=${encodeURIComponent(text)}`
  * Hoạt động có từ khoá tìm chỗ (nearby) thì tìm chỗ gần đây, còn lại tìm theo tên
  * kèm hậu tố của tab (" gần đây" / " TP.HCM").
  */
-export function mapsUrl(item, mode) {
+export function mapsUrl(item, mode, { area = "all", coords = null } = {}) {
+  if (mode === "an") return foodUrl(item.name, area, coords);
   if (item.nearby?.length) return searchLink(item.nearby[0] + " gần đây");
   return searchLink(item.name + TEXTS[mode].mapsSuffix);
 }
@@ -29,6 +31,15 @@ export function nearbyUrl(query, coords) {
   if (!coords) return searchLink(query + " gần đây");
   const at = `@${coords.lat.toFixed(5)},${coords.lng.toFixed(5)},${ZOOM_10KM}z`;
   return `${SEARCH}${encodeURIComponent(query)}/${at}`;
+}
+
+/**
+ * Tìm quán bán món `name` (tab Ăn gì).
+ * Đã chọn khu vực: tìm trong khu đó. "Gần tôi": tìm quanh vị trí người dùng (hoặc "gần đây").
+ */
+export function foodUrl(name, area, coords) {
+  if (area && area !== "all" && AREA_QUERY[area]) return searchLink(`${name} ${AREA_QUERY[area]}, TP.HCM`);
+  return nearbyUrl(name, coords);
 }
 
 /** Tìm `query` quanh một địa điểm, ví dụ "nhà hàng Hàn Quốc gần Dinh Độc Lập, TP.HCM". */

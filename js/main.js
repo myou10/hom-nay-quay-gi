@@ -88,7 +88,11 @@ $("resetBtn").addEventListener("click", () => {
   location.reload();
 });
 
-bindFilters(refreshWheel);
+bindFilters(() => {
+  refreshWheel();
+  // Đổi khu vực ở tab Ăn gì: cập nhật lại link Google Maps của kết quả đang hiện
+  if (state.current && state.mode === "an") showResult(state.current);
+});
 bindResultActions({
   onBan: () => { refreshWheel(); renderLists(); },
   onFav: renderStats,

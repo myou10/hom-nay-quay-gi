@@ -10,8 +10,9 @@
 //   todo    – 2–3 gợi ý cách làm, hiện trong vé kết quả
 //   nearby  – từ khoá tìm chỗ làm hoạt động này trên Google Maps, quanh vị trí người dùng (~10 km).
 //             Để [] nếu hoạt động làm ở nhà (không hiện nút tìm chỗ)
-//   spots   – tên các địa điểm trong places.js hợp để làm hoạt động này; hiện thành danh sách
-//             "Làm ở đâu" trong vé, xếp theo khoảng cách nếu người dùng cho biết vị trí
+//   spots   – các chỗ hợp để làm hoạt động này, tên lấy từ venues.js hoặc places.js; hiện thành danh sách
+//             "Làm ở đâu" trong vé, xếp theo khoảng cách nếu người dùng cho biết vị trí.
+//             Mỗi mục là tên, hoặc [tên, ghi chú] để thêm ghi chú riêng, ví dụ ["Parc Mall", "Timezone, tầng 4"]
 
 export const ACTIVITIES = [
   // ----- 🎨 Sáng tạo -----
@@ -21,7 +22,8 @@ export const ACTIVITIES = [
   { name: "Vẽ tranh, tô tượng", cat: "sangtao", who: ["mot", "hendo", "nhom"], price: 2, indoor: true, nearby: ["workshop vẽ tranh", "tiệm tô tượng"], spots: [],
     desc: "Không cần biết vẽ, chỉ cần vui.",
     todo: ["Chọn vẽ tranh canvas hoặc tô tượng", "Vẽ chân dung nhau rồi đổi tranh", "Treo tranh ở nhà làm kỷ niệm"] },
-  { name: "Làm gốm", cat: "sangtao", who: ["mot", "hendo", "nhom"], price: 2, indoor: true, nearby: ["workshop làm gốm"], spots: [],
+  { name: "Làm gốm", cat: "sangtao", who: ["mot", "hendo", "nhom"], price: 2, indoor: true, nearby: ["workshop làm gốm"],
+    spots: ["Meow Pottery Workshop", "Hey Camel Ceramics", "Gốm Sài Gòn", "Clover Pottery Studio"],
     desc: "Nặn đất, xoay bàn gốm, nhận thành phẩm sau vài tuần.",
     todo: ["Đặt lớp trải nghiệm 2–3 tiếng", "Mặc đồ không ngại bẩn", "Làm một cặp cốc đôi"] },
   { name: "Làm nến thơm", cat: "sangtao", who: ["mot", "hendo", "nhom"], price: 2, indoor: true, nearby: ["workshop làm nến thơm"], spots: [],
@@ -38,7 +40,8 @@ export const ACTIVITIES = [
   { name: "Quay TikTok theo trend", cat: "kyniem", who: ["mot", "hendo", "nhom"], price: 1, indoor: true, nearby: [], spots: ["Phố đi bộ Nguyễn Huệ", "Chung cư 42 Nguyễn Huệ", "Nhà thờ Tân Định", "Cầu Ánh Sao, Hồ Bán Nguyệt"],
     desc: "Chọn một trend đang hot và quay thử.",
     todo: ["Lướt mục Khám phá, chọn 1 trend dễ", "Tập vài lần rồi quay ở chỗ có ánh sáng đẹp", "Quay cả hậu trường, nhiều khi còn vui hơn"] },
-  { name: "Chụp photobooth", cat: "kyniem", who: ["hendo", "nhom"], price: 1, indoor: true, nearby: ["photobooth"], spots: ["Crescent Mall", "Trung tâm thương mại"],
+  { name: "Chụp photobooth", cat: "kyniem", who: ["hendo", "nhom"], price: 1, indoor: true, nearby: ["photobooth"],
+    spots: ["Vincom Center Đồng Khởi", "Vạn Hạnh Mall", "Crescent Mall", "SC VivoCity", "AEON Mall Tân Phú", "Gigamall"],
     desc: "Vài tấm ảnh dải xinh xắn, rẻ và nhanh.",
     todo: ["Mang phụ kiện: kính, nón, bờm", "Nghĩ trước 4 kiểu tạo dáng", "Dán ảnh vào ốp điện thoại"] },
   { name: "Đi chụp ảnh film", cat: "kyniem", who: ["mot", "hendo", "nhom"], price: 2, indoor: false, nearby: ["tiệm rửa ảnh film", "tiệm máy ảnh film"], spots: ["Chợ Bình Tây (Chợ Lớn)", "Phố Hải Thượng Lãn Ông", "Hội quán Thiên Hậu", "Chung cư 42 Nguyễn Huệ"],
@@ -64,7 +67,8 @@ export const ACTIVITIES = [
   { name: "Xem phim ở nhà cùng nhau", cat: "ketnoi", who: ["hendo", "nhom"], price: 1, indoor: true, nearby: [], spots: [],
     desc: "Bắp rang, chăn mỏng và một bộ phim hay.",
     todo: ["Mỗi người đề cử một phim rồi bốc thăm", "Làm bắp rang hoặc đặt đồ ăn", "Xem xong kể cảnh mình thích nhất"] },
-  { name: "Karaoke", cat: "ketnoi", who: ["hendo", "nhom"], price: 2, indoor: true, nearby: ["karaoke"], spots: [],
+  { name: "Karaoke", cat: "ketnoi", who: ["hendo", "nhom"], price: 2, indoor: true, nearby: ["karaoke"],
+    spots: ["Karaoke ICOOL Mạc Đĩnh Chi", "Karaoke ICOOL Thành Thái", "Karaoke ICOOL Xô Viết Nghệ Tĩnh"],
     desc: "Đông người càng vui, hợp trời mưa.",
     todo: ["Mỗi người chọn một bài tủ", "Song ca một bài chưa từng hát", "Thi chấm điểm, ai thấp nhất trả tiền nước"] },
 
@@ -84,16 +88,22 @@ export const ACTIVITIES = [
   { name: "Chạy bộ, yoga công viên", cat: "vandong", who: ["mot", "hendo", "nhom"], price: 1, indoor: false, nearby: ["công viên", "lớp yoga"], spots: ["Công viên Tao Đàn", "Công viên Lê Văn Tám", "Công viên Gia Định", "Công viên Hoàng Văn Thụ", "Công viên Vinhomes Central Park"],
     desc: "Vận động nhẹ buổi sáng hoặc chiều mát.",
     todo: ["Chọn Tao Đàn, Gia Định hay bờ sông Thủ Thiêm", "Chạy 3 km hoặc tập 20 phút yoga", "Ăn sáng sau khi tập"] },
-  { name: "Bowling, bida", cat: "vandong", who: ["hendo", "nhom"], price: 2, indoor: true, nearby: ["bowling", "bida"], spots: ["Crescent Mall", "Trung tâm thương mại"],
+  { name: "Bowling, bida", cat: "vandong", who: ["hendo", "nhom"], price: 2, indoor: true, nearby: ["bowling", "bida"],
+    spots: [["Diamond Plaza", "Superbowl, tầng 5"], ["Vạn Hạnh Mall", "Powerbowl, tầng 5"], ["Pandora City", "Powerbowl, tầng 3"], ["Crescent Mall", "Powerbowl"],
+      ["Garden Mall", "Gamezone, tầng 1"], ["Vincom Plaza Gò Vấp", "Speedbowl, tầng 5"], ["Vincom Plaza Thủ Đức", "Bowling, tầng 4"], ["Gigamall", "Bowling"]],
     desc: "Vận động nhẹ, thi đấu với bạn bè.",
     todo: ["Chia đội 2 người", "Đội thua bao bữa tối", "Chụp ảnh lúc ném strike"] },
-  { name: "Leo núi trong nhà", cat: "vandong", who: ["mot", "hendo", "nhom"], price: 2, indoor: true, nearby: ["leo núi trong nhà"], spots: [],
+  { name: "Leo núi trong nhà", cat: "vandong", who: ["mot", "hendo", "nhom"], price: 2, indoor: true, nearby: ["leo núi trong nhà"],
+    spots: [["The Challenge Rock Climbing", "Tháp leo cao khoảng 17 m"], ["Crescent Mall", "Push Climbing"], ["Vertical Academy", "Phòng gym có tường leo"]],
     desc: "Thử thách vui, không cần kinh nghiệm.",
     todo: ["Mặc đồ thể thao co giãn", "Bắt đầu với tường dễ", "Thách nhau leo tuyến khó hơn"] },
-  { name: "Đi bơi", cat: "vandong", who: ["mot", "hendo", "nhom"], price: 1, indoor: false, nearby: ["hồ bơi"], spots: [],
+  { name: "Đi bơi", cat: "vandong", who: ["mot", "hendo", "nhom"], price: 1, indoor: false, nearby: ["hồ bơi"],
+    spots: ["Hồ bơi Kỳ Đồng", "Hồ bơi Rạch Miễu", "Hồ bơi Phú Thọ"],
     desc: "Giải nhiệt những ngày nắng gắt.",
     todo: ["Đi sáng sớm hoặc chiều tối", "Mang kính bơi và kem chống nắng", "Ăn món nóng sau khi bơi"] },
-  { name: "Khu trò chơi điện tử", cat: "vandong", who: ["hendo", "nhom"], price: 2, indoor: true, nearby: ["khu trò chơi điện tử"], spots: ["Crescent Mall", "Trung tâm thương mại"],
+  { name: "Khu trò chơi điện tử", cat: "vandong", who: ["hendo", "nhom"], price: 2, indoor: true, nearby: ["khu trò chơi điện tử"],
+    spots: [["Parc Mall", "Timezone lớn nhất TP, tầng 4"], ["Vincom Center Đồng Khởi", "Timezone"], ["SC VivoCity", "Timezone, tầng 4"], ["Estella Place", "Timezone, tầng 4"],
+      ["AEON Mall Tân Phú", "Timezone, tầng 2"], ["Crescent Mall", "Timezone"], ["Garden Mall", "Gamezone, tầng 1"]],
     desc: "Gắp thú, đua xe, nhảy, thường nằm trong trung tâm thương mại.",
     todo: ["Đổi xu rồi chia đều", "Thi gắp thú, ai gắp được trước thắng", "Chụp photobooth ngay trong khu"] },
 

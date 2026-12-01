@@ -34,7 +34,14 @@ export const FOOD_NEAR = [
 
 /** Khu vực (dùng trong trường `area` của places.js) */
 export const AREA = {
-  tt: "Trung tâm Q1, Q3", cl: "Q4, Q5, Q6", tb: "Q10, Q11, Tân Bình, Tân Phú",
+  tt: "Trung tâm Q1, Q3", cl: "Q4, Q5, Q6, Q8", tb: "Q10, Q11, Tân Bình, Tân Phú",
+  bt: "Bình Thạnh, Phú Nhuận, Gò Vấp",
+  q7: "Quận 7", td: "Thủ Đức", nt: "Ngoại thành",
+};
+
+/** Từ khoá khu vực khi tìm quán trên Google Maps (tab Ăn gì) */
+export const AREA_QUERY = {
+  tt: "Quận 1, Quận 3", cl: "Quận 4, Quận 5, Quận 6, Quận 8", tb: "Quận 10, Quận 11, Tân Bình, Tân Phú",
   bt: "Bình Thạnh, Phú Nhuận, Gò Vấp",
   q7: "Quận 7", td: "Thủ Đức", nt: "Ngoại thành",
 };
