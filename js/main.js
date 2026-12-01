@@ -14,6 +14,8 @@ import { renderHistory, renderLists, bindLists } from "./ui/lists.js";
 import { renderStats } from "./ui/stats.js";
 import { openList, bindListDialog } from "./ui/listDialog.js";
 import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged } from "./ui/mascot.js";
+import { toast } from "./ui/toast.js";
+import { savedLocation, onLocationChange } from "./utils/location.js";
 
 /** Danh sách lựa chọn đổi (bộ lọc, thêm/xoá, loại): vẽ lại vòng quay và số liệu. */
 function refreshWheel() {
@@ -68,6 +70,38 @@ function renderGreeting() {
   const date = now.toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long" });
   $("today").textContent = date.charAt(0).toUpperCase() + date.slice(1);
 }
+
+/** Tab Ăn gì + "📍 Gần tôi" mà chưa có vị trí: phải hỏi vị trí trước khi quay / bốc 3. */
+function needsLocation() {
+  return state.mode === "an" && state.filters.an.area === "all" && !savedLocation();
+}
+
+/** Nhắc người dùng cho biết vị trí: rung khung vị trí và đưa con trỏ vào ô địa chỉ. */
+function askLocation() {
+  toast("Cho mình biết bạn đang ở đâu trước đã nhé 📍");
+  const box = $("locBox");
+  if (!box) return;
+  box.scrollIntoView({ block: "center", behavior: "smooth" });
+  box.classList.remove("shake");
+  void box.offsetWidth; // chạy lại hiệu ứng
+  box.classList.add("shake");
+  $("locInput")?.focus({ preventScroll: true });
+}
+
+// Chặn quay / bốc 3 khi cần vị trí. Gắn trước bindTrio để chạy trước và dừng được cú bấm.
+for (const id of ["spin", "trioBtn"]) {
+  $(id).addEventListener("click", (e) => {
+    if (!needsLocation()) return;
+    e.stopImmediatePropagation();
+    askLocation();
+  });
+}
+
+// Có / đổi vị trí: vẽ lại khung vị trí và danh sách quán của kết quả đang hiện
+onLocationChange(() => {
+  renderFilters();
+  if (state.current && state.mode === "an") showResult(state.current);
+});
 
 for (const m of MODES) $("t-" + m).addEventListener("click", () => switchMode(m));
 $("spin").addEventListener("click", () => {

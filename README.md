@@ -21,9 +21,11 @@ js/
   data/                 DỮ LIỆU (chỉ chứa dữ liệu, không có logic)
     foods.js            Danh sách món ăn
     places.js           Danh sách địa điểm: gợi ý "làm gì ở đây" (todo), toạ độ (geo) để tính khoảng cách
-    activities.js       Danh sách hoạt động cho tab Làm gì; spots = địa điểm cụ thể nên đến, nearby = từ khoá tìm trên Maps
-    labels.js           Nhãn cho mã giá, bữa, kiểu, khu vực, nhóm hoạt động, đi với ai
-    texts.js            Câu chữ theo tab, lời chào, câu bé thỏ nói
+    activities.js       Danh sách hoạt động cho tab Làm gì; spots = chỗ cụ thể nên đến (tên, hoặc [tên, ghi chú]), nearby = từ khoá tìm trên Maps
+    venues.js           Chỗ cụ thể cho "Làm ở đâu" (TTTM, hồ bơi, xưởng gốm, karaoke...): địa chỉ, khu vực, toạ độ
+    foodSearch.js       Từ khoá tìm quán bán từng món trên OpenStreetMap (tab Ăn gì)
+    labels.js           Nhãn cho mã giá, bữa, kiểu, khu vực (kèm tâm từng khu), nhóm hoạt động, đi với ai
+    texts.js            Câu chữ theo tab, lời chào, câu linh vật nói
   core/                 LOGIC (không đụng tới giao diện)
     state.js            Trạng thái chung: tab, bộ lọc, thích, loại, lịch sử
     storage.js          Đọc/ghi localStorage, xoá hết khi bấm nút 🔄 Làm mới dữ liệu
@@ -31,19 +33,20 @@ js/
     picker.js           Chọn ngẫu nhiên có trọng số
     history.js          Ghi lịch sử kết quả, đếm số lần đã chốt
   ui/                   GIAO DIỆN (mỗi khu trên màn hình một file)
-    filters.js          Hàng chip bộ lọc
+    filters.js          Hàng chip bộ lọc + khung hỏi vị trí khi chọn "📍 Gần tôi"
     wheel.js            Vẽ và quay vòng quay
-    mascot.js           Bé thỏ linh vật: câu nói và nhún nhảy theo tình huống
+    mascot.js           Cô bé linh vật: câu nói và nhún nhảy theo tình huống
     stats.js            3 thẻ số liệu, số chạy dần lên
     listDialog.js       Khung "Xem toàn bộ danh sách": tìm kiếm, xem cả món đã loại
-    result.js           Vé kết quả và các nút Maps, Thích, Loại, Sao chép
+    result.js           Vé kết quả, danh sách quán gần bạn / chỗ làm, các nút Maps, Thích, Loại, Sao chép
     trio.js             Bốc 3 lựa chọn
     lists.js            Lịch sử, thêm món riêng, trả lại món đã loại
     toast.js            Thông báo nhỏ
   utils/
     dom.js              Hàm tiện ích: lấy phần tử, thoát ký tự HTML
     maps.js             Tạo link Google Maps: theo tên, quanh bạn (~10 km), quanh một địa điểm
-    location.js         Xin vị trí khi người dùng bấm "Dùng vị trí của tôi" (chỉ giữ trong lúc mở trang)
+    location.js         Vị trí người dùng (GPS hoặc địa chỉ gõ vào), chỉ giữ trong lúc mở trang
+    osm.js              Gọi OpenStreetMap: đổi địa chỉ thành toạ độ (Nominatim), tìm quán gần đó (Overpass, dự phòng Nominatim)
     geo.js              Tính khoảng cách (km) giữa người dùng và một địa điểm
 ```
 
@@ -56,11 +59,14 @@ js/
 | Thêm / sửa / xoá hoạt động, đổi danh sách "Làm ở đâu" (`spots`, ghi đúng tên trong places.js) hay từ khoá tìm trên Maps (`nearby`) | `js/data/activities.js` |
 | Sửa toạ độ một địa điểm (`geo: [vĩ độ, kinh độ]`, lấy từ Google Maps: bấm chuột phải vào điểm) | `js/data/places.js` |
 | Đổi bán kính liệt kê "Làm ở đâu" (mặc định 10 km) | `MAX_KM` trong `js/ui/result.js` |
+| Thêm chỗ cụ thể cho "Làm ở đâu" | `js/data/venues.js`, rồi ghi tên vào `spots` trong `activities.js` |
+| Món ăn tìm ra ít / sai quán gần bạn: sửa từ khoá tìm | `js/data/foodSearch.js` |
+| Đổi số quán, bán kính tìm quán gần bạn | `MAX_RESULTS`, `RADII` trong `js/utils/osm.js` |
 | Đổi các loại quán ăn gợi ý quanh địa điểm (Việt, Hàn, Thái...) | `FOOD_NEAR` trong `js/data/labels.js` |
 | Thêm khu vực, kiểu địa điểm, nhóm hoạt động, mức giá | `js/data/labels.js` |
 | Đổi tiêu đề, câu chữ theo tab, câu bé thỏ nói | `js/data/texts.js` |
 | Đổi màu, độ dày viền, font | `styles/theme.css` |
-| Sửa hình bé thỏ | khối `<svg class="mascot">` trong `index.html` |
+| Sửa hình linh vật (cô bé) | khối `<svg class="mascot">` trong `index.html` |
 | Đổi cách ưu tiên món thích / món trời mưa | `js/core/picker.js` |
 | Đổi cách lọc | `js/core/catalog.js` |
 | Đổi số ô, tốc độ quay | `js/ui/wheel.js` (nhớ sửa cả thời gian `transition` của `#w` trong `styles/components.css`) |
@@ -75,3 +81,9 @@ python -m http.server 8000
 ```
 
 rồi mở http://localhost:8000
+
+## Dịch vụ bên ngoài
+
+- **OpenStreetMap** (miễn phí, không cần khoá): Nominatim đổi địa chỉ thành toạ độ và tìm quán theo tên; Overpass tìm quán theo loại. Máy chủ miễn phí đôi khi quá tải nên web chờ tối đa 6 giây rồi chuyển sang Nominatim. Dữ liệu quán ở TP.HCM chưa đầy đủ.
+- **Google Maps**: chỉ mở link tìm kiếm khi người dùng bấm, không gọi API.
+- Vị trí / địa chỉ người dùng không lưu lại, chỉ gửi tới OpenStreetMap để tìm quán.

@@ -1,10 +1,13 @@
 // Hàng chip bộ lọc (Bữa, Khu vực / Kiểu, Khu vực / Nhóm, Đi với, Tuỳ chọn).
 // Bộ lọc "Ngân sách" đã bỏ; state vẫn giữ price: "all" nên không lọc theo giá.
 
-import { $ } from "../utils/dom.js";
+import { $, esc } from "../utils/dom.js";
 import { state, persist, currentFilters } from "../core/state.js";
 import { MEAL, PLACE_TYPE, AREA, ACT_CAT, WHO } from "../data/labels.js";
 import { TEXTS } from "../data/texts.js";
+import { savedLocation, locationLabel, requestLocation, setLocation } from "../utils/location.js";
+import { geocodeAddress } from "../utils/osm.js";
+import { toast } from "./toast.js";
 
 /** Một hàng chip; key là tên trường trong bộ lọc (price, meal, type, area). */
 function chipRow(label, key, options) {
@@ -18,6 +21,27 @@ function chipRow(label, key, options) {
   return `<div class="row"><b>${label}</b>${chips}</div>`;
 }
 
+/**
+ * Khung vị trí cho "📍 Gần tôi" (tab Ăn gì): chưa có vị trí thì hỏi (GPS hoặc gõ địa chỉ),
+ * có rồi thì hiện đang tìm quanh đâu + nút đổi.
+ */
+function locationBox() {
+  const here = savedLocation();
+  if (here) {
+    return `<div class="row loc-box"><b>Vị trí</b>
+      <span class="loc-now">📍 Đang tìm quán quanh: <strong>${esc(locationLabel())}</strong></span>
+      <button class="chip" data-loc="change">Đổi vị trí</button></div>`;
+  }
+  return `<div class="row loc-box need" id="locBox"><b>Vị trí</b>
+    <span class="loc-ask">Bạn đang ở đâu? Cho mình biết để tìm quán gần bạn:</span>
+    <button class="chip loc-gps" data-loc="gps">📍 Dùng vị trí hiện tại</button>
+    <form class="loc-form" data-loc-form>
+      <input id="locInput" type="text" placeholder="hoặc gõ địa chỉ, vd 123 Lê Lợi, Q1" aria-label="Địa chỉ của bạn" maxlength="120" autocomplete="street-address">
+      <button class="chip" type="submit">Tìm</button>
+    </form>
+    <span class="loc-hint">Web không lưu vị trí. Địa chỉ/toạ độ được gửi tới OpenStreetMap để tìm quán.</span></div>`;
+}
+
 export function renderFilters() {
   const f = currentFilters();
   let html = "";
@@ -25,6 +49,7 @@ export function renderFilters() {
   if (state.mode === "an") {
     html += chipRow("Bữa", "meal", [["all", "Bữa nào cũng được"], ...Object.entries(MEAL)]);
     html += chipRow("Khu vực", "area", [["all", "📍 Gần tôi"], ...Object.entries(AREA)]);
+    if (f.area === "all") html += locationBox();
   } else if (state.mode === "di") {
     html += chipRow("Kiểu", "type", [["all", "Gì cũng được"], ...Object.entries(PLACE_TYPE)]);
     html += chipRow("Khu vực", "area", [["all", "Khắp Sài Gòn"], ...Object.entries(AREA)]);
@@ -46,6 +71,46 @@ export function renderFilters() {
  * @param {() => void} onFilterChange gọi khi bộ lọc đổi (cần dựng lại vòng quay)
  */
 export function bindFilters(onFilterChange) {
+  // Khung vị trí: dùng GPS / đổi vị trí
+  $("filters").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-loc]");
+    if (!btn) return;
+    if (btn.dataset.loc === "change") {
+      setLocation(null);
+      $("locInput")?.focus();
+      return;
+    }
+    btn.disabled = true;
+    toast("Đang lấy vị trí…");
+    requestLocation().then((coords) => {
+      btn.disabled = false;
+      toast(coords ? "Đã có vị trí, bấm quay thôi!" : "Không lấy được vị trí, bạn gõ địa chỉ nhé");
+      if (!coords) $("locInput")?.focus();
+    });
+  });
+
+  // Khung vị trí: gõ địa chỉ rồi bấm Tìm / Enter
+  $("filters").addEventListener("submit", async (e) => {
+    const form = e.target.closest("form[data-loc-form]");
+    if (!form) return;
+    e.preventDefault();
+    const text = $("locInput").value.trim();
+    if (text.length < 3) { toast("Gõ địa chỉ cụ thể hơn chút nhé"); return; }
+    const submit = form.querySelector("button[type=submit]");
+    submit.disabled = true;
+    toast("Đang tìm địa chỉ…");
+    try {
+      const hit = await geocodeAddress(text);
+      if (!hit) { toast("Không tìm thấy địa chỉ này ở TP.HCM, thử ghi rõ hơn (số nhà, đường, quận)"); return; }
+      setLocation({ lat: hit.lat, lng: hit.lng }, hit.label);
+      toast("Đã có vị trí, bấm quay thôi!");
+    } catch {
+      toast("Không tìm được địa chỉ lúc này (mạng hoặc máy chủ bận), thử lại nhé");
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
   $("filters").addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-key]");
     if (!btn) return;

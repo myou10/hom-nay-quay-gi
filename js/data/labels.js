@@ -39,6 +39,15 @@ export const AREA = {
   q7: "Quận 7", td: "Thủ Đức", nt: "Ngoại thành",
 };
 
+/**
+ * Tâm gần đúng của từng khu [vĩ độ, kinh độ], dùng để tìm quán "ở khu X" (tab Ăn gì).
+ * "Ngoại thành" quá rộng nên không có tâm: chỉ mở Google Maps.
+ */
+export const AREA_CENTER = {
+  tt: [10.778, 106.695], cl: [10.754, 106.663], tb: [10.785, 106.656],
+  bt: [10.803, 106.693], q7: [10.733, 106.718], td: [10.82, 106.75],
+};
+
 /** Từ khoá khu vực khi tìm quán trên Google Maps (tab Ăn gì) */
 export const AREA_QUERY = {
   tt: "Quận 1, Quận 3", cl: "Quận 4, Quận 5, Quận 6, Quận 8", tb: "Quận 10, Quận 11, Tân Bình, Tân Phú",

@@ -2,11 +2,12 @@
 
 import { $, esc } from "../utils/dom.js";
 import { state, persist, currentFilters } from "../core/state.js";
-import { PRICE, AREA, ACT_CAT, WHO, FOOD_NEAR } from "../data/labels.js";
+import { PRICE, AREA, AREA_CENTER, ACT_CAT, WHO, FOOD_NEAR } from "../data/labels.js";
 import { PLACES } from "../data/places.js";
 import { VENUES } from "../data/venues.js";
 import { TEXTS } from "../data/texts.js";
-import { mapsUrl, nearbyUrl, nearPlaceUrl } from "../utils/maps.js";
+import { mapsUrl, nearbyUrl, nearPlaceUrl, placeUrl } from "../utils/maps.js";
+import { findFoodNear } from "../utils/osm.js";
 import { requestLocation, savedLocation } from "../utils/location.js";
 import { distanceKm, formatKm } from "../utils/geo.js";
 import { toast } from "./toast.js";
@@ -112,15 +113,61 @@ function whereHtml(item) {
   </div>`;
 }
 
-/** Tab Ăn gì: tìm quán bán món này theo khu vực đang chọn, hoặc quanh vị trí người dùng. */
+/** Tab Ăn gì: tâm để tìm quán — vị trí người dùng ("Gần tôi") hoặc tâm của khu đã chọn. */
+function foodCenter() {
+  const area = currentFilters().area;
+  if (!area || area === "all") {
+    const me = savedLocation();
+    return me ? { center: me, where: "quanh bạn" } : null;
+  }
+  const c = AREA_CENTER[area];
+  return c ? { center: { lat: c[0], lng: c[1] }, where: `gần khu ${AREA[area]}` } : null;
+}
+
+/** Tab Ăn gì: khung "Quán gần bạn" — vẽ khung chờ, danh sách quán tải sau (loadFoodSpots). */
 function foodWhereHtml() {
   if (state.mode !== "an") return "";
-  const area = currentFilters().area;
-  let note;
-  if (area && area !== "all") note = `Nút <b>Mở Google Maps</b> sẽ tìm quán ở khu ${esc(AREA[area])}. Đổi khu ở hàng “Khu vực” phía trên.`;
-  else if (savedLocation()) note = "Nút <b>Mở Google Maps</b> sẽ tìm quán quanh vị trí của bạn, trong khoảng 10 km.";
-  else note = `<button class="link-btn" data-action="locate">Dùng vị trí của tôi</button> để tìm quán đúng quanh chỗ bạn đứng, hoặc chọn một khu ở hàng “Khu vực”. Web không lưu vị trí.`;
-  return `<div class="nearby"><p class="todo-lbl">📍 Tìm quán gần đó</p><p class="loc-note">${note}</p></div>`;
+  const found = foodCenter();
+  if (!found) {
+    const area = currentFilters().area;
+    const why = area === "all"
+      ? "Cho biết vị trí ở khung “Vị trí” phía trên để xem quán gần bạn."
+      : `Khu ${esc(AREA[area])} rộng quá nên chưa liệt kê được, bấm <b>Mở Google Maps</b> để tìm.`;
+    return `<div class="nearby"><p class="todo-lbl">📍 Quán gần bạn</p><p class="loc-note">${why}</p></div>`;
+  }
+  return `<div class="nearby"><p class="todo-lbl">📍 Quán ${esc(found.where)}</p>
+    <div id="foodSpots"><p class="loc-note loading">Đang tìm quán trên bản đồ…</p></div></div>`;
+}
+
+/** Một quán trong danh sách: tên, địa chỉ / giờ mở cửa, khoảng cách; bấm mở đúng chỗ trên Google Maps. */
+function foodSpotRow(p) {
+  const detail = [p.addr, p.hours && `Giờ mở: ${p.hours}`].filter(Boolean).join(" · ");
+  return `<li><a class="spot" href="${placeUrl(p.name, p.geo)}" target="_blank" rel="noopener">
+    <span class="spot-main"><span class="spot-name">${esc(p.name)}</span>${detail ? `<span class="spot-detail">${esc(detail)}</span>` : ""}</span>
+    <span class="spot-meta">${formatKm(p.km)} ↗</span></a></li>`;
+}
+
+/** Tải danh sách quán bán món `item` từ OpenStreetMap rồi điền vào khung #foodSpots. */
+async function loadFoodSpots(item) {
+  const found = foodCenter();
+  if (!found || !$("foodSpots")) return;
+  let html;
+  try {
+    const { places, radiusKm } = await findFoodNear(item.name, found.center);
+    if (state.current !== item || !$("foodSpots")) return; // người dùng đã quay ra món khác
+    if (places.length) {
+      const far = places[0].km > 2.5
+        ? `<p class="loc-note">Bản đồ chưa có quán nào ngay ${esc(found.where)}, đây là các quán gần nhất tìm được.</p>` : "";
+      html = `${far}<ul class="spots">${places.map(foodSpotRow).join("")}</ul>
+        <p class="loc-note">${places.length} quán gần nhất trong ${radiusKm} km, theo đường chim bay. Dữ liệu từ OpenStreetMap nên có thể thiếu quán; bấm <b>Mở Google Maps</b> để xem thêm.</p>`;
+    } else {
+      html = `<p class="loc-note">Bản đồ mở OpenStreetMap chưa có quán “${esc(item.name)}” nào trong ${radiusKm} km. Bấm <b>Mở Google Maps</b> để tìm thêm.</p>`;
+    }
+  } catch {
+    if (state.current !== item || !$("foodSpots")) return;
+    html = `<p class="loc-note">Không tải được danh sách quán (mạng hoặc máy chủ bản đồ đang bận). <button class="link-btn" data-action="retryFood">Thử lại</button></p>`;
+  }
+  $("foodSpots").innerHTML = html;
 }
 
 /** Tab Đi đâu: các nút tìm quán ăn theo loại quanh địa điểm vừa quay ra. */
@@ -155,6 +202,7 @@ export function showResult(item) {
       <button class="btn" data-action="ban">Không ra nữa</button>
       <button class="btn" data-action="copy">Sao chép</button>
     </div>`;
+  if (state.mode === "an") loadFoodSpots(item);
 }
 
 /** Cột kết quả lúc chưa quay. */
@@ -221,5 +269,6 @@ export function bindResultActions({ onBan, onFav }) {
     if (action === "ban") ban(item, onBan);
     if (action === "copy") copy(item);
     if (action === "locate") locate(item);
+    if (action === "retryFood") showResult(item);
   });
 }

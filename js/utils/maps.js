@@ -42,6 +42,11 @@ export function foodUrl(name, area, coords) {
   return nearbyUrl(name, coords);
 }
 
+/** Mở đúng một quán: tìm theo tên, bản đồ đặt tâm ngay toạ độ quán (zoom sát). */
+export function placeUrl(name, [lat, lng]) {
+  return `${SEARCH}${encodeURIComponent(name)}/@${lat.toFixed(6)},${lng.toFixed(6)},18z`;
+}
+
 /** Tìm `query` quanh một địa điểm, ví dụ "nhà hàng Hàn Quốc gần Dinh Độc Lập, TP.HCM". */
 export function nearPlaceUrl(query, placeName) {
   return searchLink(`${query} gần ${placeName}, TP.HCM`);

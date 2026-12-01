@@ -14,8 +14,9 @@ export function distanceKm(from, [lat, lng]) {
   return 2 * EARTH_KM * Math.asin(Math.sqrt(a));
 }
 
-/** 0.4 -> "400 m", 3.25 -> "3,3 km" */
+/** 0.05 -> "dưới 100 m", 0.4 -> "400 m", 3.25 -> "3,3 km" */
 export function formatKm(km) {
+  if (km < 0.1) return "dưới 100 m";
   if (km < 1) return `${Math.round(km * 10) * 100} m`;
   return `${km.toFixed(1).replace(".", ",")} km`;
 }
