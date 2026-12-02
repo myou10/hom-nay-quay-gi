@@ -1,9 +1,9 @@
-# Sài Gòn ăn gì, đi đâu
+# Hôm Nay Quay Gì
 
 Vòng quay giúp chọn món ăn, chỗ đi chơi hoặc việc để làm ở TP.HCM và các thành phố lớn (Hà Nội, Đà Nẵng, Huế, Hải Phòng, Cần Thơ, Nha Trang, Đà Lạt).
 Ba tab: **Ăn gì** (món ăn), **Đi đâu** (địa điểm, kèm gợi ý làm gì ở đó), **Làm gì** (hoạt động không cần địa điểm cụ thể).
 
-Web: https://myou10.github.io/saigon-an-gi-di-dau/
+Web: https://myou10.github.io/hom-nay-quay-gi/
 
 ## Cấu trúc thư mục
 
