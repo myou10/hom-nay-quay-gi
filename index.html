@@ -8,10 +8,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=VT323&display=swap" rel="stylesheet">
   <!-- Đặt chế độ sáng / tối đã chọn trước khi vẽ trang để không bị nháy màu (xem js/ui/theme.js) -->
   <script>try { var t = JSON.parse(localStorage.getItem("sgq-theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
-  <link rel="stylesheet" href="styles/theme.css">
-  <link rel="stylesheet" href="styles/layout.css">
-  <link rel="stylesheet" href="styles/components.css">
-  <script type="module" src="js/main.js"></script>
+  <!-- ?v=...: đổi số này mỗi lần sửa CSS/JS để trình duyệt tải bản mới, không dùng bản cũ đã lưu -->
+  <link rel="stylesheet" href="styles/theme.css?v=2026120202">
+  <link rel="stylesheet" href="styles/layout.css?v=2026120202">
+  <link rel="stylesheet" href="styles/components.css?v=2026120202">
+  <script type="module" src="js/main.js?v=2026120202"></script>
 </head>
 <body>
 <div class="app">
@@ -85,8 +86,8 @@
             <path d="M120 138 Q132 100 130 62" fill="none" stroke-width="1.8"/>
             <path d="M130 60 C112 46 108 22 124 16 C132 13 138 20 140 26 C142 20 148 13 156 16 C172 22 166 46 140 60 Z" fill="#ffc4d6"/>
             <path d="M120 22 q-4 8 0 16" fill="none" stroke="#fff" stroke-width="3"/>
-            <!-- tóc phía sau (xoăn) -->
-            <path d="M30 70 C26 40 50 20 80 20 C110 20 132 40 128 70 C136 90 130 110 136 126 C128 134 124 128 120 138 C110 132 104 140 96 134 L64 134 C56 140 50 132 40 138 C36 128 30 134 24 126 C30 110 24 90 30 70 Z" fill="#ffd9c4"/>
+            <!-- tóc đen thẳng phía sau -->
+            <path d="M30 74 C28 40 50 22 80 22 C110 22 132 40 130 74 L132 130 Q132 136 126 136 L34 136 Q28 136 28 130 Z" fill="#2f2730" stroke="#1d171d"/>
             <!-- chân + giày -->
             <rect x="64" y="172" width="13" height="22" rx="3" fill="#fff"/>
             <rect x="85" y="172" width="13" height="22" rx="3" fill="#fff"/>
@@ -98,8 +99,9 @@
             <circle cx="118" cy="138" r="6" fill="#fff6f2"/>
             <!-- mặt -->
             <ellipse cx="80" cy="82" rx="40" ry="38" fill="#fff6f2"/>
-            <!-- mái tóc -->
-            <path d="M40 80 C38 52 56 40 80 40 C104 40 122 52 120 80 C112 70 106 60 100 56 C98 66 92 70 88 72 C88 64 84 58 80 56 C74 66 64 74 52 76 C52 70 54 64 56 60 C48 66 44 72 40 80 Z" fill="#ffd9c4"/>
+            <!-- mái bằng (mái ngố) -->
+            <path d="M40 78 C39 54 56 41 80 41 C104 41 121 54 120 78 Z" fill="#2f2730" stroke="#1d171d"/>
+            <path d="M58 50 q10 -5 22 -5" fill="none" stroke="#6b5a6a" stroke-width="2.5"/>
             <!-- nơ trên tóc -->
             <path d="M44 42 C30 30 22 46 32 54 C38 58 44 52 48 48 C52 54 60 60 66 52 C72 42 58 32 48 44 Z" fill="#ffb3c8"/>
             <circle cx="47" cy="46" r="5" fill="#ffc4d6"/>
