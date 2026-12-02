@@ -91,7 +91,7 @@ export function bindFilters(onFilterChange) {
     }
     btn.disabled = true;
     const oldText = btn.textContent;
-    btn.textContent = "⏳ Đang lấy vị trí… (có thể mất tới 40 giây)";
+    btn.textContent = "⏳ Đang lấy vị trí…";
     $("locErr")?.remove();
     requestLocation().then((coords) => {
       if (coords) { toast("Đã có vị trí, bấm quay thôi!"); return; } // khung vị trí tự vẽ lại
