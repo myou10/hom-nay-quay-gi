@@ -1,7 +1,7 @@
 // Vị trí của người dùng: lấy từ GPS của trình duyệt (khi họ bấm "Dùng vị trí hiện tại")
 // hoặc từ địa chỉ họ tự gõ (đổi thành toạ độ qua OpenStreetMap, xem osm.js).
 // Vị trí chỉ giữ trong bộ nhớ lúc trang đang mở: không lưu vào máy. Toạ độ được gửi tới
-// OpenStreetMap để tìm quán gần đó, và đưa vào link Google Maps khi người dùng tự bấm mở.
+// các dịch vụ bản đồ mở (OpenStreetMap: Nominatim, Overpass; Photon của Komoot) để tìm quán gần đó, và đưa vào link Google Maps khi người dùng tự bấm mở.
 
 let coords = null;
 let label = "";
@@ -55,10 +55,30 @@ function tryOnce(options) {
 }
 
 /**
+ * Chạy cùng lúc nhiều lần hỏi vị trí, lấy lần nào ra vị trí trước.
+ * Tất cả đều lỗi thì trả lỗi (ưu tiên lỗi "bị chặn quyền" để giải thích đúng).
+ */
+function firstFix(optionsList) {
+  return new Promise((resolve) => {
+    const errors = [];
+    let done = false;
+    for (const options of optionsList) {
+      tryOnce(options).then((r) => {
+        if (done) return;
+        if (r.pos || r.err.code === 1) { done = true; resolve(r); return; } // có vị trí, hoặc bị chặn: dừng luôn
+        errors.push(r.err);
+        if (errors.length === optionsList.length) { done = true; resolve({ err: errors[errors.length - 1] }); }
+      });
+    }
+  });
+}
+
+/**
  * Hỏi trình duyệt vị trí hiện tại. Trả về {lat, lng} hoặc null (lý do xem locationError()).
- * Lần 1: định vị nhanh (Wi-Fi / mạng), chấp nhận vị trí cũ trong 30 phút, chờ tối đa 15 giây.
- * Lần 2 (nếu lần 1 hết giờ / không xác định được): bật độ chính xác cao, chờ thêm 25 giây.
- * Không thử lại khi người dùng / trình duyệt chặn quyền.
+ * Hỏi cùng lúc hai kiểu, lấy kiểu nào trả về trước:
+ *  - nhanh: Wi-Fi / mạng, chấp nhận vị trí cũ trong 30 phút, chờ tối đa 12 giây;
+ *  - chính xác: bật GPS / độ chính xác cao, chờ tối đa 20 giây.
+ * Nên chờ lâu nhất khoảng 20 giây (trước đây hỏi lần lượt, có thể tới 40 giây).
  */
 export async function requestLocation() {
   if (coords && label === "Vị trí hiện tại") return coords;
@@ -67,8 +87,10 @@ export async function requestLocation() {
     lastError = explain(null);
     return null;
   }
-  let r = await tryOnce({ enableHighAccuracy: false, timeout: 15000, maximumAge: 30 * 60 * 1000 });
-  if (r.err && r.err.code !== 1) r = await tryOnce({ enableHighAccuracy: true, timeout: 25000, maximumAge: 0 });
+  const r = await firstFix([
+    { enableHighAccuracy: false, timeout: 12000, maximumAge: 30 * 60 * 1000 },
+    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
+  ]);
   if (r.err) {
     lastError = explain(r.err);
     return null;

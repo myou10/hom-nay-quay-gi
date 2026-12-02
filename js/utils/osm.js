@@ -1,19 +1,26 @@
 // Gọi dữ liệu mở OpenStreetMap (miễn phí, không cần khoá API):
-//  - Nominatim: đổi địa chỉ người dùng gõ thành toạ độ
-//  - Overpass: tìm quán quanh một toạ độ theo tên quán / loại món
+//  - Nominatim: đổi địa chỉ người dùng gõ thành toạ độ; dự phòng cuối khi tìm quán
+//  - Photon (photon.komoot.io): tìm quán theo tên quanh một toạ độ, nhanh (~1 giây) — nguồn chính
+//  - Overpass: tìm thêm theo tên quán + loại món (thẻ cuisine), chạy song song, chậm và hay quá tải
 // Chỉ gọi khi người dùng bấm (tìm địa chỉ) hoặc khi có kết quả quay (tìm quán), có lưu tạm để không gọi lặp.
 
 import { FOOD_SEARCH } from "../data/foodSearch.js";
 import { distanceKm } from "./geo.js";
 
 const NOMINATIM = "https://nominatim.openstreetmap.org/search";
-// Máy chủ Overpass miễn phí hay quá tải: thử lần lượt, mỗi máy chờ tối đa OVERPASS_WAIT_MS.
-// Tất cả đều lỗi thì chuyển sang tìm theo tên bằng Nominatim (xem nominatimFood).
-// (overpass.openstreetmap.fr chỉ cho web trong danh sách trắng; kumi.systems / private.coffee hay treo.)
-const OVERPASS = ["https://overpass-api.de/api/interpreter"];
+const PHOTON = "https://photon.komoot.io/api/";
+const PHOTON_WAIT_MS = 6000;
+/** Số từ khoá tối đa gửi Photon cho một món / hoạt động (gọi song song). */
+const PHOTON_WORDS = 3;
+// Máy chủ Overpass miễn phí hay quá tải: gọi cùng lúc các máy dưới đây, lấy máy trả lời trước.
+// (overpass.openstreetmap.fr chỉ cho web trong danh sách trắng; maps.mail.ru trả trang HTML cho trình duyệt;
+//  kumi.systems hay treo.)
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+/** Chờ Overpass tối đa chừng này; Photon đã đủ quán thì chỉ chờ thêm tới OVERPASS_GRACE_MS (tính từ lúc bắt đầu). */
 const OVERPASS_WAIT_MS = 6000;
-/** Overpass lỗi một lần thì tạm bỏ qua trong chừng này thời gian, đi thẳng sang Nominatim cho nhanh. */
-const OVERPASS_PAUSE_MS = 5 * 60 * 1000;
+const OVERPASS_GRACE_MS = 1500;
+/** Overpass lỗi một lần thì tạm bỏ qua trong chừng này thời gian cho nhanh. */
+const OVERPASS_PAUSE_MS = 60 * 1000;
 let overpassDownUntil = 0;
 /** Số lần gọi Nominatim tối đa cho một món (mỗi lần cách nhau 1 giây theo quy định của Nominatim). */
 const NOMI_WORDS = 3;
@@ -21,8 +28,10 @@ const NOMI_WORDS = 3;
 /** Khung bao TP.HCM (gồm cả Thủ Đức, Củ Chi, Cần Giờ) để địa chỉ gõ không nhảy sang tỉnh khác. */
 const HCM_VIEWBOX = "106.35,11.18,107.05,10.35";
 
-/** Tìm quán trong bán kính tăng dần (mét) cho tới khi đủ MIN_RESULTS quán. */
-const RADII = [2000, 6000];
+/** Bán kính tìm quán ăn (mét): tìm một lần rồi xếp gần trước. */
+const FOOD_RADIUS = 6000;
+/** Bán kính tìm chỗ cho tab Làm gì (mét). */
+const ACT_RADIUS = 8000;
 const MIN_RESULTS = 5;
 const MAX_RESULTS = 10;
 
@@ -149,31 +158,105 @@ function buildQuery(dish, { lat, lng }, radius) {
   return `[out:json][timeout:20];(${parts.join("")});out center 80;`;
 }
 
-async function overpass(query) {
+/**
+ * Gọi cùng lúc mọi máy Overpass, lấy kết quả của máy trả lời đúng trước (huỷ các máy còn lại).
+ * Tất cả lỗi / quá waitMs thì báo lỗi và tạm bỏ qua Overpass trong OVERPASS_PAUSE_MS.
+ */
+async function overpass(query, waitMs = OVERPASS_WAIT_MS) {
   if (Date.now() < overpassDownUntil) throw new Error("overpass paused");
-  let lastErr;
-  for (const url of OVERPASS) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), OVERPASS_WAIT_MS);
-    try {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), waitMs);
+  try {
+    return await Promise.any(OVERPASS.map(async (url) => {
       const res = await fetch(url, { method: "POST", body: new URLSearchParams({ data: query }), signal: ctrl.signal });
-      if (res.ok) return (await res.json()).elements || [];
-      lastErr = new Error("overpass " + res.status);
-    } catch (e) {
-      lastErr = e;
-    } finally {
-      clearTimeout(timer);
-    }
+      if (!res.ok) throw new Error("overpass " + res.status);
+      return (await res.json()).elements || []; // trang lỗi dạng HTML sẽ ném lỗi ở đây
+    }));
+  } catch (e) {
+    overpassDownUntil = Date.now() + OVERPASS_PAUSE_MS;
+    throw e;
+  } finally {
+    clearTimeout(timer);
+    ctrl.abort(); // huỷ các máy chậm hơn
   }
-  overpassDownUntil = Date.now() + OVERPASS_PAUSE_MS;
-  throw lastErr;
+}
+
+/** Phần tử Overpass -> { name, addr, hours, geo } (bỏ phần tử không có tên / toạ độ). */
+function fromOverpass(elements) {
+  return elements.map((el) => {
+    const lat = el.lat ?? el.center?.lat;
+    const lng = el.lon ?? el.center?.lon;
+    return lat == null || !el.tags?.name ? null
+      : { name: el.tags.name, addr: shortAddr(el.tags), hours: el.tags.opening_hours || "", geo: [lat, lng] };
+  }).filter(Boolean);
+}
+
+/** Khung vuông quanh tâm, cạnh ~2 × radius (mét), dạng "minLng,minLat,maxLng,maxLat". */
+function bboxAround({ lat, lng }, radius) {
+  const dLat = radius / 111000;
+  const dLng = radius / (111000 * Math.cos((lat * Math.PI) / 180));
+  return [lng - dLng, lat - dLat, lng + dLng, lat + dLat].map((x) => x.toFixed(5)).join(",");
+}
+
+/** Thẻ OSM của quán ăn / uống gửi kèm Photon để chỉ lấy quán (gửi nhiều thẻ = lấy loại nào cũng được). */
+const PHOTON_FOOD_TAGS = ["amenity:restaurant", "amenity:fast_food", "amenity:cafe", "amenity:ice_cream",
+  "amenity:food_court", "shop:bakery", "shop:confectionery", "shop:pastry"];
+
+/**
+ * Tìm bằng Photon: mỗi từ khoá một lần gọi, gọi song song, trong khung quanh tâm.
+ * Trả về [{ name, addr, hours, geo, type }] (type = loại OSM, vd "ice_cream"), chưa lọc tên.
+ * Lỗi hết thì ném lỗi; một vài từ khoá lỗi thì bỏ qua từ đó.
+ */
+async function photonSearch(words, center, radius, tags = []) {
+  const bbox = bboxAround(center, radius);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), PHOTON_WAIT_MS);
+  try {
+    const lists = await Promise.allSettled(words.map(async (q) => {
+      const params = new URLSearchParams({ q, lat: center.lat.toFixed(5), lon: center.lng.toFixed(5), limit: "50", bbox });
+      for (const t of tags) params.append("osm_tag", t);
+      const res = await fetch(`${PHOTON}?${params}`, { signal: ctrl.signal });
+      if (!res.ok) throw new Error("photon " + res.status);
+      return (await res.json()).features || [];
+    }));
+    if (lists.every((r) => r.status === "rejected")) throw lists[0].reason;
+    return lists.flatMap((r) => (r.status === "fulfilled" ? r.value : [])).map((f) => {
+      const p = f.properties || {};
+      const [lng, lat] = f.geometry?.coordinates || [];
+      return !p.name || lat == null ? null
+        : { name: p.name, addr: [p.housenumber, p.street].filter(Boolean).join(" "), hours: "", geo: [lat, lng], type: p.osm_value };
+    }).filter(Boolean);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Từ khoá của món để gửi Photon / Nominatim: từ chính, tên hãng, rồi các từ còn lại (bỏ bản không dấu trùng). */
+function dishWords(spec) {
+  const plain = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").trim();
+  const accented = new Set(spec.words.filter((w) => plain(w) !== w.trim()).map(plain));
+  const own = spec.words.filter((w) => plain(w) !== w.trim() || !accented.has(w.trim()));
+  return [...new Set([own[0], ...(spec.brands || []), ...own.slice(1)].filter(Boolean).map((w) => w.trim()))];
+}
+
+/** Quán có đúng chữ của món (hoặc tên hãng) trong tên, hoặc đúng loại quán (vd "ice_cream" cho món kem). */
+function dishMatch(spec) {
+  const words = [...spec.words, ...(spec.brands || [])].map((w) => w.trim().toLowerCase()).filter(Boolean);
+  return (p) => spec.cuisine?.includes(p.type) || words.some((w) => p.name.toLowerCase().includes(w));
+}
+
+/** Photon tìm quán bán món: lọc giữ quán có chữ của món trong tên (Photon tìm gần đúng nên hay lẫn). */
+async function photonFood(dish, center) {
+  const spec = FOOD_SEARCH[dish] || { words: [dish.toLowerCase()] };
+  const found = await photonSearch(dishWords(spec).slice(0, PHOTON_WORDS), center, FOOD_RADIUS, PHOTON_FOOD_TAGS);
+  return found.filter(dishMatch(spec));
 }
 
 /** Loại kết quả Nominatim được coi là quán ăn / uống (bỏ "Cao ốc", "Kem" là cửa hàng thú cưng...). */
 const NOMI_FOOD = /^(restaurant|fast_food|cafe|ice_cream|food_court|bakery|confectionery|pastry)$/;
 
 /**
- * Dự phòng khi Overpass lỗi: tìm quán theo tên bằng Nominatim trong khung ~5 km quanh tâm.
+ * Dự phòng khi Photon ít quán / lỗi: tìm quán theo tên bằng Nominatim trong khung ~5 km quanh tâm.
  * Thử tối đa NOMI_WORDS từ khoá đầu của món (Nominatim giới hạn 1 lần gọi mỗi giây).
  */
 async function nominatimFood(dish, center) {
@@ -181,15 +264,10 @@ async function nominatimFood(dish, center) {
   const d = 0.045; // ~5 km
   const viewbox = `${center.lng - d},${center.lat + d},${center.lng + d},${center.lat - d}`;
   const out = [];
-  // Bỏ từ không dấu trùng với một từ có dấu ("pho" khi đã có "phở") để dành lượt cho từ khác
-  const plain = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").trim();
-  const accented = new Set(spec.words.filter((w) => plain(w) !== w.trim()).map(plain));
   // Từ khoá chính của món, rồi tên các hãng, rồi các từ khoá còn lại (mỗi lần gọi một từ, tối đa NOMI_WORDS lần)
-  const own = spec.words.filter((w) => plain(w) !== w.trim() || !accented.has(w.trim()));
-  const words = [own[0], ...(spec.brands || []), ...own.slice(1)].filter(Boolean);
   // Nominatim có tật: nếu có quán tên đúng y "Phở" thì chỉ trả về đúng quán đó.
   // Từ khoá nào ra ≤ 1 quán thì thử thêm "quán <từ>" (vd "quán phở" ra nhiều hơn hẳn).
-  const queue = words.map((w) => w.trim());
+  const queue = dishWords(spec);
   let calls = 0;
   // Lấy dư (gấp đôi) vì sau đó gộp chi nhánh cùng chuỗi có thể bớt đi nhiều quán
   while (queue.length && calls < NOMI_WORDS && out.length < MAX_RESULTS * 2) {
@@ -255,10 +333,67 @@ function finish(list, center, dish) {
     .slice(0, MAX_RESULTS);
 }
 
+/** Địa chỉ ngắn từ thẻ OpenStreetMap: "12 Lê Lợi" (có thể rỗng). */
+function shortAddr(tags) {
+  return [tags["addr:housenumber"], tags["addr:street"]].filter(Boolean).join(" ");
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Gom kết quả từ nhiều nguồn, có hạn chót để không bắt người dùng chờ lâu:
+ *  - Photon (nhanh, ~1 giây) và Overpass chạy cùng lúc;
+ *  - Photon đủ quán: chỉ chờ Overpass tới mốc OVERPASS_GRACE_MS (tính từ lúc bắt đầu);
+ *  - Photon ít quán / lỗi: chạy luôn `fallback` (Nominatim) song song, chờ tất cả tới mốc OVERPASS_WAIT_MS;
+ *  - tới hạn mà chưa nguồn nào có kết quả: chờ nốt Nominatim; nó cũng lỗi thì ném lỗi (giao diện báo "Thử lại").
+ * `tidy` lọc / xếp / bỏ trùng danh sách. Trả về danh sách đã tidy.
+ */
+async function searchAll(photonTask, overpassQuery, fallback, tidy) {
+  const start = Date.now();
+  const until = (ms) => sleep(Math.max(0, ms - (Date.now() - start))).then(() => null);
+  const op = overpass(overpassQuery).then(fromOverpass);
+  op.catch(() => {}); // tránh báo lỗi "chưa bắt" khi không còn chờ Overpass
+  let fromPhoton = null;
+  try { fromPhoton = await photonTask; } catch { /* Photon lỗi: trông vào nguồn khác */ }
+  const enough = fromPhoton && tidy(fromPhoton).length >= MIN_RESULTS;
+  const extra = enough ? null : fallback();
+  extra?.catch(() => {});
+  const deadline = enough ? OVERPASS_GRACE_MS : OVERPASS_WAIT_MS;
+  const [fromOp, fromExtra] = await Promise.all([
+    Promise.race([op.catch(() => null), until(deadline)]),
+    extra ? Promise.race([extra.catch(() => null), until(deadline)]) : null,
+  ]);
+  const got = [...(fromPhoton || []), ...(fromOp || []), ...(fromExtra || [])];
+  if (!fromPhoton && !fromOp && !fromExtra) {
+    if (!extra) throw new Error("không tìm được");
+    return tidy(await extra); // chưa nguồn nào xong: chờ nốt Nominatim (lỗi thì ném ra)
+  }
+  return tidy(got);
+}
+
+/** Tab Làm gì, dự phòng: Nominatim tìm theo từng từ khoá trong khung ~8 km (mỗi lần cách nhau 1 giây). */
+async function nominatimPlaces(words, center) {
+  const d = 0.07;
+  const viewbox = `${center.lng - d},${center.lat + d},${center.lng + d},${center.lat - d}`;
+  const out = [];
+  for (const [i, q] of words.slice(0, NOMI_WORDS).entries()) {
+    if (i) await sleep(1100);
+    const params = new URLSearchParams({ q, format: "json", limit: "30", viewbox, bounded: "1", "accept-language": "vi", addressdetails: "1" });
+    const res = await fetch(`${NOMINATIM}?${params}`);
+    if (!res.ok) throw new Error("nominatim " + res.status);
+    for (const h of await res.json()) {
+      if (!h.name) continue;
+      const a = h.address || {};
+      out.push({ name: h.name, addr: [a.house_number, a.road].filter(Boolean).join(" "), hours: "", geo: [Number(h.lat), Number(h.lon)] });
+    }
+  }
+  return out;
+}
+
 /**
  * Tab Làm gì: tìm chỗ làm hoạt động (karaoke, hồ bơi, bowling...) quanh `center`, ở bất kỳ đâu.
  * `keywords` là trường nearby của activities.js. Trả về { places, radiusKm } như findFoodNear.
- * Overpass tìm mọi chỗ có tên chứa từ khoá; quá tải thì Nominatim tìm theo từng từ khoá.
+ * Photon + Overpass cùng lúc tìm mọi chỗ có tên chứa từ khoá; ít / lỗi thì thêm Nominatim (xem searchAll).
  */
 export async function findPlacesNear(keywords, center) {
   const key = `act|${keywords.join(",")}|${center.lat.toFixed(3)}|${center.lng.toFixed(3)}`;
@@ -271,91 +406,39 @@ export async function findPlacesNear(keywords, center) {
     return list
       .filter((p) => nameOk(p.name))
       .map((p) => ({ ...p, km: distanceKm(center, p.geo) }))
+      .filter((p) => p.km <= ACT_RADIUS / 1000)
       .sort((a, b) => a.km - b.km)
       .filter((p) => { const k = brandKey(p.name, words); return !brands.has(k) && brands.add(k); })
       .slice(0, MAX_RESULTS);
   };
-
-  let places = [];
-  let radius = 3000;
-  try {
-    for (radius of [3000, 8000]) {
-      const around = `(around:${radius},${center.lat.toFixed(5)},${center.lng.toFixed(5)})`;
-      const elements = await overpass(`[out:json][timeout:20];nwr["name"~"${nameRegex(words)}",i]${around};out center 80;`);
-      places = tidy(elements.map((el) => {
-        const lat = el.lat ?? el.center?.lat;
-        const lng = el.lon ?? el.center?.lon;
-        return lat == null || !el.tags?.name ? null
-          : { name: el.tags.name, addr: shortAddr(el.tags), hours: el.tags.opening_hours || "", geo: [lat, lng] };
-      }).filter(Boolean));
-      if (places.length >= MIN_RESULTS) break;
-    }
-  } catch {
-    // Overpass quá tải: Nominatim tìm theo từng từ khoá trong khung ~8 km
-    const d = 0.07;
-    const viewbox = `${center.lng - d},${center.lat + d},${center.lng + d},${center.lat - d}`;
-    const out = [];
-    for (const [i, q] of words.slice(0, NOMI_WORDS).entries()) {
-      if (i) await new Promise((r) => setTimeout(r, 1100));
-      const params = new URLSearchParams({ q, format: "json", limit: "30", viewbox, bounded: "1", "accept-language": "vi", addressdetails: "1" });
-      const res = await fetch(`${NOMINATIM}?${params}`);
-      if (!res.ok) throw new Error("nominatim " + res.status);
-      for (const h of await res.json()) {
-        if (!h.name) continue;
-        const a = h.address || {};
-        out.push({ name: h.name, addr: [a.house_number, a.road].filter(Boolean).join(" "), hours: "", geo: [Number(h.lat), Number(h.lon)] });
-      }
-    }
-    places = tidy(out);
-    radius = 8000;
-  }
-  const result = { places, radiusKm: radius / 1000 };
+  const around = `(around:${ACT_RADIUS},${center.lat.toFixed(5)},${center.lng.toFixed(5)})`;
+  const places = await searchAll(
+    photonSearch(words.slice(0, PHOTON_WORDS), center, ACT_RADIUS),
+    `[out:json][timeout:20];nwr["name"~"${nameRegex(words)}",i]${around};out center 80;`,
+    () => nominatimPlaces(words, center),
+    tidy,
+  );
+  const result = { places, radiusKm: ACT_RADIUS / 1000 };
   cache.set(key, result);
   return result;
 }
 
-/** Địa chỉ ngắn từ thẻ OpenStreetMap: "12 Lê Lợi" (có thể rỗng). */
-function shortAddr(tags) {
-  return [tags["addr:housenumber"], tags["addr:street"]].filter(Boolean).join(" ");
-}
-
 /**
  * Tìm tối đa 10 quán bán món `dish` quanh `center`, gần trước xa sau.
+ * Photon + Overpass cùng lúc; ít quán / lỗi thì thêm Nominatim (xem searchAll).
  * Trả về { places: [{ name, addr, hours, geo, km }], radiusKm }.
  */
 export async function findFoodNear(dish, center) {
   const key = `${dish}|${center.lat.toFixed(3)}|${center.lng.toFixed(3)}`;
   if (cache.has(key)) return cache.get(key);
-
-  let places = [];
-  let radius = RADII[0];
-  try {
-    for (radius of RADII) {
-      const elements = await overpass(buildQuery(dish, center, radius));
-      places = finish(
-        elements
-          .map((el) => {
-            const lat = el.lat ?? el.center?.lat;
-            const lng = el.lon ?? el.center?.lon;
-            if (lat == null || !el.tags?.name) return null;
-            return { name: el.tags.name, addr: shortAddr(el.tags), hours: el.tags.opening_hours || "", geo: [lat, lng] };
-          })
-          .filter(Boolean),
-        center,
-        dish,
-      );
-      if (places.length >= MIN_RESULTS) break;
-    }
-    // Overpass chạy được nhưng ít quán: thêm kết quả tìm theo tên của Nominatim cho đủ
-    if (places.length < MIN_RESULTS) {
-      try { places = finish([...places, ...(await nominatimFood(dish, center))], center, dish); } catch { /* giữ kết quả Overpass */ }
-    }
-  } catch {
-    // Overpass quá tải: tìm theo tên bằng Nominatim (lỗi nữa thì để lỗi bay ra cho giao diện báo "Thử lại")
-    places = finish(await nominatimFood(dish, center), center, dish);
-    radius = 5000;
-  }
-  const result = { places, radiusKm: radius / 1000 };
+  const tidy = (list) => finish(list, center, dish).filter((p) => p.km <= FOOD_RADIUS / 1000);
+  const places = await searchAll(
+    photonFood(dish, center),
+    buildQuery(dish, center, FOOD_RADIUS),
+    () => nominatimFood(dish, center),
+    tidy,
+  );
+  const result = { places, radiusKm: FOOD_RADIUS / 1000 };
   cache.set(key, result);
   return result;
 }

@@ -42,7 +42,7 @@ function locationBox() {
       <input id="locInput" type="text" placeholder="hoặc gõ địa chỉ, vd 123 Lê Lợi, Q1" aria-label="Địa chỉ của bạn" maxlength="120" autocomplete="street-address">
       <button class="chip" type="submit">Tìm</button>
     </form>
-    <span class="loc-hint">Web không lưu vị trí. Địa chỉ/toạ độ được gửi tới OpenStreetMap để tìm quán.</span></div>`;
+    <span class="loc-hint">Web không lưu vị trí. Địa chỉ/toạ độ được gửi tới các dịch vụ bản đồ mở (OpenStreetMap, Photon) để tìm quán.</span></div>`;
 }
 
 export function renderFilters() {
