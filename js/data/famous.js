@@ -64,6 +64,16 @@ export const FAMOUS = {
     "Bánh bao": q(PRESS, "Bánh bao Hồng Phát"),
     "Cơm chay": q(MICHELIN, "Chay Garden", "Hum Garden"),
     "Bánh khọt": q(PRESS, "Bánh khọt Cô Ba Vũng Tàu", "Bánh khọt Thùy Lê (đường 3/2, Q10)", "Bánh khọt Cối Đá"),
+    // Bổ sung 12/2026 (vinwonders, mia.vn, grab food blog, tuoitre, toplist, vietnamnews)
+    "Bánh mì chảo": q(PRESS, "Bánh mì Hòa Mã (Cao Thắng)", "Bánh mì chảo Đặng Trần Côn"),
+    "Mì hoành thánh Chợ Lớn": q(PRESS, "Kiều Ký Mì Gia (Cao Đạt, Q5)", "Hải Ký Mì Gia"),
+    "Bún mọc": q(PRESS, "Bún mọc Ròm Mập (Võ Văn Tần)", "Bún mọc Thanh Mai"),
+    "Xôi gà": q(PRESS, "Xôi gà Number One", "Xôi gà 315 chợ Tân Định", "Xôi Lá Sen (Ngô Thị Thu Minh)"),
+    "Chè người Hoa (mè đen, sâm bổ lượng)": q(PRESS, "Chè Hà Ký", "Chè Cột Điện (Trần Hưng Đạo, Q5)", "Chè Tường Phong"),
+    "Lẩu cá kèo": q(PRESS, "Lẩu cá kèo Bà Huyện Thanh Quan"),
+    "Cháo vịt": q(PRESS, "Cháo vịt Thanh Đa (Bình Quới)"),
+    "Bánh hỏi heo quay": q(PRESS, "Heo quay Đắc Hòa (Tạ Uyên, Q11)"),
+    "Bún mắm nêm": q(PRESS, "Bún mắm nêm Cô Nổ"),
   },
   hn: {
     "Phở bò": [
@@ -166,4 +176,7 @@ export const CHAINS = {
   "Tokbokki": q(CHAIN, "Dookki"),
   "Udon": q(CHAIN, "Marukame Udon"),
   "Cơm cà ri Nhật": q(CHAIN, "CoCo Ichibanya"),
+  "Cơm bò Nhật (gyudon)": q(CHAIN, "Sukiya"),
+  "Lẩu shabu shabu": q(CHAIN, "Kichi-Kichi"),
+  "Bánh sừng bò (croissant)": q(CHAIN, "Tous les Jours", "Paris Baguette"),
 };
