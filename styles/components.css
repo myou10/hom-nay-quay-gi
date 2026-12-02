@@ -152,15 +152,15 @@
 .actions .btn { min-height: 54px; }
 
 /* ---------- Bé thỏ linh vật + bong bóng thoại ---------- */
-/* Vòng quay + cô bé đứng bên phải; bong bóng thoại trên đầu cô bé */
+/* Vòng quay + capybara đứng bên phải; bong bóng thoại trên đầu capybara */
 .wheel-row { display: flex; align-items: flex-end; justify-content: center; gap: 6px; width: 100%; }
 .wheel-row .wheelbox { flex: 1 1 auto; min-width: 0; }
 .buddy { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 0 0 132px; margin-bottom: 6px; }
 .buddy .bubble { max-width: 132px; text-align: center; font-size: 13px; }
-/* Cô bé chiếm 132px + 6px khe bên phải vòng quay, nên lùi nút Bốc 3 / Danh sách sang trái
+/* Capybara chiếm 132px + 6px khe bên phải vòng quay, nên lùi nút Bốc 3 / Danh sách sang trái
    cùng khoảng đó để hàng nút nằm thẳng giữa vòng quay */
 .wheel-row + .actions { padding-right: 138px; }
-/* Đuôi bong bóng chỉ xuống cô bé */
+/* Đuôi bong bóng chỉ xuống capybara */
 .buddy .bubble::before { left: 50%; top: auto; bottom: -8px; transform: translateX(-50%) rotate(-45deg); }
 .mascot { width: 104px; height: auto; flex: none; transform-origin: 50% 100%; animation: bob 3s ease-in-out infinite; }
 .mascot.excited { animation: wiggle .35s ease-in-out infinite; }
@@ -437,7 +437,7 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
   .actions .spin { width: 100%; }
   .actions .btn { flex: 1; justify-content: center; }
   .mascot { width: 88px; }
-  /* Điện thoại: cô bé xuống dưới vòng quay, bong bóng bên phải như cũ */
+  /* Điện thoại: capybara xuống dưới vòng quay, bong bóng bên phải như cũ */
   .wheel-row { flex-direction: column; align-items: center; }
   .wheel-row + .actions { padding-right: 0; }
   .buddy { flex-direction: row-reverse; flex-basis: auto; margin: 12px 0 0; }

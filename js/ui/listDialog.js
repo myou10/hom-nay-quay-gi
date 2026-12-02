@@ -61,9 +61,10 @@ function renderSource() {
   const src = state.source[state.mode];
   for (const b of document.querySelectorAll(".src-btn")) b.setAttribute("aria-checked", b.dataset.source === src);
   const unit = TEXTS[state.mode].unit;
+  const n = state.custom[state.mode].length;
   $("srcNote").textContent = src === "mine"
-    ? `Vòng quay chỉ dùng các ${unit} bạn tự nhập (${state.custom[state.mode].length} mục). Thêm ở ô bên dưới.`
-    : `Vòng quay dùng danh sách web gợi ý, cộng các ${unit} bạn tự thêm (đánh dấu ✍️).`;
+    ? `Vòng quay chỉ random trong ${n} ${unit} bạn tự thêm. Thêm ở ô bên dưới.`
+    : `Vòng quay random cả danh sách web lẫn ${n} ${unit} bạn tự thêm (đánh dấu ✍️).`;
 }
 
 function render() {
@@ -77,7 +78,7 @@ function render() {
 
   const mine = state.source[state.mode] === "mine";
   renderSource();
-  $("listMode").textContent = tabName + (mine ? " · danh sách của tôi" : " · theo bộ lọc đang chọn");
+  $("listMode").textContent = tabName + (mine ? " · chỉ mục của tôi" : " · web + mục của tôi, theo bộ lọc");
   $("listTitle").textContent = `${items.length} ${unit}`;
   const empty = search ? "Không tìm thấy tên này."
     : mine ? "Chưa có mục nào. Gõ tên vào ô phía trên rồi bấm ＋ Thêm."
@@ -101,7 +102,9 @@ function addCustom(onListChange) {
   input.value = "";
   onListChange();
   render();
-  toast("Đã thêm " + name);
+  toast(state.source[state.mode] === "mine"
+    ? `Đã thêm ${name} · vòng quay chỉ quay mục của bạn`
+    : `Đã thêm ${name} · gộp vào danh sách web`);
 }
 
 export function openList() {

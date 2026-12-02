@@ -36,7 +36,9 @@ function addCustom(onListChange) {
   input.value = "";
   renderLists();
   onListChange();
-  toast("Đã thêm " + name);
+  toast(state.source[state.mode] === "mine"
+    ? `Đã thêm ${name} · vòng quay chỉ quay mục của bạn`
+    : `Đã thêm ${name} · gộp vào danh sách web`);
 }
 
 /**

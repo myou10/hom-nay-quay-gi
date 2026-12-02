@@ -45,7 +45,7 @@ function photoHtml(item) {
   // Ảnh đặt trong khung máy ảnh số (chỉ là trang trí, vẽ bằng CSS); màu thân máy theo tab
   return `<figure class="place-photo cam cam-${state.mode}">
     <div class="cam-body">
-      <div class="cam-top" aria-hidden="true"><span class="cam-flash"></span><span class="cam-brand">SG-CAM</span><span class="cam-led"></span></div>
+      <div class="cam-top" aria-hidden="true"><span class="cam-flash"></span><span class="cam-brand">Myou - Cam</span><span class="cam-led"></span></div>
       <div class="cam-main">
         <div class="cam-screen">
           <img src="${esc(src)}" alt="${esc(item.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()">

@@ -1,4 +1,4 @@
-// Cô bé linh vật: đổi câu trong bong bóng thoại (câu chọn ngẫu nhiên từ js/data/texts.js) và kiểu nhún nhảy theo tình huống.
+// Capybara linh vật: đổi câu trong bong bóng thoại (câu chọn ngẫu nhiên từ js/data/texts.js) và kiểu nhún nhảy theo tình huống.
 // Câu chữ nằm ở js/data/texts.js, kiểu chuyển động nằm ở styles/components.css.
 
 import { $ } from "../utils/dom.js";
