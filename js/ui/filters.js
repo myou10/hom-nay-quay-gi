@@ -9,6 +9,9 @@ import { savedLocation, locationLabel, requestLocation, setLocation, locationErr
 import { geocodeAddress } from "../utils/osm.js";
 import { toast } from "./toast.js";
 
+/** Kiểu món nước ngoài: không có món đặc sản vùng miền nên ẩn chip "Món đặc sản" */
+const FOREIGN_KINDS = ["han", "thai", "nhat", "au", "khac"];
+
 /** Một hàng chip; key là tên trường trong bộ lọc (meal, city, cat, who). */
 function chipRow(label, key, options) {
   const f = currentFilters();
@@ -60,8 +63,8 @@ export function renderFilters() {
     html += chipRow("Đi với", "who", [["all", "Ai cũng được"], ...Object.entries(WHO)]);
   }
 
-  // Chip "Món đặc sản" chỉ có ở tab Ăn gì
-  const special = state.mode === "an"
+  // Chip "Món đặc sản" chỉ có ở tab Ăn gì, và ẩn khi đang chọn kiểu món nước ngoài
+  const special = state.mode === "an" && !FOREIGN_KINDS.includes(f.kind)
     ? `<button class="chip" data-key="special" aria-pressed="${f.special}">⭐ Món đặc sản</button>` : "";
   html += `<div class="row"><b>Tuỳ chọn</b>
     ${special}
@@ -141,6 +144,8 @@ export function bindFilters(onFilterChange) {
     if (!toggle && f[key] === btn.dataset.value) return; // bấm lại chip đang chọn: không làm gì
     if (toggle) f[key] = !f[key];
     else f[key] = btn.dataset.value;
+    // Chọn món nước ngoài thì chip "Món đặc sản" bị ẩn: tắt luôn để vòng quay không bị trống
+    if (key === "kind" && FOREIGN_KINDS.includes(f.kind)) f.special = false;
 
     renderFilters();
     onFilterChange(key);

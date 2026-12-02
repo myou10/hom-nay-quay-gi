@@ -9,10 +9,10 @@
   <!-- Đặt chế độ sáng / tối đã chọn trước khi vẽ trang để không bị nháy màu (xem js/ui/theme.js) -->
   <script>try { var t = JSON.parse(localStorage.getItem("sgq-theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <!-- ?v=...: đổi số này mỗi lần sửa CSS/JS để trình duyệt tải bản mới, không dùng bản cũ đã lưu -->
-  <link rel="stylesheet" href="styles/theme.css?v=2026120303">
-  <link rel="stylesheet" href="styles/layout.css?v=2026120303">
-  <link rel="stylesheet" href="styles/components.css?v=2026120303">
-  <script type="module" src="js/main.js?v=2026120303"></script>
+  <link rel="stylesheet" href="styles/theme.css?v=2026120305">
+  <link rel="stylesheet" href="styles/layout.css?v=2026120305">
+  <link rel="stylesheet" href="styles/components.css?v=2026120305">
+  <script type="module" src="js/main.js?v=2026120305"></script>
 </head>
 <body>
 <div class="app">
@@ -81,51 +81,54 @@
         <p class="bubble" id="bubble">Đói bụng quá à…</p>
         <!-- Capybara cầm chùm bóng bay (vẽ tay bằng SVG) -->
         <svg class="mascot" id="mascot" viewBox="0 0 170 210" aria-hidden="true">
-          <!-- dây bóng bay -->
-          <g fill="none" stroke="#8a6a55" stroke-width="1.6" stroke-linecap="round">
-            <path d="M50 118 Q36 92 24 58"/><path d="M50 118 Q50 84 52 46"/>
-            <path d="M50 118 Q40 100 32 84"/><path d="M50 118 Q58 98 66 78"/>
+          <!-- dây bóng bay (vẽ trước để nằm sau người capybara) -->
+          <g fill="none" stroke="#8a6a55" stroke-width="1.5" stroke-linecap="round">
+            <path d="M44 128 Q30 100 18 66"/><path d="M44 128 Q34 80 36 44"/>
+            <path d="M44 128 Q30 108 26 92"/><path d="M44 128 Q44 80 60 50"/>
           </g>
           <!-- 4 quả bóng: xanh lá, xanh dương, hồng, vàng -->
           <g stroke="#6e3a52" stroke-width="2.5" stroke-linejoin="round">
-            <ellipse cx="24" cy="40" rx="15" ry="18" fill="#9fd9b4"/>
-            <ellipse cx="52" cy="28" rx="15" ry="18" fill="#a9c8f5"/>
-            <ellipse cx="32" cy="67" rx="15" ry="17" fill="#f7a8bd"/>
-            <ellipse cx="66" cy="61" rx="13" ry="16" fill="#ffd98a"/>
+            <ellipse cx="18" cy="48" rx="14" ry="17" fill="#9fd9b4"/>
+            <ellipse cx="36" cy="26" rx="14" ry="17" fill="#a9c8f5"/>
+            <ellipse cx="60" cy="34" rx="13" ry="16" fill="#ffd98a"/>
+            <ellipse cx="26" cy="76" rx="14" ry="16" fill="#f7a8bd"/>
           </g>
-          <g fill="#fff" opacity=".8">
-            <ellipse cx="18" cy="33" rx="3.5" ry="6"/><ellipse cx="46" cy="21" rx="3.5" ry="6"/>
-            <ellipse cx="26" cy="60" rx="3.5" ry="6"/><ellipse cx="61" cy="54" rx="3" ry="5.5"/>
+          <g fill="#fff" opacity=".85">
+            <ellipse cx="12" cy="41" rx="3" ry="5.5"/><ellipse cx="30" cy="19" rx="3" ry="5.5"/>
+            <ellipse cx="55" cy="27" rx="3" ry="5"/><ellipse cx="20" cy="69" rx="3" ry="5"/>
           </g>
           <g stroke="#6e3a52" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <!-- tai -->
-            <circle cx="88" cy="50" r="8" fill="#a8683a"/>
-            <circle cx="132" cy="58" r="8" fill="#a8683a"/>
-            <!-- chân -->
-            <ellipse cx="88" cy="194" rx="13" ry="8" fill="#a8683a"/>
-            <ellipse cx="126" cy="194" rx="13" ry="8" fill="#a8683a"/>
-            <!-- thân tròn trĩnh, đầu liền thân -->
-            <path d="M62 84 C62 58 82 46 106 47 C132 48 146 66 146 94 L148 166 C148 186 132 194 106 194 C80 194 62 186 62 166 Z" fill="#d39556"/>
-            <!-- mõm to -->
-            <ellipse cx="74" cy="96" rx="20" ry="19" fill="#dba56b"/>
-            <!-- tay cầm dây bóng -->
-            <path d="M80 122 Q66 124 54 118" fill="none"/>
-            <circle cx="51" cy="118" r="7" fill="#c07f43"/>
-            <!-- tay ôm bụng -->
-            <path d="M120 130 Q110 142 94 140" fill="none"/>
+            <!-- tai nhỏ trên đỉnh đầu -->
+            <ellipse cx="114" cy="56" rx="8" ry="7" fill="#a86a3c"/>
+            <!-- chân sau -->
+            <ellipse cx="134" cy="194" rx="15" ry="7" fill="#a86a3c"/>
+            <!-- dáng ngồi nghiêng: đầu dài, mõm tù hướng sang trái, lưng tròn -->
+            <path d="M66 62 C80 50 108 48 124 58 C146 70 158 104 158 142 C158 178 142 196 112 196 L94 196 C76 196 68 184 70 164 C71 146 76 128 82 116 C70 114 58 108 54 96 C50 84 54 68 66 62 Z" fill="#cf9157"/>
           </g>
-          <!-- bụng sáng màu -->
-          <ellipse cx="108" cy="156" rx="26" ry="28" fill="#e2b27c" opacity=".55"/>
-          <!-- mắt, mũi, miệng, má -->
-          <ellipse cx="88" cy="78" rx="3.4" ry="4" fill="#3b2430"/>
-          <ellipse cx="122" cy="84" rx="3.4" ry="4" fill="#3b2430"/>
-          <circle cx="89" cy="76.5" r="1.1" fill="#fff"/>
-          <circle cx="123" cy="82.5" r="1.1" fill="#fff"/>
-          <path d="M62 92 q6 5 12 0" fill="none" stroke="#5a3a2a" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M68 95 v7 q4 5 9 2" fill="none" stroke="#5a3a2a" stroke-width="2.4" stroke-linecap="round"/>
-          <ellipse cx="124" cy="100" rx="9" ry="6" fill="#f4a3a8" opacity=".85"/>
+          <!-- bụng sáng màu, đùi sau -->
+          <ellipse cx="90" cy="164" rx="16" ry="26" fill="#e6b886" opacity=".7"/>
+          <path d="M112 186 C108 160 122 140 142 146 C152 150 154 172 148 186" fill="#bf8048" opacity=".55"/>
+          <g stroke="#6e3a52" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <!-- chân trước -->
+            <ellipse cx="92" cy="196" rx="13" ry="6.5" fill="#a86a3c"/>
+            <!-- tay đưa ra cầm dây bóng -->
+            <path d="M92 132 C80 128 62 124 48 124 C40 124 40 134 48 134 C62 136 78 140 88 144" fill="#cf9157"/>
+          </g>
+          <!-- sống mũi đậm màu -->
+          <path d="M57 74 C64 62 82 58 94 62 C84 66 70 72 62 86 Z" fill="#b97a44" opacity=".45"/>
+          <!-- mũi, miệng -->
+          <ellipse cx="60" cy="76" rx="4.6" ry="3.4" fill="#3b2430" transform="rotate(-20 60 76)"/>
+          <path d="M57 90 q4 5 10 2" fill="none" stroke="#5a3a2a" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- mắt nhỏ trên cao, má hồng -->
+          <ellipse cx="96" cy="72" rx="3.6" ry="4.2" fill="#3b2430"/>
+          <circle cx="97.3" cy="70.4" r="1.2" fill="#fff"/>
+          <ellipse cx="94" cy="88" rx="8" ry="5" fill="#f4a3a8" opacity=".8"/>
           <!-- vài sợi lông -->
-          <path d="M120 160 l4 -3 M128 170 l4 -3 M98 172 l4 -3" stroke="#b97c45" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M132 96 l5 -3 M142 116 l5 -3 M128 124 l5 -3" stroke="#a86a3c" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- quả quýt nhỏ trên đầu -->
+          <circle cx="102" cy="47" r="8" fill="#ffb35c" stroke="#6e3a52" stroke-width="2.5"/>
+          <path d="M102 39 q5 -6 10 -3 q-4 5 -10 3 Z" fill="#8fcf8f" stroke="#6e3a52" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="99" cy="44" r="2" fill="#fff" opacity=".8"/>
         </svg>
       </div>
       </div>
