@@ -186,7 +186,7 @@ async function loadActSpots(item) {
     if (state.current !== item || !$("actSpots")) return;
     html = places.length
       ? `<ul class="spots">${places.map(foodSpotRow).join("")}</ul>
-         <p class="loc-note">${places.length} chỗ gần bạn nhất trong ${radiusKm} km (đường chim bay), lấy từ bản đồ OpenStreetMap nên có thể thiếu; bấm các nút bên dưới để tìm thêm trên Google Maps.</p>`
+         <p class="loc-note">${places.length} chỗ gần bạn nhất trong ${radiusKm} km, lấy từ bản đồ OpenStreetMap nên có thể thiếu; bấm các nút bên dưới để tìm thêm trên Google Maps.</p>`
       : `<p class="loc-note">Bản đồ chưa có chỗ nào phù hợp trong ${radiusKm} km quanh bạn. Bấm các nút bên dưới để tìm trên Google Maps.</p>`;
   } catch {
     if (state.current !== item || !$("actSpots")) return;
@@ -295,7 +295,7 @@ async function loadFoodSpots(item) {
       const far = places[0].km > 2.5
         ? `<p class="loc-note">Bản đồ chưa có quán nào ngay ${esc(found.where)}, đây là các quán gần nhất tìm được.</p>` : "";
       html = `${far}<ul class="spots">${places.map(foodSpotRow).join("")}</ul>
-        <p class="loc-note">${places.length} quán gần nhất trong ${radiusKm} km, theo đường chim bay. Dữ liệu từ OpenStreetMap nên có thể thiếu quán; bấm <b>Mở Google Maps</b> để xem thêm.</p>`;
+        <p class="loc-note">${places.length} quán gần nhất trong ${radiusKm} km. Dữ liệu từ OpenStreetMap nên có thể thiếu quán; bấm <b>Mở Google Maps</b> để xem thêm.</p>`;
     } else {
       html = `<p class="loc-note">Bản đồ mở OpenStreetMap chưa có quán “${esc(item.name)}” nào trong ${radiusKm} km. Bấm <b>Mở Google Maps</b> để tìm thêm.</p>`;
     }
