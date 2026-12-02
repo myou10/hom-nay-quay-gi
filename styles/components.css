@@ -71,6 +71,30 @@
 .icon-btn:active { translate: 0 2px; box-shadow: 0 2px 0 var(--outline); }
 .icon-btn:hover { background: var(--pink-soft); }
 
+/* ---------- Hiệu ứng tương tác: tab, nút icon, 3 nút cửa sổ ----------
+   Tab: rê chuột thì nhô lên, emoji lắc; tab đang mở có vạch hồng phía trên.
+   Nút sáng/tối: emoji xoay khi rê chuột, lật khi bấm. Nút làm mới: quay nửa vòng khi rê chuột.
+   Tất cả tắt khi máy bật "giảm chuyển động". */
+.tab-ico, .ib-ico { display: inline-block; }
+.tab[aria-selected=true] { box-shadow: inset 0 4px 0 var(--accent); }
+.win-btns span { transition: background .2s, color .2s; }
+.win-btns .wb-min:hover { background: var(--butter); }
+.win-btns .wb-max:hover { background: var(--sky); }
+.win-btns .wb-x:hover { background: var(--accent); color: var(--on-accent); }
+@keyframes tab-wiggle { 25% { rotate: -14deg; } 50% { rotate: 10deg; } 75% { rotate: -6deg; } }
+@keyframes ib-flip { from { rotate: y 180deg; scale: .6; } }
+@media (prefers-reduced-motion: no-preference) {
+  .tab { transition: background .25s, color .25s, translate .2s ease; }
+  .tab:hover { translate: 0 -4px; }
+  .tab:hover .tab-ico { animation: tab-wiggle .5s ease; }
+  .win-tools .icon-btn { transition: background .2s, scale .2s ease; }
+  .win-tools .icon-btn:hover { scale: 1.08; }
+  .ib-ico { transition: rotate .45s ease; }
+  #themeBtn:hover .ib-ico { rotate: 25deg; }
+  #themeBtn.flip .ib-ico { animation: ib-flip .45s ease; }
+  #resetBtn:hover .ib-ico { rotate: 180deg; }
+}
+
 /* ---------- Bộ lọc dạng chip ---------- */
 .filters { display: grid; gap: 8px; }
 .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -420,6 +444,76 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
   box-shadow: 0 10px 24px rgba(0, 0, 0, .18);
 }
 .toast.on { opacity: 1; translate: -50% 0; }
+
+/* ---------- Capybara hướng dẫn người mới (js/ui/guide.js) ----------
+   Màn hình rộng: khối .guide đứng ở lề trái / phải khung chính, ngón tay chỉ vào khung.
+   Màn hình hẹp: dòng .hint nằm ngay trên hàng tab và trên phần lựa chọn. */
+.guide {
+  position: absolute; z-index: 40; width: 178px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  opacity: 0; visibility: hidden; pointer-events: none;
+}
+.guide.on { opacity: 1; visibility: visible; pointer-events: auto; }
+.guide-bubble {
+  position: relative; width: 100%; padding: 10px 12px;
+  background: var(--card); border: 2.5px solid var(--outline); border-radius: 18px;
+  box-shadow: 0 4px 0 var(--outline);
+}
+.guide-text { margin: 0 0 8px; font-size: 14px; font-weight: 700; line-height: 1.4; }
+.guide-text b { color: var(--accent-dark); }
+.guide-acts { display: flex; align-items: center; gap: 6px; }
+.guide-count { font-family: var(--pixel); font-size: 20px; line-height: 1; color: var(--soft); margin-right: auto; }
+.guide-skip, .guide-next {
+  min-height: 30px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  border: 2px solid var(--outline); white-space: nowrap;
+}
+.guide-skip { background: transparent; border-color: transparent; color: var(--soft); padding: 0 4px; }
+.guide-skip:hover { color: var(--ink); text-decoration: underline; }
+.guide-next { background: var(--accent); color: var(--on-accent); box-shadow: 0 2px 0 var(--outline); }
+.guide-next:active { translate: 0 2px; box-shadow: none; }
+/* Ngón tay chỉ từ bong bóng sang khung chính */
+.guide-arrow { position: absolute; top: 22px; font-size: 26px; line-height: 1; }
+.guide[data-side=left] .guide-arrow { right: -32px; }
+.guide[data-side=left] .guide-arrow::before { content: "👉"; }
+.guide[data-side=right] .guide-arrow { left: -32px; }
+.guide[data-side=right] .guide-arrow::before { content: "👈"; }
+.guide-capy { width: 78px; height: auto; }
+.guide[data-side=right] .guide-capy { scale: -1 1; } /* đứng bên phải thì quay mặt vào trong */
+/* Chỗ đang được chỉ: viền nét đứt hồng nhấp nháy */
+.guide-focus { outline: 3px dashed var(--accent); outline-offset: 4px; border-radius: 14px; }
+#filters.guide-focus { outline-offset: -6px; }
+.spin-hub.guide-focus { outline: 0; box-shadow: 0 4px 0 var(--outline), 0 0 0 8px var(--accent-glow), 0 0 0 14px var(--accent-glow); }
+
+.hint {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 10px; padding: 6px 10px 6px 6px; width: fit-content; max-width: 100%;
+  background: var(--card); border: 2px solid var(--outline); border-radius: 20px;
+  font-size: 14px; font-weight: 700;
+}
+.win > .hint { margin: 12px var(--pad) 0; }
+.hint-capy-svg { width: 34px; height: auto; display: block; }
+.hint-ico { font-size: 18px; line-height: 1; }
+.hint-text { flex: 1 1 0; }
+.hint-ok {
+  flex: none; min-height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  border: 2px solid var(--outline); background: var(--accent); color: var(--on-accent);
+}
+
+@keyframes guide-hop { 0% { translate: 0 10px; opacity: 0; } 60% { translate: 0 -6px; } }
+@keyframes point-x { 50% { translate: 6px 0; } }
+@keyframes point-x-rev { 50% { translate: -6px 0; } }
+@keyframes point-y { 50% { translate: 0 4px; } }
+@keyframes focus-blink { 50% { outline-color: transparent; } }
+@keyframes hub-ring { 50% { box-shadow: 0 4px 0 var(--outline), 0 0 0 4px var(--accent-glow), 0 0 0 8px transparent; } }
+@media (prefers-reduced-motion: no-preference) {
+  .guide { transition: opacity .3s; }
+  .guide.hop { animation: guide-hop .5s ease; }
+  .guide[data-side=left] .guide-arrow { animation: point-x .9s ease-in-out infinite; }
+  .guide[data-side=right] .guide-arrow { animation: point-x-rev .9s ease-in-out infinite; }
+  .hint-ico { animation: point-y .9s ease-in-out infinite; }
+  .guide-focus { animation: focus-blink 1.2s steps(1) infinite; }
+  .spin-hub.guide-focus { animation: hub-ring 1.2s ease-in-out infinite; }
+}
 
 /* ---------- Màn hình nhỏ ---------- */
 @media (max-width: 560px) {

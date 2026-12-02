@@ -17,6 +17,7 @@ import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged } from "
 import { toast } from "./ui/toast.js";
 import { savedLocation, onLocationChange } from "./utils/location.js";
 import { bindTheme } from "./ui/theme.js";
+import { startGuide } from "./ui/guide.js";
 
 /** Danh sách lựa chọn đổi (bộ lọc, thêm/xoá, loại): vẽ lại vòng quay và số liệu. */
 function refreshWheel() {
@@ -162,3 +163,4 @@ bindLists(refreshWheel);
 renderGreeting();
 renderHistory();
 setMode("an");
+startGuide();

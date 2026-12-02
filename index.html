@@ -9,10 +9,10 @@
   <!-- Đặt chế độ sáng / tối đã chọn trước khi vẽ trang để không bị nháy màu (xem js/ui/theme.js) -->
   <script>try { var t = JSON.parse(localStorage.getItem("sgq-theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <!-- ?v=...: đổi số này mỗi lần sửa CSS/JS để trình duyệt tải bản mới, không dùng bản cũ đã lưu -->
-  <link rel="stylesheet" href="styles/theme.css?v=2026120316">
-  <link rel="stylesheet" href="styles/layout.css?v=2026120316">
-  <link rel="stylesheet" href="styles/components.css?v=2026120316">
-  <script type="module" src="js/main.js?v=2026120316"></script>
+  <link rel="stylesheet" href="styles/theme.css?v=2026120317">
+  <link rel="stylesheet" href="styles/layout.css?v=2026120317">
+  <link rel="stylesheet" href="styles/components.css?v=2026120317">
+  <script type="module" src="js/main.js?v=2026120317"></script>
 </head>
 <body>
 <div class="app">
@@ -30,14 +30,14 @@
   <div class="card win">
     <div class="win-bar">
       <div class="tabs" role="tablist">
-        <button class="tab" role="tab" id="t-an" aria-selected="true">🍜 Ăn gì</button>
-        <button class="tab" role="tab" id="t-di" aria-selected="false">🛵 Đi đâu</button>
-        <button class="tab" role="tab" id="t-lam" aria-selected="false">🎨 Làm gì</button>
+        <button class="tab" role="tab" id="t-an" aria-selected="true"><span class="tab-ico" aria-hidden="true">🍜</span> Ăn gì</button>
+        <button class="tab" role="tab" id="t-di" aria-selected="false"><span class="tab-ico" aria-hidden="true">🛵</span> Đi đâu</button>
+        <button class="tab" role="tab" id="t-lam" aria-selected="false"><span class="tab-ico" aria-hidden="true">🎨</span> Làm gì</button>
       </div>
       <div class="win-tools">
         <button class="icon-btn" id="themeBtn" title="Chuyển chế độ sáng / tối" aria-label="Chuyển chế độ sáng / tối">🌙</button>
-        <button class="icon-btn" id="resetBtn" title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu">🔄</button>
-        <span class="win-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span>
+        <button class="icon-btn" id="resetBtn" title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu"><span class="ib-ico" aria-hidden="true">🔄</span></button>
+        <span class="win-btns" aria-hidden="true"><span class="wb-min">_</span><span class="wb-max">□</span><span class="wb-x">×</span></span>
       </div>
     </div>
     <!-- Thanh địa chỉ: tên "trang" đổi theo tab (xem js/main.js) -->

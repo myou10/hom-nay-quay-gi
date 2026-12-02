@@ -17,7 +17,7 @@ function currentTheme() {
 function renderButton() {
   const dark = currentTheme() === "dark";
   const btn = $("themeBtn");
-  btn.textContent = dark ? "☀️" : "🌙";
+  btn.innerHTML = `<span class="ib-ico" aria-hidden="true">${dark ? "☀️" : "🌙"}</span>`;
   const label = dark ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối";
   btn.title = label;
   btn.setAttribute("aria-label", label);
@@ -32,6 +32,10 @@ export function bindTheme() {
     document.documentElement.dataset.theme = next;
     save("theme", next);
     renderButton();
+    // Biểu tượng mới lật vào (hiệu ứng trong components.css, tắt khi máy bật "giảm chuyển động")
+    $("themeBtn").classList.remove("flip");
+    void $("themeBtn").offsetWidth;
+    $("themeBtn").classList.add("flip");
   });
   // Chưa tự chọn mà máy đổi sáng / tối (vd tự tối khi đêm xuống): cập nhật biểu tượng nút
   systemDark.addEventListener("change", renderButton);
