@@ -8,21 +8,34 @@
   box-shadow: var(--shadow);
 }
 
-/* ---------- Cửa sổ máy tính cổ: thanh tiêu đề có tim + 3 nút, dải sọc pastel ---------- */
+/* ---------- Khung kiểu trình duyệt cổ ----------
+   Hàng tab (Ăn gì / Đi đâu / Làm gì) như tab trình duyệt + nút sáng/tối, làm mới, 3 nút cửa sổ;
+   bên dưới là thanh địa chỉ có tên "trang" và dải sọc pastel. */
 .win-bar {
-  display: flex; align-items: center; gap: 10px; padding: 6px 12px;
+  display: flex; align-items: flex-end; gap: 12px; padding: 12px 16px 0;
   background: var(--win-bar); border-bottom: 3px solid var(--outline);
 }
-.win-heart { color: var(--accent-dark); font-size: 18px; line-height: 1; }
-.win-title { font-family: var(--pixel); font-size: 22px; line-height: 1; letter-spacing: .02em; }
-.win-btns { display: flex; gap: 6px; margin-left: auto; }
+.win-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; align-self: center; padding-bottom: 12px; }
+.win-tools .icon-btn { width: 42px; height: 42px; border-radius: 12px; font-size: 17px; box-shadow: 0 3px 0 var(--outline); }
+.win-btns { display: flex; gap: 6px; margin-left: 6px; }
 .win-btns span {
-  width: 22px; height: 22px; display: grid; place-items: center;
-  border: 2.5px solid var(--outline); border-radius: 6px; background: var(--card);
-  font-family: var(--pixel); font-size: 18px; line-height: 1;
+  width: 26px; height: 26px; display: grid; place-items: center;
+  border: 2.5px solid var(--outline); border-radius: 7px; background: var(--card);
+  font-family: var(--pixel); font-size: 20px; line-height: 1;
 }
+.win-address {
+  display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--card);
+}
+.win-nav { font-family: var(--pixel); font-size: 28px; line-height: 1; color: var(--soft); letter-spacing: .1em; }
+.win-url {
+  flex: 1; display: flex; align-items: center; gap: 10px; padding: 4px 16px;
+  border: 2.5px solid var(--outline); border-radius: 999px; background: var(--pink-soft);
+}
+.win-heart { color: var(--accent-dark); font-size: 20px; line-height: 1; }
+.win-title { font-family: var(--pixel); font-size: 30px; line-height: 1.1; letter-spacing: .02em; }
+.win-star { color: var(--accent-dark); font-size: 22px; line-height: 1; }
 .win-stripe {
-  height: 10px; border-bottom: 3px solid var(--outline);
+  height: 13px; border-top: 3px solid var(--outline); border-bottom: 3px solid var(--outline);
   background: repeating-linear-gradient(90deg,
     var(--stripe-1) 0 18px, var(--stripe-2) 18px 36px, var(--stripe-3) 36px 54px, var(--stripe-4) 54px 72px);
 }
@@ -38,17 +51,16 @@
 .lbl { font-size: 13px; font-weight: 700; color: var(--soft); margin: 0; }
 
 /* ---------- Tab "Ăn gì / Đi đâu / Làm gì" ---------- */
-.tabs {
-  display: inline-flex; gap: 4px; padding: 5px;
-  background: var(--cream); border: 3px solid var(--outline); border-radius: 16px;
-  box-shadow: 0 4px 0 var(--outline);
-}
+.tabs { display: flex; gap: 6px; margin-bottom: -3px; }
 .tab {
-  min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px;
-  background: transparent; color: var(--soft); font-weight: 700;
-  transition: background .25s, color .25s, box-shadow .25s;
+  min-height: 50px; padding: 0 22px; border: 3px solid var(--outline); border-bottom: 0;
+  border-radius: 14px 14px 0 0; background: var(--cream); color: var(--soft);
+  font-weight: 700; font-size: 17px; box-shadow: inset 0 -3px 0 var(--outline);
+  transition: background .25s, color .25s;
 }
-.tab[aria-selected=true] { background: var(--pink); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--outline); }
+.tab:hover { color: var(--ink); }
+/* Tab đang mở liền với thanh địa chỉ bên dưới (không có viền dưới) */
+.tab[aria-selected=true] { background: var(--card); color: var(--ink); box-shadow: none; }
 
 /* Nút tròn chỉ có biểu tượng (làm mới dữ liệu, đóng khung) */
 .icon-btn {
@@ -201,6 +213,10 @@
 .cam { position: relative; margin: 6px 6px 16px; }
 .cam-body {
   --cam: var(--cam-an); position: relative;
+  /* Máy ảnh luôn là đồ vật pastel sáng (cả ở nền tối): giữ viền tím mận, chi tiết màu kem */
+  --outline: #6e3a52; --card: #fffdf8;
+  --stripe-1: #ffd3dc; --stripe-2: #cfe0fb; --stripe-3: #d5ecc2;
+  color: #4f2f42;
   background: var(--cam); border: 3px solid var(--outline); border-radius: 24px;
   padding: 10px 12px 10px; box-shadow: 0 5px 0 var(--outline);
 }
@@ -408,9 +424,16 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
 /* ---------- Màn hình nhỏ ---------- */
 @media (max-width: 560px) {
   .row b { width: 100%; }
-  .tab { flex: 1; padding: 0 4px; font-size: 13px; white-space: nowrap; }
-  /* 2 nút tròn (sáng / tối, làm mới) nhỏ lại để 3 tab không bị xuống dòng */
-  .icon-btn { width: 40px; height: 40px; font-size: 16px; }
+  /* Điện thoại: nút sáng/tối, làm mới lên 1 hàng riêng phía trên, 3 tab chia đều bề ngang */
+  .win-bar { flex-wrap: wrap; gap: 0; padding: 8px 10px 0; }
+  .win-tools { order: -1; width: 100%; justify-content: flex-end; padding-bottom: 8px; }
+  .win-tools .icon-btn { width: 38px; height: 38px; font-size: 15px; }
+  .win-btns span { width: 22px; height: 22px; font-size: 17px; }
+  .tabs { flex: 1 1 100%; gap: 4px; }
+  .tab { flex: 1; min-height: 44px; padding: 0 4px; font-size: 14px; white-space: nowrap; border-radius: 12px 12px 0 0; }
+  .win-address { padding: 8px 10px; }
+  .win-nav { display: none; }
+  .win-title { font-size: 24px; }
   .actions .spin { width: 100%; }
   .actions .btn { flex: 1; justify-content: center; }
   .mascot { width: 88px; }

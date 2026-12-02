@@ -16,36 +16,42 @@
 <body>
 <div class="app">
 
-  <!-- Đầu trang: lời chào theo giờ (js/main.js), tab chuyển chế độ, nút làm mới dữ liệu -->
+  <!-- Đầu trang: lời chào theo giờ (js/main.js). Tab và nút sáng/tối, làm mới nằm trên hàng tab của khung chính -->
   <header class="top">
     <div>
       <p class="hello" id="hello">Xin chào 👋</p>
       <h1 id="title">Hôm nay ăn gì?</h1>
       <p class="today" id="today"></p>
     </div>
-    <div class="top-actions">
+  </header>
+
+  <!-- Khung chính kiểu trình duyệt cổ: hàng tab + thanh địa chỉ + bộ lọc + (vòng quay | kết quả) -->
+  <div class="card win">
+    <div class="win-bar">
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="t-an" aria-selected="true">🍜 Ăn gì</button>
         <button class="tab" role="tab" id="t-di" aria-selected="false">🛵 Đi đâu</button>
         <button class="tab" role="tab" id="t-lam" aria-selected="false">🎨 Làm gì</button>
       </div>
-      <button class="icon-btn" id="themeBtn" title="Chuyển chế độ sáng / tối" aria-label="Chuyển chế độ sáng / tối">🌙</button>
-      <button class="icon-btn" id="resetBtn" title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu">🔄</button>
+      <div class="win-tools">
+        <button class="icon-btn" id="themeBtn" title="Chuyển chế độ sáng / tối" aria-label="Chuyển chế độ sáng / tối">🌙</button>
+        <button class="icon-btn" id="resetBtn" title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu">🔄</button>
+        <span class="win-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span>
+      </div>
     </div>
-  </header>
-
-  <!-- Bộ lọc: nội dung do js/ui/filters.js vẽ -->
-  <section class="filters" id="filters" aria-label="Bộ lọc"></section>
-
-  <!-- Khung chính: vòng quay bên trái, kết quả bên phải -->
-  <main class="card stage">
-    <!-- Thanh tiêu đề kiểu cửa sổ máy tính cổ (tên cửa sổ đổi theo tab, xem js/main.js) -->
-    <div class="win-bar" aria-hidden="true">
-      <span class="win-heart">♥</span>
-      <span class="win-title" id="winTitle">an_gi_hom_nay.exe</span>
-      <span class="win-btns"><span>_</span><span>□</span><span>×</span></span>
+    <!-- Thanh địa chỉ: tên "trang" đổi theo tab (xem js/main.js) -->
+    <div class="win-address" aria-hidden="true">
+      <span class="win-nav">‹ ›</span>
+      <span class="win-url"><span class="win-heart">♥</span><span class="win-title" id="winTitle">an_gi_hom_nay.exe</span></span>
+      <span class="win-star">★</span>
     </div>
     <div class="win-stripe" aria-hidden="true"></div>
+
+    <!-- Bộ lọc: nội dung do js/ui/filters.js vẽ -->
+    <section class="filters" id="filters" aria-label="Bộ lọc"></section>
+
+  <!-- Vòng quay bên trái, kết quả bên phải -->
+  <main class="stage">
     <div class="stage-wheel">
       <!-- Vòng quay (js/ui/wheel.js) + cô bé đứng bên cạnh -->
       <div class="wheel-row">
@@ -145,6 +151,7 @@
       <div id="result"></div>
     </div>
   </main>
+  </div>
 
   <!-- Số liệu: 1 dòng chữ (js/ui/stats.js). Bấm số lựa chọn để mở danh sách -->
   <p class="stats-line">

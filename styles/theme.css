@@ -48,9 +48,10 @@
   --pixel: "VT323", ui-monospace, monospace;
 
   /* Khung máy ảnh quanh ảnh minh hoạ (mỗi tab một màu thân máy) */
-  --cam-an: light-dark(#fbe7a1, #5b5232);
-  --cam-di: light-dark(#cfe0fb, #34405e);
-  --cam-lam: light-dark(#ffd3dc, #5a3346);
+  /* Nền tối vẫn dùng pastel nhưng dịu hơn một chút để không chói */
+  --cam-an: light-dark(#fbe7a1, #eadb9f);
+  --cam-di: light-dark(#cfe0fb, #bccfee);
+  --cam-lam: light-dark(#ffd3dc, #f0c4d0);
   --cam-screen: #3a2b33;
 
   /* Bo góc */
