@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sài Gòn ăn gì, đi đâu, làm gì</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=VT323&display=swap" rel="stylesheet">
   <!-- Đặt chế độ sáng / tối đã chọn trước khi vẽ trang để không bị nháy màu (xem js/ui/theme.js) -->
   <script>try { var t = JSON.parse(localStorage.getItem("sgq-theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <link rel="stylesheet" href="styles/theme.css">
@@ -39,6 +39,13 @@
 
   <!-- Khung chính: vòng quay bên trái, kết quả bên phải -->
   <main class="card stage">
+    <!-- Thanh tiêu đề kiểu cửa sổ máy tính cổ (tên cửa sổ đổi theo tab, xem js/main.js) -->
+    <div class="win-bar" aria-hidden="true">
+      <span class="win-heart">♥</span>
+      <span class="win-title" id="winTitle">an_gi_hom_nay.exe</span>
+      <span class="win-btns"><span>_</span><span>□</span><span>×</span></span>
+    </div>
+    <div class="win-stripe" aria-hidden="true"></div>
     <div class="stage-wheel">
       <!-- Vòng quay (js/ui/wheel.js) + cô bé đứng bên cạnh -->
       <div class="wheel-row">

@@ -36,9 +36,13 @@ function onPicked(item) {
 
 const MODES = ["an", "di", "lam"];
 
+/** Tên trên thanh tiêu đề cửa sổ của khung chính, theo tab */
+const WIN_TITLES = { an: "an_gi_hom_nay.exe", di: "di_dau_hom_nay.exe", lam: "lam_gi_hom_nay.exe" };
+
 /** Tiêu đề theo tab, vd "Hôm nay ăn gì?" */
 function renderTitle() {
   $("title").textContent = TEXTS[state.mode].title;
+  $("winTitle").textContent = WIN_TITLES[state.mode];
 }
 
 /** Chuyển giữa tab "Ăn gì", "Đi đâu" và "Làm gì". */

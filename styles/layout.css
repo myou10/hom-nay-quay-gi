@@ -27,8 +27,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0;
-  padding: 28px;
+  --pad: 28px;
+  padding: 0 var(--pad) var(--pad);
+  border-radius: 20px;
+  overflow: hidden;
 }
+/* Thanh tiêu đề + dải sọc trải hết chiều ngang khung (cả 2 cột) */
+.stage > .win-bar, .stage > .win-stripe { grid-column: 1 / -1; margin: 0 calc(-1 * var(--pad)); }
+.stage > .win-stripe { margin-bottom: var(--pad); }
 .stage-wheel { padding-right: 28px; display: flex; flex-direction: column; align-items: center; }
 /* Đường chia nét đứt giữa 2 cột thay cho một khung riêng */
 .stage-result { padding-left: 28px; border-left: 2.5px dashed var(--line); min-height: 100%; }
@@ -45,12 +51,12 @@
 
 /* Máy tính bảng, điện thoại: xếp dọc, đường chia nằm ngang */
 @media (max-width: 860px) {
-  .stage { grid-template-columns: minmax(0, 1fr); padding: 22px; }
+  .stage { grid-template-columns: minmax(0, 1fr); --pad: 22px; }
   .stage-wheel { padding: 0 0 22px; }
   .stage-result { padding: 22px 0 0; border-left: 0; border-top: 2.5px dashed var(--line); }
 }
 @media (max-width: 560px) {
   .top-actions { width: 100%; }
   .top-actions .tabs { flex: 1; }
-  .stage { padding: 18px; }
+  .stage { --pad: 16px; }
 }

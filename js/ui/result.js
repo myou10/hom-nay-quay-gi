@@ -42,10 +42,35 @@ function photoHtml(item) {
   const note = item.img.note || (state.mode !== "di" ? "Ảnh minh hoạ" : "");
   const caption = [note, `Ảnh: <a href="${esc(page)}" target="_blank" rel="noopener">${esc(credit || "Wikimedia Commons")}</a>, Wikimedia Commons`]
     .filter(Boolean).join(" · ");
-  return `<figure class="place-photo">
-    <img src="${esc(src)}" alt="${esc(item.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()">
+  // Ảnh đặt trong khung máy ảnh số (chỉ là trang trí, vẽ bằng CSS); màu thân máy theo tab
+  return `<figure class="place-photo cam cam-${state.mode}">
+    <div class="cam-body">
+      <div class="cam-top" aria-hidden="true"><span class="cam-flash"></span><span class="cam-brand">SG-CAM</span><span class="cam-led"></span></div>
+      <div class="cam-main">
+        <div class="cam-screen">
+          <img src="${esc(src)}" alt="${esc(item.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()">
+          <span class="cam-rec" aria-hidden="true">● REC</span>
+          <span class="cam-bat" aria-hidden="true"></span>
+          <span class="cam-date" aria-hidden="true">${camDate()}</span>
+        </div>
+        <div class="cam-ctrl" aria-hidden="true"><span class="cam-dial"></span><span class="cam-ok">OK</span><span class="cam-key"></span><span class="cam-key g"></span></div>
+      </div>
+      <div class="cam-beads" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      ${STICKERS}
+    </div>
     <figcaption>${caption}</figcaption></figure>`;
 }
+
+/** Ngày hôm nay kiểu dấu ngày trên ảnh máy ảnh số, vd "02 12 2026" */
+function camDate() {
+  const d = new Date();
+  const two = (n) => String(n).padStart(2, "0");
+  return `${two(d.getDate())} ${two(d.getMonth() + 1)} ${d.getFullYear()}`;
+}
+
+/** Sticker trái tim + ngôi sao dán ở 2 góc khung máy ảnh */
+const STICKERS = `<svg class="cam-sticker heart" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 28C6 20 2 15 2 9.5 2 5 5.5 2 9.5 2c2.8 0 5 1.6 6.5 4 1.5-2.4 3.7-4 6.5-4C26.5 2 30 5 30 9.5 30 15 26 20 16 28z"/></svg>
+    <svg class="cam-sticker star" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l4.2 8.6 9.4 1.4-6.8 6.6 1.6 9.4L16 23.6 7.6 28l1.6-9.4L2.4 12l9.4-1.4z"/></svg>`;
 
 /** Tab Đi đâu: nhãn giá vé (🎟️), chỉ khi địa điểm có trường ticket. Món ăn và hoạt động không ghi giá. */
 function ticketTag(item) {

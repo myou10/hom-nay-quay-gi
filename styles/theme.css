@@ -39,10 +39,27 @@
   --shadow: 0 5px 0 light-dark(rgba(110, 58, 82, .2), rgba(0, 0, 0, .35)), 0 12px 24px rgba(110, 58, 82, .08);
   --shadow-hover: 0 8px 0 light-dark(rgba(110, 58, 82, .2), rgba(0, 0, 0, .35)), 0 18px 30px rgba(110, 58, 82, .12);
 
+  /* Kiểu cửa sổ máy tính cổ: thanh tiêu đề + dải sọc pastel */
+  --win-bar: light-dark(#ffd3dc, #5a3346);
+  --stripe-1: light-dark(#ffd3dc, #5a3346);
+  --stripe-2: light-dark(#cfe0fb, #33405f);
+  --stripe-3: light-dark(#d5ecc2, #34482f);
+  --stripe-4: light-dark(#ffe0cc, #55392f);
+  --pixel: "VT323", ui-monospace, monospace;
+
+  /* Khung máy ảnh quanh ảnh minh hoạ (mỗi tab một màu thân máy) */
+  --cam-an: light-dark(#fbe7a1, #5b5232);
+  --cam-di: light-dark(#cfe0fb, #34405e);
+  --cam-lam: light-dark(#ffd3dc, #5a3346);
+  --cam-screen: #3a2b33;
+
   /* Bo góc */
   --radius-lg: 32px;
   --radius: 24px;
   --radius-sm: 16px;
+
+  /* Ngôi sao, trăng, tim pixel rải trên nền trang */
+  --sparkles: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520' shape-rendering='crispEdges'><g transform='translate(40 60) scale(4)' fill='%23f29bb2'><path d='M3 0h1v2H3zM3 5h1v2H3zM0 3h2v1H0zM5 3h2v1H5zM2 2h3v3H2z'/></g><g transform='translate(330 120) scale(3)' fill='%239cc7f0'><path d='M3 0h1v2H3zM3 5h1v2H3zM0 3h2v1H0zM5 3h2v1H5zM2 2h3v3H2z'/></g><g transform='translate(220 380) scale(4)' fill='%23f5c84c'><path d='M2 0h3v1H2zM1 1h2v1H1zM0 2h2v3H0zM1 5h2v1H1zM2 6h3v1H2z'/></g><g transform='translate(460 300) scale(2)' fill='%23f29bb2'><path d='M1 0h2v1H1zM4 0h2v1H4zM0 1h7v2H0zM1 3h5v1H1zM2 4h3v1H2zM3 5h1v1H3z'/></g><g transform='translate(100 430) scale(2)' fill='%2397c459'><path d='M3 0h1v2H3zM3 5h1v2H3zM0 3h2v1H0zM5 3h2v1H5zM2 2h3v3H2z'/></g></svg>");
 }
 :root[data-theme=light] { color-scheme: light; }
 :root[data-theme=dark] { color-scheme: dark; }
@@ -52,6 +69,7 @@
 body {
   margin: 0;
   background:
+    var(--sparkles) 0 0 / 520px 520px repeat,
     linear-gradient(180deg, var(--sky-top) 0, var(--sky-mid) 360px, var(--bg) 820px) no-repeat,
     var(--bg);
   color: var(--ink);
