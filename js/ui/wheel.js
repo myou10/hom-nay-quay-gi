@@ -21,7 +21,6 @@ const SPIN_MS_REDUCED = 450;     // khi người dùng bật "giảm chuyển đ
 const COLORS = ["#ffd3dc", "#cfe0fb", "#ffe0cc", "#d5ecc2"];
 const INK = "#4f2f42";
 const OUTLINE = "#6e3a52"; // viền tím mận kiểu sticker
-const GROOVES = [160, 132, 104, 76]; // các rãnh mờ như đĩa than
 
 let rotation = 0;
 let spinning = false;
@@ -84,10 +83,6 @@ function fitLabels() {
 // Phông chữ tải xong có thể làm chữ rộng ra, nên canh lại một lần nữa
 document.fonts?.ready.then(() => fitLabels());
 
-const GROOVES_SVG = GROOVES
-  .map((r) => `<circle cx="${CENTER}" cy="${CENTER}" r="${r}" fill="none" stroke="${INK}" stroke-opacity=".07" stroke-width="1.2"/>`)
-  .join("");
-
 const EMPTY_SVG = `<circle cx="200" cy="200" r="${RADIUS}" fill="#fff6ec"/>
   <text x="200" y="140" text-anchor="middle" font-size="18" font-weight="700" fill="${INK}">Không có lựa chọn nào</text>
   <text x="200" y="272" text-anchor="middle" font-size="15" fill="#97707f">Thử nới bộ lọc ra nhé</text>`;
@@ -115,7 +110,7 @@ export function buildWheel() {
   }
   $("spin").disabled = false;
   const n = state.slots.length;
-  g.innerHTML = state.slots.map((item, i) => sliceSvg(item, i, n)).join("") + GROOVES_SVG;
+  g.innerHTML = state.slots.map((item, i) => sliceSvg(item, i, n)).join("");
   fitLabels();
 }
 
