@@ -8,6 +8,7 @@ import { TEXTS } from "../data/texts.js";
 import { savedLocation, locationLabel, requestLocation, setLocation, locationError } from "../utils/location.js";
 import { geocodeAddress } from "../utils/osm.js";
 import { toast } from "./toast.js";
+import { bindAddressSuggest, rememberNear } from "./addressSuggest.js";
 
 /** Kiểu món nước ngoài: không có món đặc sản vùng miền nên ẩn chip "Món đặc sản" */
 const FOREIGN_KINDS = ["han", "thai", "nhat", "au", "khac"];
@@ -39,7 +40,8 @@ function locationBox() {
     <span class="loc-ask">Bạn đang ở đâu? Cho mình biết để gợi ý quanh bạn:</span>
     <button class="chip loc-gps" data-loc="gps">📍 Dùng vị trí hiện tại</button>
     <form class="loc-form" data-loc-form>
-      <input id="locInput" type="text" placeholder="hoặc gõ địa chỉ, vd 123 Lê Lợi, Q1" aria-label="Địa chỉ của bạn" maxlength="120" autocomplete="street-address">
+      <input id="locInput" type="text" placeholder="hoặc gõ địa chỉ, vd 123 Lê Lợi, Q1" aria-label="Địa chỉ của bạn" maxlength="120"
+        autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="locSug">
       <button class="chip" type="submit">Tìm</button>
     </form>
     <span class="loc-hint">Web không lưu vị trí. Địa chỉ/toạ độ được gửi tới các dịch vụ bản đồ mở (OpenStreetMap, Photon) để tìm quán.</span></div>`;
@@ -80,11 +82,13 @@ export function renderFilters() {
  * @param {(key: string) => void} onFilterChange gọi khi bộ lọc đổi (cần dựng lại vòng quay); key = tên bộ lọc vừa đổi
  */
 export function bindFilters(onFilterChange) {
+  bindAddressSuggest(); // gợi ý địa chỉ khi gõ vào ô vị trí
   // Khung vị trí: dùng GPS / đổi vị trí
   $("filters").addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-loc]");
     if (!btn) return;
     if (btn.dataset.loc === "change") {
+      rememberNear(savedLocation()); // gợi ý địa chỉ mới sẽ ưu tiên quanh chỗ cũ
       setLocation(null);
       $("locInput")?.focus();
       return;

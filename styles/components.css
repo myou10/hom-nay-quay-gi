@@ -124,6 +124,26 @@
   border: 2px solid var(--outline); border-radius: 999px; background: var(--card);
 }
 .loc-hint { flex-basis: 100%; font-size: 12px; color: var(--soft); }
+
+/* Danh sách gợi ý địa chỉ khi gõ (js/ui/addressSuggest.js), thả xuống ngay dưới ô gõ */
+.loc-form { position: relative; }
+.loc-sug {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30;
+  margin: 0; padding: 6px; list-style: none; max-height: min(320px, 55vh); overflow-y: auto;
+  background: var(--card); border: 2px solid var(--outline); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+.loc-sug-item {
+  display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 12px;
+  cursor: pointer; line-height: 1.3;
+}
+.loc-sug-item:hover, .loc-sug-item[aria-selected=true] { background: var(--pink-soft); }
+.loc-sug-pin { flex: none; font-size: 14px; }
+.loc-sug-txt { display: grid; min-width: 0; }
+/* không dùng kiểu chữ nhạt của nhãn hàng (.row b) */
+.row .loc-sug b { width: auto; font-size: 14px; color: var(--ink); }
+.loc-sug-txt small { font-size: 12px; color: var(--soft); }
+.loc-sug-note { padding: 8px 10px; font-size: 13px; color: var(--soft); }
 .loc-err {
   flex-basis: 100%; margin: 0; padding: 8px 12px; font-size: 13px; font-weight: 600;
   border-radius: 12px; background: var(--butter); border: 2px solid var(--outline);

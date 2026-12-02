@@ -123,6 +123,58 @@ export async function geocodeAddress(text) {
   return toResult(near ? hits.reduce((a, b) => (dist(b) < dist(a) ? b : a)) : hits[0]);
 }
 
+/** Khung bao Việt Nam (gợi ý địa chỉ chỉ lấy trong nước) và tâm TP.HCM (ưu tiên gợi ý gần đây khi chưa biết gì). */
+const VN_BBOX = "102.1,8.2,109.6,23.4";
+const HCM_CENTER = { lat: 10.7769, lng: 106.7009 };
+const suggestCache = new Map();
+
+/**
+ * Gợi ý địa chỉ khi đang gõ (giống ô tìm của Google Maps), dùng Photon.
+ * Ưu tiên chỗ gần: tâm quận nếu có gõ tên quận cũ → vị trí cũ (near) → trung tâm TP.HCM.
+ * Gõ tên tỉnh / thành khác thì tìm cả nước, không ưu tiên TP.HCM.
+ * Trả về tối đa 6 mục { lat, lng, title, sub, label }.
+ */
+export async function suggestAddresses(text, { near = null, signal } = {}) {
+  const other = NOT_HCM.test(text);
+  const { query, near: district } = other ? { query: text.trim(), near: null } : cleanAddress(text);
+  if (query.length < 2) return [];
+  const center = district ? { lat: district[0], lng: district[1] } : near || HCM_CENTER;
+  const key = `${query.toLowerCase()}|${other ? "vn" : `${center.lat.toFixed(2)},${center.lng.toFixed(2)}`}`;
+  if (suggestCache.has(key)) return suggestCache.get(key);
+
+  // lang=default: lấy tên gốc tiếng Việt (không thì Photon theo ngôn ngữ trình duyệt, ra "Ben Thanh Market")
+  const params = new URLSearchParams({ q: query, limit: "10", bbox: VN_BBOX, lang: "default" });
+  if (!other) {
+    params.set("lat", String(center.lat));
+    params.set("lon", String(center.lng));
+    params.set("zoom", "12"); // ưu tiên trong bán kính cỡ một thành phố
+  }
+  const res = await fetch(`${PHOTON}?${params}`, { signal });
+  if (!res.ok) throw new Error("photon " + res.status);
+  const data = await res.json();
+
+  const seen = new Set();
+  const list = [];
+  for (const f of data.features || []) {
+    const p = f.properties || {};
+    if (p.osm_key === "highway" && p.type !== "street") continue; // bỏ trạm xe buýt, đèn giao thông...
+    const road = [p.housenumber, p.street].filter(Boolean).join(" ");
+    const title = p.name || road;
+    if (!title || title.length > 60 || /\d{8,}/.test(title)) continue; // bỏ tên rác (dài, kèm số điện thoại)
+    const parts = [p.name && road ? road : "", p.district || p.locality, p.city || p.county, p.state]
+      .filter((s, i, a) => s && s !== title && a.indexOf(s) === i);
+    const sub = parts.join(", ");
+    const id = `${title}|${sub}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const [lng, lat] = f.geometry.coordinates;
+    list.push({ lat, lng, title, sub, label: [title, parts[0]].filter(Boolean).join(", ") });
+    if (list.length === 6) break;
+  }
+  suggestCache.set(key, list);
+  return list;
+}
+
 /** Kết quả Nominatim -> { lat, lng, label } (label: 3 phần đầu của địa chỉ, vd "Capital Building, 123, Đường Lê Lợi"). */
 function toResult(hit) {
   if (!hit) return null;

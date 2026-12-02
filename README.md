@@ -35,6 +35,7 @@ js/
     history.js          Ghi lịch sử kết quả, đếm số lần đã chốt
   ui/                   GIAO DIỆN (mỗi khu trên màn hình một file)
     filters.js          Hàng chip bộ lọc (Khu vực = 📍 Gần tôi / 🎲 Khác) + khung hỏi vị trí
+    addressSuggest.js   Gợi ý địa chỉ khi gõ vào ô vị trí (giống Google Maps), chọn là có toạ độ chính xác
     wheel.js            Vẽ và quay vòng quay
     mascot.js           Cô bé linh vật: câu nói và nhún nhảy theo tình huống
     stats.js            3 thẻ số liệu, số chạy dần lên
@@ -48,7 +49,7 @@ js/
     dom.js              Hàm tiện ích: lấy phần tử, thoát ký tự HTML
     maps.js             Tạo link Google Maps: theo tên, quanh bạn (~10 km), quanh một địa điểm
     location.js         Vị trí người dùng (GPS hoặc địa chỉ gõ vào), chỉ giữ trong lúc mở trang
-    osm.js              Gọi OpenStreetMap: đổi địa chỉ thành toạ độ (Nominatim), tìm quán gần đó (Overpass, dự phòng Nominatim)
+    osm.js              Gọi bản đồ mở: gợi ý địa chỉ khi gõ (Photon), đổi địa chỉ thành toạ độ (Nominatim), tìm quán gần đó (Photon + Overpass, dự phòng Nominatim)
     geo.js              Tính khoảng cách (km) giữa người dùng và một địa điểm
 ```
 
