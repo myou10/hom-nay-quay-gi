@@ -13,6 +13,7 @@
 
 import { $ } from "../utils/dom.js";
 import { load, save } from "../core/storage.js";
+import { capyArt } from "./capyArt.js";
 
 const STEPS = [
   { key: "tabs", side: "left", text: "Bấm vào đây để đổi <b>Ăn gì</b>, <b>Đi đâu</b> hay <b>Làm gì</b> nha!" },
@@ -45,14 +46,6 @@ function focusEl(key) {
   return key === "spin" ? $("spin") : target(key);
 }
 
-/** Capybara nhỏ: dùng lại hình capybara cạnh vòng quay */
-function miniCapy(cls) {
-  const svg = $("mascot").cloneNode(true);
-  svg.removeAttribute("id");
-  svg.setAttribute("class", cls);
-  return svg;
-}
-
 // ---------- Màn hình rộng: capybara đi dọc hai bên lề ----------
 
 function buildTour() {
@@ -69,8 +62,8 @@ function buildTour() {
         <button class="guide-skip" type="button" data-guide="skip">Bỏ qua</button>
         <button class="guide-next" type="button" data-guide="next">Tiếp</button>
       </div>
-    </div>`;
-  tour.append(miniCapy("guide-capy"));
+    </div>
+    <div class="guide-capy-box" id="guideCapy"></div>`;
   tour.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-guide]");
     if (!btn) return;
@@ -95,6 +88,7 @@ function showStep(i) {
   $("guideCount").textContent = `${i + 1}/${STEPS.length}`;
   tour.querySelector(".guide-next").textContent = i === STEPS.length - 1 ? "Xong 🎉" : "Tiếp";
   tour.dataset.side = s.side;
+  $("guideCapy").innerHTML = capyArt(i, "guide-capy"); // mỗi bước một tạo hình (mùa Noel: đồ Noel)
   focusEl(s.key)?.classList.add("guide-focus");
   place();
   tour.classList.add("on");
@@ -134,6 +128,7 @@ function hintHtml(key, icon, text) {
 }
 
 function ensureHint(id, key, icon, text, put) {
+  const i = STEPS.findIndex((st) => st.key === key);
   let el = $(id);
   if (seen[key]) { el?.remove(); return; }
   if (el) return;
@@ -141,7 +136,7 @@ function ensureHint(id, key, icon, text, put) {
   el.className = "hint";
   el.id = id;
   el.innerHTML = hintHtml(key, icon, text);
-  el.querySelector(".hint-capy").append(miniCapy("hint-capy-svg"));
+  el.querySelector(".hint-capy").innerHTML = capyArt(i, "hint-capy-svg");
   el.querySelector(".hint-ok").addEventListener("click", () => finishStep(key));
   put(el);
 }
