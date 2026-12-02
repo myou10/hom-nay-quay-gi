@@ -199,14 +199,15 @@ async function loadActSpots(item) {
  * Chế độ "🎲 Khác": chọn ngẫu nhiên một điểm để tìm quán, có lúc gần có lúc xa người dùng:
  *  - nửa số lần: một khu gần, cách 3–12 km theo hướng ngẫu nhiên (thường vẫn trong thành phố);
  *  - nửa còn lại: một thành phố khác trong CITY (lệch tâm ~2 km cho đỡ trùng), chắc chắn có quán.
+ * Chưa có vị trí (me = null): luôn chọn ngẫu nhiên một thành phố trong CITY.
  */
 function randomCenter(me) {
-  if (Math.random() < 0.5) {
+  if (me && Math.random() < 0.5) {
     const km = 3 + Math.random() * 9;
     const angle = Math.random() * 2 * Math.PI;
     return { lat: me.lat + (km / 111) * Math.cos(angle), lng: me.lng + (km / (111 * Math.cos((me.lat * Math.PI) / 180))) * Math.sin(angle) };
   }
-  const here = nearestCity(me);
+  const here = me ? nearestCity(me) : null;
   const others = Object.entries(CITY).filter(([code]) => code !== here);
   const [, c] = others[Math.floor(Math.random() * others.length)];
   return { lat: c.center[0] + (Math.random() - 0.5) * 0.03, lng: c.center[1] + (Math.random() - 0.5) * 0.03 };
@@ -218,14 +219,15 @@ function randomCenter(me) {
  */
 function foodCenter() {
   const me = savedLocation();
-  if (!me) return null;
   if (currentFilters().near === "far" && state.farCenter) {
     const c = state.farCenter;
     const city = nearestCity(c);
-    const km = formatKm(distanceKm(me, [c.lat, c.lng]));
-    const where = city ? `ở ${CITY[city].name} (cách bạn ~${km})` : `ở một khu cách bạn ~${km}`;
+    // Chưa có vị trí thì không ghi khoảng cách
+    const km = me ? ` (cách bạn ~${formatKm(distanceKm(me, [c.lat, c.lng]))})` : "";
+    const where = city ? `ở ${CITY[city].name}${km}` : `ở một khu${km || " khác"}`;
     return { center: c, city, where, title: `Quán ${where}` };
   }
+  if (!me) return null;
   return { center: me, city: nearestCity(me), where: "quanh bạn" };
 }
 
@@ -308,7 +310,7 @@ async function loadFoodSpots(item) {
 export function showResult(item) {
   // Kết quả mới ở chế độ "🎲 Khác" (tab Ăn gì): chọn lại điểm ngẫu nhiên để tìm quán
   const me = savedLocation();
-  if (state.mode === "an" && currentFilters().near === "far" && me && (state.current !== item || !state.farCenter)) {
+  if (state.mode === "an" && currentFilters().near === "far" && (state.current !== item || !state.farCenter)) {
     state.farCenter = randomCenter(me);
   }
   state.current = item;

@@ -2,7 +2,7 @@
 // File này chỉ điều phối, không chứa logic chi tiết.
 
 import { $ } from "./utils/dom.js";
-import { state } from "./core/state.js";
+import { state, currentFilters } from "./core/state.js";
 import { clearAll } from "./core/storage.js";
 import { addToHistory } from "./core/history.js";
 import { TEXTS, greeting } from "./data/texts.js";
@@ -81,9 +81,11 @@ function renderGreeting() {
   $("today").textContent = date.charAt(0).toUpperCase() + date.slice(1);
 }
 
-/** Tab Ăn gì / Đi đâu mà chưa có vị trí: phải hỏi vị trí trước khi quay / bốc 3 (Gần tôi hay Khác đều tính từ đó). */
+/** Tab Ăn gì / Đi đâu, chế độ "📍 Gần tôi" mà chưa có vị trí: phải hỏi vị trí trước khi quay / bốc 3.
+ *  Chế độ "🎲 Khác" không cần vị trí (không có thì chọn ngẫu nhiên một thành phố). */
 function needsLocation() {
-  return (state.mode === "an" || state.mode === "di") && state.source[state.mode] !== "mine" && !savedLocation();
+  return (state.mode === "an" || state.mode === "di") && state.source[state.mode] !== "mine"
+    && currentFilters().near !== "far" && !savedLocation();
 }
 
 /** Nhắc người dùng cho biết vị trí: rung khung vị trí và đưa con trỏ vào ô địa chỉ. */

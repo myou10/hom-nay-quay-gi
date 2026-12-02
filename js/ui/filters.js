@@ -53,10 +53,10 @@ export function renderFilters() {
     html += chipRow("Kiểu", "kind", [["all", "Gì cũng được"], ...Object.entries(FOOD_KIND)]);
     html += chipRow("Bữa", "meal", [["all", "Bữa nào cũng được"], ...Object.entries(MEAL)]);
     html += chipRow("Khu vực", "near", Object.entries(NEAR));
-    html += locationBox();
+    if (f.near !== "far") html += locationBox(); // "🎲 Khác" không cần vị trí
   } else if (state.mode === "di") {
     html += chipRow("Khu vực", "near", Object.entries(NEAR));
-    html += locationBox();
+    if (f.near !== "far") html += locationBox(); // "🎲 Khác" không cần vị trí
     html += chipRow("Đi với", "who", [["all", "Ai cũng được"], ...Object.entries(WHO)]);
   } else {
     html += chipRow("Nhóm", "cat", [["all", "Gì cũng được"], ...Object.entries(ACT_CAT)]);
