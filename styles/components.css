@@ -465,9 +465,21 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
 }
 .toast.on { opacity: 1; translate: -50% 0; }
 
-/* ---------- Capybara hướng dẫn người mới (js/ui/guide.js) ----------
-   Màn hình rộng: khối .guide đứng ở lề trái / phải khung chính, ngón tay chỉ vào khung.
+/* ---------- Hướng dẫn sử dụng (js/ui/guide.js) ----------
+   Lúc vào web: hộp .guide-ask ở cuối màn hình hỏi có cần hướng dẫn không.
+   Màn hình rộng: bong bóng .guide đứng ở lề trái / phải khung chính, ngón tay chỉ vào khung.
    Màn hình hẹp: dòng .hint nằm ngay trên hàng tab và trên phần lựa chọn. */
+.guide-ask {
+  position: fixed; left: 50%; bottom: 24px; translate: -50% 12px; z-index: 50;
+  width: min(420px, calc(100vw - 32px)); padding: 14px 16px;
+  background: var(--card); border: 2.5px solid var(--outline); border-radius: 18px;
+  box-shadow: 0 4px 0 var(--outline), 0 10px 24px rgba(0, 0, 0, .18);
+  opacity: 0; transition: opacity .25s, translate .25s;
+}
+.guide-ask.on { opacity: 1; translate: -50% 0; }
+.guide-ask-text { margin: 0 0 12px; font-size: 15px; font-weight: 700; line-height: 1.4; }
+.guide-ask-acts { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.guide-ask .guide-next { min-height: 36px; padding: 0 14px; font-size: 14px; }
 .guide {
   position: absolute; z-index: 40; width: 178px;
   display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -497,9 +509,6 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
 .guide[data-side=left] .guide-arrow::before { content: "👉"; }
 .guide[data-side=right] .guide-arrow { left: -32px; }
 .guide[data-side=right] .guide-arrow::before { content: "👈"; }
-.guide-capy { width: 128px; height: auto; display: block; }
-/* Capybara vẽ quay mặt sang trái: đứng lề trái thì lật lại để luôn quay mặt vào khung */
-.guide[data-side=left] .guide-capy { scale: -1 1; }
 /* Chỗ đang được chỉ: viền nét đứt hồng nhấp nháy */
 .guide-focus { outline: 3px dashed var(--accent); outline-offset: 4px; border-radius: 14px; }
 #filters.guide-focus { outline-offset: -6px; }
@@ -507,12 +516,11 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
 
 .hint {
   display: flex; align-items: center; gap: 8px;
-  margin: 0 0 10px; padding: 6px 10px 6px 6px; width: fit-content; max-width: 100%;
+  margin: 0 0 10px; padding: 6px 10px; width: fit-content; max-width: 100%;
   background: var(--card); border: 2px solid var(--outline); border-radius: 20px;
   font-size: 14px; font-weight: 700;
 }
 .win > .hint { margin: 12px var(--pad) 0; }
-.hint-capy-svg { width: 46px; height: auto; display: block; scale: -1 1; } /* quay mặt về phía chữ */
 .hint-ico { font-size: 18px; line-height: 1; }
 .hint-text { flex: 1 1 0; }
 .hint-ok {

@@ -1,6 +1,9 @@
-// Hướng dẫn cho người mới vào web: capybara chỉ cho cách dùng.
+// Hướng dẫn sử dụng web.
 //
-// Màn hình rộng (còn khoảng trống hai bên khung chính): capybara đứng ở lề, đi qua 3 bước
+// Mỗi lần vào web: hiện hộp nhỏ hỏi "Bạn có cần hướng dẫn không?" với 2 nút
+//   "📖 Hướng dẫn sử dụng" (bắt đầu hướng dẫn) và "Không cần" (đóng hộp).
+//
+// Màn hình rộng (còn khoảng trống hai bên khung chính): bong bóng chỉ dẫn đứng ở lề, đi qua 3 bước
 //   1. lề trái, ngang hàng tab: bấm để đổi Ăn gì / Đi đâu / Làm gì
 //   2. lề phải, ngang phần lựa chọn: chọn vài mục cho hợp ý
 //   3. lề trái, ngang vòng quay: bấm nút giữa để quay
@@ -8,12 +11,9 @@
 // Màn hình hẹp (điện thoại, laptop nhỏ): không có lề, nên hiện 2 dòng chỉ dẫn ngay trong trang
 //   (trên hàng tab và trên phần lựa chọn), mỗi dòng có nút "Đã hiểu".
 //
-// Đã xem bước nào thì nhớ trong localStorage ("sgq-guide"), lần sau không hiện lại.
-// Nút 🔄 "Làm mới dữ liệu" xoá mọi khoá "sgq-" nên hướng dẫn sẽ hiện lại.
+// Không ghi nhớ gì: lần sau vào web vẫn hỏi lại.
 
 import { $ } from "../utils/dom.js";
-import { load, save } from "../core/storage.js";
-import { capyArt } from "./capyArt.js";
 
 const STEPS = [
   { key: "tabs", side: "left", text: "Bấm vào đây để đổi <b>Ăn gì</b>, <b>Đi đâu</b> hay <b>Làm gì</b> nha!" },
@@ -21,18 +21,15 @@ const STEPS = [
   { key: "spin", side: "left", text: "Xong rồi thì bấm nút giữa vòng quay để quay thôi!" },
 ];
 
-/** Bề rộng chỗ trống cần có ở mỗi bên khung chính để capybara đứng vừa */
+/** Bề rộng chỗ trống cần có ở mỗi bên khung chính để bong bóng đứng vừa */
 const SIDE_ROOM = 212;
 
-let seen = load("guide", {}); // { tabs: true, filters: true, spin: true }
-let tour = null;   // khối capybara ở lề (màn hình rộng)
-let step = -1;     // bước đang hiện, -1 = không hiện
-let wide = null;   // đang ở chế độ màn hình rộng?
-
-function markSeen(...keys) {
-  for (const k of keys) seen[k] = true;
-  save("guide", seen);
-}
+let running = false; // đang chạy hướng dẫn?
+let seen = {};       // bước đã xong trong lần hướng dẫn này: { tabs: true, ... }
+let tour = null;     // bong bóng ở lề (màn hình rộng)
+let step = -1;       // bước đang hiện, -1 = không hiện
+let wide = null;     // đang ở chế độ màn hình rộng?
+let watching = false;
 
 /** Phần tử mà mỗi bước chỉ vào */
 function target(key) {
@@ -46,7 +43,30 @@ function focusEl(key) {
   return key === "spin" ? $("spin") : target(key);
 }
 
-// ---------- Màn hình rộng: capybara đi dọc hai bên lề ----------
+// ---------- Hộp hỏi lúc vào web ----------
+
+function askNeedGuide() {
+  const box = document.createElement("div");
+  box.className = "guide-ask";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-labelledby", "guideAskText");
+  box.innerHTML = `
+    <p class="guide-ask-text" id="guideAskText">👋 Chào bạn! Bạn có cần hướng dẫn cách dùng không?</p>
+    <div class="guide-ask-acts">
+      <button class="guide-skip" type="button" data-ask="no">Không cần</button>
+      <button class="guide-next" type="button" data-ask="yes">📖 Hướng dẫn sử dụng</button>
+    </div>`;
+  box.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-ask]");
+    if (!btn) return;
+    box.remove();
+    if (btn.dataset.ask === "yes") runGuide();
+  });
+  document.body.append(box);
+  requestAnimationFrame(() => box.classList.add("on"));
+}
+
+// ---------- Màn hình rộng: bong bóng đi dọc hai bên lề ----------
 
 function buildTour() {
   tour = document.createElement("div");
@@ -62,18 +82,17 @@ function buildTour() {
         <button class="guide-skip" type="button" data-guide="skip">Bỏ qua</button>
         <button class="guide-next" type="button" data-guide="next">Tiếp</button>
       </div>
-    </div>
-    <div class="guide-capy-box" id="guideCapy"></div>`;
+    </div>`;
   tour.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-guide]");
     if (!btn) return;
-    if (btn.dataset.guide === "skip") { markSeen(...STEPS.map((s) => s.key)); showStep(-1); return; }
+    if (btn.dataset.guide === "skip") { endGuide(); return; }
     finishStep(STEPS[step].key);
   });
   document.body.append(tour);
 }
 
-/** Bước đầu tiên chưa xem (hoặc -1 nếu đã xem hết) */
+/** Bước đầu tiên chưa xong (hoặc -1 nếu đã xong hết) */
 function firstUnseen() {
   return STEPS.findIndex((s) => !seen[s.key]);
 }
@@ -88,7 +107,6 @@ function showStep(i) {
   $("guideCount").textContent = `${i + 1}/${STEPS.length}`;
   tour.querySelector(".guide-next").textContent = i === STEPS.length - 1 ? "Xong 🎉" : "Tiếp";
   tour.dataset.side = s.side;
-  $("guideCapy").innerHTML = capyArt(i, "guide-capy"); // mỗi bước một tạo hình (mùa Noel: đồ Noel)
   focusEl(s.key)?.classList.add("guide-focus");
   place();
   tour.classList.add("on");
@@ -97,7 +115,7 @@ function showStep(i) {
   tour.classList.add("hop");
 }
 
-/** Đặt capybara ở lề, ngang với chỗ đang chỉ */
+/** Đặt bong bóng ở lề, ngang với chỗ đang chỉ */
 function place() {
   if (!tour || step < 0) return;
   const card = document.querySelector(".win").getBoundingClientRect();
@@ -111,40 +129,41 @@ function place() {
   tour.style.top = `${top}px`;
 }
 
-/** Xong một bước: ghi nhớ rồi sang bước chưa xem tiếp theo */
+/** Xong một bước: sang bước chưa xong tiếp theo */
 function finishStep(key) {
-  if (seen[key]) return;
-  markSeen(key);
+  if (!running || seen[key]) return;
+  seen[key] = true;
+  if (firstUnseen() < 0) { endGuide(); return; }
   if (wide) showStep(firstUnseen());
+  else if (seen.tabs && seen.filters) endGuide(); // điện thoại chỉ có 2 dòng chỉ dẫn
   else renderHints();
 }
 
 // ---------- Màn hình hẹp: 2 dòng chỉ dẫn trong trang ----------
 
-function hintHtml(key, icon, text) {
-  return `<span class="hint-capy"></span><span class="hint-ico" aria-hidden="true">${icon}</span>
-    <span class="hint-text">${text}</span>
-    <button class="hint-ok" type="button" data-hint="${key}">Đã hiểu</button>`;
-}
-
-function ensureHint(id, key, icon, text, put) {
-  const i = STEPS.findIndex((st) => st.key === key);
+function ensureHint(id, key, text, put) {
   let el = $(id);
   if (seen[key]) { el?.remove(); return; }
   if (el) return;
   el = document.createElement("p");
   el.className = "hint";
   el.id = id;
-  el.innerHTML = hintHtml(key, icon, text);
-  el.querySelector(".hint-capy").innerHTML = capyArt(i, "hint-capy-svg");
-  el.querySelector(".hint-ok").addEventListener("click", () => finishStep(key));
+  el.innerHTML = `<span class="hint-ico" aria-hidden="true">👇</span>
+    <span class="hint-text">${text}</span>
+    <button class="hint-ok" type="button">Đã hiểu</button>`;
+  el.querySelector(".hint-ok").addEventListener("click", () => {
+    seen[key] = true;
+    el.remove();
+    // Điện thoại chỉ có 2 dòng (tabs, filters): hiểu cả 2 là xong
+    if (seen.tabs && seen.filters) endGuide();
+  });
   put(el);
 }
 
 function renderHints() {
-  ensureHint("hintTabs", "tabs", "👇", "Bấm tab để đổi: ăn gì, đi đâu hay làm gì",
+  ensureHint("hintTabs", "tabs", "Bấm tab để đổi: ăn gì, đi đâu hay làm gì",
     (el) => document.querySelector(".win").before(el));
-  ensureHint("hintFilters", "filters", "👇", "Chọn vài mục bên dưới cho hợp ý bạn",
+  ensureHint("hintFilters", "filters", "Chọn vài mục bên dưới cho hợp ý bạn",
     (el) => $("filters").before(el));
 }
 
@@ -156,6 +175,7 @@ function removeHints() {
 // ---------- Chọn chế độ theo bề rộng màn hình ----------
 
 function update() {
+  if (!running) return;
   const card = document.querySelector(".win").getBoundingClientRect();
   const nowWide = card.left >= SIDE_ROOM && window.innerWidth - card.right >= SIDE_ROOM;
   if (nowWide !== wide) {
@@ -167,21 +187,32 @@ function update() {
   }
 }
 
+function runGuide() {
+  running = true;
+  seen = {};
+  wide = null;
+  update();
+  if (watching) return;
+  watching = true;
+  let raf = 0;
+  const again = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
+  window.addEventListener("resize", again);
+  new ResizeObserver(again).observe(document.querySelector(".app"));
+}
+
+function endGuide() {
+  running = false;
+  showStep(-1);
+  removeHints();
+}
+
 /** Khởi động hướng dẫn (gọi một lần lúc mở trang). */
 export function startGuide() {
-  if (STEPS.every((s) => seen[s.key])) return;
-
   // Bấm đúng chỗ đang chỉ cũng tính là đã hiểu bước đó
   for (const btn of document.querySelectorAll(".tab")) btn.addEventListener("click", () => finishStep("tabs"));
   $("filters").addEventListener("click", (e) => { if (e.target.closest(".chip")) finishStep("filters"); });
   $("spin").addEventListener("click", () => finishStep("spin"));
 
-  // Chờ các phần trang hiện xong (hiệu ứng "rise") rồi mới cho capybara ra
-  setTimeout(() => {
-    update();
-    let raf = 0;
-    const again = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
-    window.addEventListener("resize", again);
-    new ResizeObserver(again).observe(document.querySelector(".app"));
-  }, 700);
+  // Chờ các phần trang hiện xong (hiệu ứng "rise") rồi mới hỏi
+  setTimeout(askNeedGuide, 700);
 }
