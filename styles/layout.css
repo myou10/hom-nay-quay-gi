@@ -5,6 +5,11 @@
   margin: auto;
   padding: clamp(18px, 3vw, 40px) max(4vw, 16px);
 }
+/* Cỡ "nhỏ" (mặc định) trên máy tính: chừa ≥220px mỗi bên khung cho bong bóng hướng dẫn.
+   Nút □ (js/ui/winControls.js) bật .is-wide để phóng khung ra hết bề ngang. */
+@media (min-width: 1200px) {
+  .app { max-width: min(1180px, calc(100vw - 440px + 2 * max(4vw, 16px))); }
+}
 
 /* ---------- Đầu trang: lời chào + tiêu đề ---------- */
 .top { margin-bottom: 18px; }
@@ -17,7 +22,7 @@
 .win > .filters { margin: 0; padding: 18px var(--pad) 18px; border-bottom: 2.5px dashed var(--line); }
 .stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); /* cột vòng quay rộng hơn một chút */
   padding: var(--pad);
 }
 .stage-wheel { padding-right: 28px; display: flex; flex-direction: column; align-items: center; }

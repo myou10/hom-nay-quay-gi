@@ -1,7 +1,7 @@
 // Trạng thái chung của ứng dụng: đang ở tab nào, bộ lọc, danh sách thích/loại...
 // Các module khác đọc/sửa `state`, rồi gọi `persist(...)` cho phần cần lưu lại.
 
-import { load, save } from "./storage.js?v=2026120331";
+import { load, save } from "./storage.js?v=202612032320";
 
 /** Đoán bữa ăn theo giờ hiện tại để chọn sẵn bộ lọc "Bữa". */
 function mealByHour(hour) {
