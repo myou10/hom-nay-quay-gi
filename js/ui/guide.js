@@ -8,7 +8,9 @@
 //   2. lề phải, ngang phần lựa chọn: chọn vài mục cho hợp ý
 //   3. lề trái, ngang vòng quay: bấm nút giữa để quay
 //   Mỗi bước có nút "Tiếp" và "Bỏ qua". Bấm đúng chỗ đang chỉ cũng tính là xong bước đó.
-// Màn hình hẹp (điện thoại, laptop nhỏ): không có lề, nên hiện 2 dòng chỉ dẫn ngay trong trang
+//   Nếu lề chưa đủ chỗ (laptop nhỏ, hoặc đang bấm □ phóng to) mà màn hình vẫn đủ rộng (≥ ROOM_MIN),
+//   khung chính tạm thu nhỏ lại (lớp .guide-room) để bong bóng vẫn đứng hai bên; xong hướng dẫn thì trả lại.
+// Màn hình hẹp (điện thoại, máy tính bảng): không có lề, nên hiện 2 dòng chỉ dẫn ngay trong trang
 //   (trên hàng tab và trên phần lựa chọn), mỗi dòng có nút "Đã hiểu".
 //
 // Không ghi nhớ gì: lần sau vào web vẫn hỏi lại.
@@ -23,6 +25,8 @@ const STEPS = [
 
 /** Bề rộng chỗ trống cần có ở mỗi bên khung chính để bong bóng đứng vừa */
 const SIDE_ROOM = 212;
+/** Màn hình rộng ít nhất chừng này thì tạm thu nhỏ khung để có lề cho bong bóng */
+const ROOM_MIN = 1200;
 
 let running = false; // đang chạy hướng dẫn?
 let seen = {};       // bước đã xong trong lần hướng dẫn này: { tabs: true, ... }
@@ -176,6 +180,7 @@ function removeHints() {
 
 function update() {
   if (!running) return;
+  document.querySelector(".app").classList.toggle("guide-room", window.innerWidth >= ROOM_MIN);
   const card = document.querySelector(".win").getBoundingClientRect();
   const nowWide = card.left >= SIDE_ROOM && window.innerWidth - card.right >= SIDE_ROOM;
   if (nowWide !== wide) {
@@ -202,6 +207,7 @@ function runGuide() {
 
 function endGuide() {
   running = false;
+  document.querySelector(".app").classList.remove("guide-room");
   showStep(-1);
   removeHints();
 }

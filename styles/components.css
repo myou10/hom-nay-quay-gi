@@ -552,6 +552,8 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
 .guide[data-side=right] .guide-arrow { left: -32px; }
 .guide[data-side=right] .guide-arrow::before { content: "👈"; }
 /* Chỗ đang được chỉ: viền nét đứt hồng nhấp nháy */
+/* Đang hướng dẫn trên máy tính: khung tạm hẹp lại để hai bên lề còn ≥212px cho bong bóng (js/ui/guide.js) */
+.app.guide-room { max-width: min(1180px, calc(100vw - 440px + 2 * max(4vw, 16px))); }
 .guide-focus { outline: 3px dashed var(--accent); outline-offset: 4px; border-radius: 14px; }
 #filters.guide-focus { outline-offset: -6px; }
 .spin-hub.guide-focus { outline: 0; box-shadow: 0 4px 0 var(--outline), 0 0 0 8px var(--accent-glow), 0 0 0 14px var(--accent-glow); }
