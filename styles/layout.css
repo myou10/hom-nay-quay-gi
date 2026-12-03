@@ -1,7 +1,7 @@
 /* Bố cục trang: đầu trang, bộ lọc, 1 khung chính (vòng quay | kết quả), số liệu, lịch sử. */
 
 .app {
-  max-width: 1400px;
+  max-width: 1180px;
   margin: auto;
   padding: clamp(18px, 3vw, 40px) max(4vw, 16px);
 }

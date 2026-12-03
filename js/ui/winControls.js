@@ -1,7 +1,7 @@
 // Tương tác cho các nút trang trí trên khung chính (kiểu trình duyệt cổ):
 //   ‹ ›  chuyển sang tab trước / sau (vòng tròn: Làm gì → Ăn gì)
 //   _    thu gọn khung, chỉ còn hàng tab + thanh địa chỉ; bấm lần nữa để mở lại
-//   □    phóng khung ra hết bề ngang màn hình; bấm lần nữa để thu lại
+//   □    đổi giao diện to ↔ nhỏ (mặc định nhỏ, cỡ cũ)
 //   ×    khung lắc đầu, không chịu đóng
 //   ♥    bay vài trái tim nhỏ
 //   ★    xoay và toé sao
@@ -48,7 +48,6 @@ const X_LINES = [
  */
 export function bindWinControls(modes, getMode, switchMode) {
   const win = document.querySelector(".win");
-  const app = document.querySelector(".app");
 
   const go = (step, btn, cls) => {
     const i = modes.indexOf(getMode());
@@ -66,11 +65,14 @@ export function bindWinControls(modes, getMode, switchMode) {
     if (on) toast("Thu gọn rồi, bấm _ lần nữa để mở lại");
   });
 
+  // □ đổi khung to ↔ nhỏ. Mặc định nhỏ (cỡ cũ) để hai bên lề còn chỗ cho hướng dẫn.
+  const app = document.querySelector(".app");
   $("wbMax").addEventListener("click", (e) => {
     const on = app.classList.toggle("is-wide");
     e.currentTarget.setAttribute("aria-pressed", on);
-    e.currentTarget.setAttribute("aria-label", on ? "Thu khung lại" : "Phóng to khung");
+    e.currentTarget.setAttribute("aria-label", on ? "Thu nhỏ giao diện" : "Phóng to giao diện");
     replay(win, "pop");
+    toast(on ? "Đã phóng to, bấm □ lần nữa để thu nhỏ" : "Đã thu về cỡ nhỏ");
     window.dispatchEvent(new Event("resize")); // để hướng dẫn (nếu đang hiện) đặt lại chỗ
   });
 

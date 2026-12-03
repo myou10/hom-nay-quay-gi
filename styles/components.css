@@ -107,7 +107,7 @@
 }
 
 /* ---------- Tương tác thanh địa chỉ + 3 nút cửa sổ (js/ui/winControls.js) ----------
-   ‹ › chuyển tab; _ thu gọn khung (chỉ còn hàng tab + thanh địa chỉ); □ phóng khung ra hết bề ngang;
+   ‹ › chuyển tab; _ thu gọn khung (chỉ còn hàng tab + thanh địa chỉ); □ đổi khung to ↔ nhỏ (mặc định nhỏ);
    × khung lắc đầu không chịu đóng; ♥ bay tim nhỏ; ★ xoay và toé sao. */
 .win.is-min > :not(.win-bar):not(.win-address):not(.win-stripe) { display: none; }
 .app.is-wide { max-width: none; }
