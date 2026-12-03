@@ -1,8 +1,8 @@
 // Tạo link tìm kiếm Google Maps. Không cần khoá API, không tốn phí:
 // link chỉ mở trang Google Maps với từ khoá và khu vực đã chọn sẵn.
 
-import { TEXTS } from "../data/texts.js?v=202612040043";
-import { CITY, cityOf } from "../data/labels.js?v=202612040043";
+import { TEXTS } from "../data/texts.js?v=202612040044";
+import { CITY, cityOf } from "../data/labels.js?v=202612040044";
 
 const SEARCH = "https://www.google.com/maps/search/";
 

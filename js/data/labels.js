@@ -7,7 +7,7 @@ export const PRICE = { 1: "Dưới 50k", 2: "50–150k", 3: "Trên 150k" };
 /** Kiểu món (trường `kind` của foods.js): hàng chip "Kiểu" ở tab Ăn gì */
 export const FOOD_KIND = {
   viet: "🍜 Việt", han: "🍲 Hàn", thai: "🌶️ Thái", nhat: "🍣 Nhật",
-  anvat: "🍢 Ăn vặt & cafe", au: "🍕 Món Âu", khac: "🥡 Món khác",
+  anvat: "🍢 Ăn vặt & cafe", au: "🍕 Âu", khac: "🥡 Món khác",
 };
 
 /** Khu vực (tab Ăn gì, Đi đâu): gần vị trí người dùng, hoặc "Khác" = ngẫu nhiên gần / xa vị trí đó */
