@@ -22,8 +22,7 @@
 .win > .filters { margin: 0; padding: 18px var(--pad) 18px; border-bottom: 2.5px dashed var(--line); }
 .stage {
   display: grid;
-  /* Cột kết quả rộng hơn cột vòng quay để khung camera to */
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   padding: var(--pad);
 }
 .stage-wheel { padding-right: 28px; display: flex; flex-direction: column; align-items: center; }
