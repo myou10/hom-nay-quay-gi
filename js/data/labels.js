@@ -17,8 +17,8 @@ export const NEAR = { near: "📍 Gần tôi", far: "🎲 Khác (gần hay xa tu
 export const NEAR_KM = 40;
 
 /** Bữa ăn: mã 1 chữ -> nhãn (dùng trong trường `meals` của foods.js) */
-// "Tối, khuya" gộp chung một chip (mã "c"); món ghi "k" (khuya) trong foods.js cũng tính là hợp mục này
-export const MEAL = { s: "Sáng", t: "Trưa", x: "Ăn vặt", c: "Tối, khuya" };
+// Chip "Tối" (mã "c"); món ghi "k" (khuya) trong foods.js cũng tính là hợp mục này
+export const MEAL = { s: "Sáng", t: "Trưa", x: "Ăn vặt", c: "Tối" };
 
 /** Kiểu địa điểm (dùng trong trường `types` của places.js) */
 export const PLACE_TYPE = {

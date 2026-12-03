@@ -18,6 +18,7 @@ import { toast } from "./ui/toast.js";
 import { savedLocation, onLocationChange } from "./utils/location.js";
 import { bindTheme } from "./ui/theme.js";
 import { startGuide } from "./ui/guide.js";
+import { bindWinControls } from "./ui/winControls.js";
 
 /** Danh sách lựa chọn đổi (bộ lọc, thêm/xoá, loại): vẽ lại vòng quay và số liệu. */
 function refreshWheel() {
@@ -163,4 +164,5 @@ bindLists(refreshWheel);
 renderGreeting();
 renderHistory();
 setMode("an");
+bindWinControls(MODES, () => state.mode, switchMode);
 startGuide();

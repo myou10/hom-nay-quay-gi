@@ -6,7 +6,7 @@
 //   kind   – kiểu món (xem FOOD_KIND trong labels.js): viet, han, thai, nhat, anvat (ăn vặt & cafe), au, khac
 //   special – (không bắt buộc) món đặc sản: nơi nổi tiếng, vd "Hà Nội", "Miền Tây" (chip "Món đặc sản")
 //   meals  – các bữa hợp, ghép mã 1 chữ: s sáng, t trưa, x ăn vặt, c tối, k khuya
-//            (bộ lọc gộp "c" và "k" thành một mục "Tối, khuya")
+//            (bộ lọc gộp "c" và "k" thành một mục "Tối")
 //   rainy  – true nếu là món nóng, hợp trời mưa (được ưu tiên khi bật "Trời đang mưa")
 //   desc   – mô tả ngắn
 //   area   – (không bắt buộc) khu nên đi, hiện thành tag "Gợi ý khu ..."

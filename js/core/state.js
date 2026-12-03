@@ -8,7 +8,7 @@ function mealByHour(hour) {
   if (hour >= 5 && hour < 10) return "s";
   if (hour < 14) return "t";
   if (hour < 17) return "x";
-  return "c"; // từ 17 giờ tới sáng: "Tối, khuya" (gộp chung một mục)
+  return "c"; // từ 17 giờ tới sáng: "Tối" (món khuya cũng tính vào mục này)
 }
 
 export const state = {

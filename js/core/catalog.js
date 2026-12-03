@@ -49,7 +49,7 @@ function matches(item, f, includeBanned) {
     if (f.kind && f.kind !== "all" && item.kind !== f.kind) return false;
     // Chip "Món đặc sản": chỉ món có ghi nơi nổi tiếng
     if (f.special && !item.special) return false;
-    // "c" = Tối, khuya: món hợp tối ("c") hoặc khuya ("k") đều được
+    // "c" = Tối: món hợp tối ("c") hoặc khuya ("k") đều được
     if (f.meal === "c") return item.meals.includes("c") || item.meals.includes("k");
     return f.meal === "all" || item.meals.includes(f.meal);
   }

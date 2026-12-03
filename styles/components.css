@@ -18,22 +18,32 @@
 .win-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; align-self: center; padding-bottom: 12px; }
 .win-tools .icon-btn { width: 42px; height: 42px; border-radius: 12px; font-size: 17px; box-shadow: 0 3px 0 var(--outline); }
 .win-btns { display: flex; gap: 6px; margin-left: 6px; }
-.win-btns span {
-  width: 26px; height: 26px; display: grid; place-items: center;
+.win-btns button {
+  width: 26px; height: 26px; display: grid; place-items: center; padding: 0;
   border: 2.5px solid var(--outline); border-radius: 7px; background: var(--card);
   font-family: var(--pixel); font-size: 20px; line-height: 1;
 }
 .win-address {
   display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--card);
 }
-.win-nav { font-family: var(--pixel); font-size: 28px; line-height: 1; color: var(--soft); letter-spacing: .1em; }
+.win-nav { display: flex; gap: 2px; }
+.nav-btn {
+  width: 30px; height: 30px; padding: 0; display: grid; place-items: center;
+  border: 2px solid transparent; border-radius: 8px; background: transparent;
+  font-family: var(--pixel); font-size: 28px; line-height: 1; color: var(--soft);
+  transition: background .2s, color .2s, border-color .2s;
+}
+.nav-btn:hover { color: var(--ink); background: var(--pink-soft); border-color: var(--outline); }
 .win-url {
   flex: 1; display: flex; align-items: center; gap: 10px; padding: 4px 16px;
   border: 2.5px solid var(--outline); border-radius: 999px; background: var(--pink-soft);
 }
-.win-heart { color: var(--accent-dark); font-size: 20px; line-height: 1; }
+.win-heart, .win-star {
+  position: relative; padding: 0; border: 0; background: none; color: var(--accent-dark); line-height: 1;
+}
+.win-heart { font-size: 20px; }
 .win-title { font-family: var(--pixel); font-size: 30px; line-height: 1.1; letter-spacing: .02em; }
-.win-star { color: var(--accent-dark); font-size: 22px; line-height: 1; }
+.win-star { font-size: 22px; }
 .win-stripe {
   height: 13px; border-top: 3px solid var(--outline); border-bottom: 3px solid var(--outline);
   background: repeating-linear-gradient(90deg,
@@ -77,7 +87,8 @@
    Tất cả tắt khi máy bật "giảm chuyển động". */
 .tab-ico, .ib-ico { display: inline-block; }
 .tab[aria-selected=true] { box-shadow: inset 0 4px 0 var(--accent); }
-.win-btns span { transition: background .2s, color .2s; }
+.win-btns button { transition: background .2s, color .2s; }
+.win-btns button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
 .win-btns .wb-min:hover { background: var(--butter); }
 .win-btns .wb-max:hover { background: var(--sky); }
 .win-btns .wb-x:hover { background: var(--accent); color: var(--on-accent); }
@@ -93,6 +104,37 @@
   #themeBtn:hover .ib-ico { rotate: 25deg; }
   #themeBtn.flip .ib-ico { animation: ib-flip .45s ease; }
   #resetBtn:hover .ib-ico { rotate: 180deg; }
+}
+
+/* ---------- Tương tác thanh địa chỉ + 3 nút cửa sổ (js/ui/winControls.js) ----------
+   ‹ › chuyển tab; _ thu gọn khung (chỉ còn hàng tab + thanh địa chỉ); □ phóng khung ra hết bề ngang;
+   × khung lắc đầu không chịu đóng; ♥ bay tim nhỏ; ★ xoay và toé sao. */
+.win.is-min > :not(.win-bar):not(.win-address):not(.win-stripe) { display: none; }
+.app.is-wide { max-width: none; }
+.pop-fx {
+  position: absolute; left: 50%; top: 50%; pointer-events: none; font-size: 14px; line-height: 1;
+  color: var(--accent); translate: -50% -50%; opacity: 0;
+}
+@keyframes nav-l { 50% { translate: -5px 0; } }
+@keyframes nav-r { 50% { translate: 5px 0; } }
+@keyframes win-shake { 20%, 60% { translate: -8px 0; } 40%, 80% { translate: 8px 0; } }
+@keyframes heart-beat { 30% { scale: 1.45; } 60% { scale: .9; } }
+@keyframes star-spin { to { rotate: 360deg; scale: 1; } 50% { scale: 1.5; } }
+@keyframes pop-fly { 0% { opacity: 1; translate: -50% -50%; scale: .6; } 100% { opacity: 0; translate: calc(-50% + var(--dx)) calc(-50% + var(--dy)); scale: 1.1; } }
+@keyframes win-pop { 0% { scale: .97; } 60% { scale: 1.01; } }
+@media (prefers-reduced-motion: no-preference) {
+  .nav-btn.go-l { animation: nav-l .3s ease; }
+  .nav-btn.go-r { animation: nav-r .3s ease; }
+  .win.shake { animation: win-shake .45s ease; }
+  .win.pop { animation: win-pop .35s ease; }
+  .win-heart:hover { scale: 1.2; }
+  .win-heart, .win-star { transition: scale .2s ease; }
+  .win-star:hover { scale: 1.2; rotate: 15deg; }
+  .win-heart.beat { animation: heart-beat .5s ease; }
+  .win-star.spin { animation: star-spin .6s ease; }
+  .pop-fx { animation: pop-fly .8s ease-out forwards; }
+  .win-btns button:hover { scale: 1.12; }
+  .win-btns button:active { scale: .9; }
 }
 
 /* ---------- Bộ lọc dạng chip ---------- */
@@ -551,7 +593,7 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
   .win-bar { flex-wrap: wrap; gap: 0; padding: 8px 10px 0; }
   .win-tools { order: -1; width: 100%; justify-content: flex-end; padding-bottom: 8px; }
   .win-tools .icon-btn { width: 38px; height: 38px; font-size: 15px; }
-  .win-btns span { width: 22px; height: 22px; font-size: 17px; }
+  .win-btns button { width: 22px; height: 22px; font-size: 17px; }
   .tabs { flex: 1 1 100%; gap: 4px; }
   .tab { flex: 1; min-height: 44px; padding: 0 4px; font-size: 14px; white-space: nowrap; border-radius: 12px 12px 0 0; }
   .win-address { padding: 8px 10px; }
