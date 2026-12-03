@@ -5,10 +5,10 @@
   margin: auto;
   padding: clamp(18px, 3vw, 40px) max(4vw, 16px);
 }
-/* Cỡ "nhỏ" (mặc định) trên máy tính: chừa ≥220px mỗi bên khung cho bong bóng hướng dẫn.
-   Nút □ (js/ui/winControls.js) bật .is-wide để phóng khung ra hết bề ngang. */
+/* Mặc định khung to (1180px) như cỡ ban đầu. Nút □ (js/ui/winControls.js) bật .is-small:
+   trên máy tính khung hẹp lại, chừa ≥220px mỗi bên lề cho bong bóng hướng dẫn. */
 @media (min-width: 1200px) {
-  .app { max-width: min(1180px, calc(100vw - 440px + 2 * max(4vw, 16px))); }
+  .app.is-small { max-width: min(1180px, calc(100vw - 440px + 2 * max(4vw, 16px))); }
 }
 
 /* ---------- Đầu trang: lời chào + tiêu đề ---------- */

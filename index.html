@@ -9,10 +9,10 @@
   <!-- Đặt chế độ sáng / tối đã chọn trước khi vẽ trang để không bị nháy màu (xem js/ui/theme.js) -->
   <script>try { var t = JSON.parse(localStorage.getItem("sgq-theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <!-- ?v=...: số phiên bản để trình duyệt tải bản mới. KHÔNG sửa tay: chạy "node tools/set-version.mjs" (đổi cả index.html lẫn mọi import trong js/) -->
-  <link rel="stylesheet" href="styles/theme.css?v=202612040016">
-  <link rel="stylesheet" href="styles/layout.css?v=202612040016">
-  <link rel="stylesheet" href="styles/components.css?v=202612040016">
-  <script type="module" src="js/main.js?v=202612040016"></script>
+  <link rel="stylesheet" href="styles/theme.css?v=202612040027">
+  <link rel="stylesheet" href="styles/layout.css?v=202612040027">
+  <link rel="stylesheet" href="styles/components.css?v=202612040027">
+  <script type="module" src="js/main.js?v=202612040027"></script>
 </head>
 <body>
 <div class="app">
@@ -39,7 +39,7 @@
         <button class="icon-btn" id="resetBtn" title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu"><span class="ib-ico" aria-hidden="true">🔄</span></button>
         <span class="win-btns">
           <button class="wb-min" id="wbMin" type="button" title="Thu nhỏ / mở lại" aria-label="Thu nhỏ khung" aria-pressed="false">_</button>
-          <button class="wb-max" id="wbMax" type="button" title="Phóng to / thu nhỏ giao diện" aria-label="Phóng to giao diện" aria-pressed="false">□</button>
+          <button class="wb-max" id="wbMax" type="button" title="Phóng to / thu nhỏ giao diện" aria-label="Thu nhỏ giao diện" aria-pressed="false">□</button>
           <button class="wb-x" id="wbX" type="button" title="Đóng" aria-label="Đóng">×</button>
         </span>
       </div>

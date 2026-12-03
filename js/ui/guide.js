@@ -8,14 +8,14 @@
 //   2. lề phải, ngang phần lựa chọn: chọn vài mục cho hợp ý
 //   3. lề trái, ngang vòng quay: bấm nút giữa để quay
 //   Mỗi bước có nút "Tiếp" và "Bỏ qua". Bấm đúng chỗ đang chỉ cũng tính là xong bước đó.
-//   Nếu lề chưa đủ chỗ (laptop nhỏ, hoặc đang bấm □ phóng to) mà màn hình vẫn đủ rộng (≥ ROOM_MIN),
+//   Nếu lề chưa đủ chỗ (laptop nhỏ, hoặc khung đang ở cỡ to mặc định) mà màn hình vẫn đủ rộng (≥ ROOM_MIN),
 //   khung chính tạm thu nhỏ lại (lớp .guide-room) để bong bóng vẫn đứng hai bên; xong hướng dẫn thì trả lại.
 // Màn hình hẹp (điện thoại, máy tính bảng): không có lề, nên hiện 2 dòng chỉ dẫn ngay trong trang
 //   (trên hàng tab và trên phần lựa chọn), mỗi dòng có nút "Đã hiểu".
 //
 // Không ghi nhớ gì: lần sau vào web vẫn hỏi lại.
 
-import { $ } from "../utils/dom.js?v=202612040016";
+import { $ } from "../utils/dom.js?v=202612040027";
 
 const STEPS = [
   { key: "tabs", side: "left", text: "Bấm vào đây để đổi <b>Ăn gì</b>, <b>Đi đâu</b> hay <b>Làm gì</b> nha!" },

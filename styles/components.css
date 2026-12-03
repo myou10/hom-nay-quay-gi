@@ -110,7 +110,6 @@
    ‹ › chuyển tab; _ thu gọn khung (chỉ còn hàng tab + thanh địa chỉ); □ đổi khung to ↔ nhỏ (mặc định nhỏ);
    × khung lắc đầu không chịu đóng; ♥ bay tim nhỏ; ★ xoay và toé sao. */
 .win.is-min > :not(.win-bar):not(.win-address):not(.win-stripe) { display: none; }
-.app.is-wide { max-width: none; }
 .pop-fx {
   position: absolute; left: 50%; top: 50%; pointer-events: none; font-size: 14px; line-height: 1;
   color: var(--accent); translate: -50% -50%; opacity: 0;

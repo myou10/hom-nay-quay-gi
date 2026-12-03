@@ -7,8 +7,8 @@
 //   ★    xoay và toé sao
 // Hiệu ứng chuyển động tắt khi máy bật "giảm chuyển động" (xem components.css).
 
-import { $ } from "../utils/dom.js?v=202612040016";
-import { toast } from "./toast.js?v=202612040016";
+import { $ } from "../utils/dom.js?v=202612040027";
+import { toast } from "./toast.js?v=202612040027";
 
 /** Chạy lại một lớp hiệu ứng CSS trên phần tử */
 function replay(el, cls) {
@@ -65,14 +65,14 @@ export function bindWinControls(modes, getMode, switchMode) {
     if (on) toast("Thu gọn rồi, bấm _ lần nữa để mở lại");
   });
 
-  // □ đổi khung to ↔ nhỏ. Mặc định nhỏ (cỡ cũ) để hai bên lề còn chỗ cho hướng dẫn.
+  // □ đổi khung to ↔ nhỏ. Mặc định to (cỡ ban đầu); nhỏ thì hai bên lề còn chỗ cho hướng dẫn.
   const app = document.querySelector(".app");
   $("wbMax").addEventListener("click", (e) => {
-    const on = app.classList.toggle("is-wide");
+    const on = app.classList.toggle("is-small");
     e.currentTarget.setAttribute("aria-pressed", on);
-    e.currentTarget.setAttribute("aria-label", on ? "Thu nhỏ giao diện" : "Phóng to giao diện");
+    e.currentTarget.setAttribute("aria-label", on ? "Phóng to giao diện" : "Thu nhỏ giao diện");
     replay(win, "pop");
-    toast(on ? "Đã phóng to, bấm □ lần nữa để thu nhỏ" : "Đã thu về cỡ nhỏ");
+    toast(on ? "Đã thu nhỏ, bấm □ lần nữa để phóng to" : "Đã phóng to về cỡ ban đầu");
     window.dispatchEvent(new Event("resize")); // để hướng dẫn (nếu đang hiện) đặt lại chỗ
   });
 

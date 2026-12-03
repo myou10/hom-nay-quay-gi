@@ -1,22 +1,22 @@
 // Cột kết quả: hiện món/chỗ/hoạt động trúng, gợi ý, chỗ gần đó và các nút Thích, Loại, Sao chép.
 
-import { $, esc } from "../utils/dom.js?v=202612040016";
-import { state, persist, currentFilters } from "../core/state.js?v=202612040016";
-import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612040016";
-import { PLACES } from "../data/places.js?v=202612040016";
-import { VENUES } from "../data/venues.js?v=202612040016";
-import { TEXTS } from "../data/texts.js?v=202612040016";
-import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js?v=202612040016";
-import { FAMOUS, CHAINS } from "../data/famous.js?v=202612040016";
+import { $, esc } from "../utils/dom.js?v=202612040027";
+import { state, persist, currentFilters } from "../core/state.js?v=202612040027";
+import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612040027";
+import { PLACES } from "../data/places.js?v=202612040027";
+import { VENUES } from "../data/venues.js?v=202612040027";
+import { TEXTS } from "../data/texts.js?v=202612040027";
+import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js?v=202612040027";
+import { FAMOUS, CHAINS } from "../data/famous.js?v=202612040027";
 
 /** Món này ở thành phố `city` có quán nổi tiếng / chuỗi nào không */
 function hasFamous(item, city) {
   return Boolean((city && FAMOUS[city]?.[item.name]?.length) || CHAINS[item.name]?.length);
 }
-import { findFoodNear, findPlacesNear } from "../utils/osm.js?v=202612040016";
-import { requestLocation, savedLocation, locationError } from "../utils/location.js?v=202612040016";
-import { distanceKm, formatKm } from "../utils/geo.js?v=202612040016";
-import { toast } from "./toast.js?v=202612040016";
+import { findFoodNear, findPlacesNear } from "../utils/osm.js?v=202612040027";
+import { requestLocation, savedLocation, locationError } from "../utils/location.js?v=202612040027";
+import { distanceKm, formatKm } from "../utils/geo.js?v=202612040027";
+import { toast } from "./toast.js?v=202612040027";
 
 /** Bán kính tối đa khi liệt kê "Làm ở đâu" theo vị trí người dùng */
 const MAX_KM = 10;
