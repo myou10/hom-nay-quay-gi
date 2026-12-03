@@ -15,7 +15,7 @@
 //
 // Không ghi nhớ gì: lần sau vào web vẫn hỏi lại.
 
-import { $ } from "../utils/dom.js";
+import { $ } from "../utils/dom.js?v=2026120331";
 
 const STEPS = [
   { key: "tabs", side: "left", text: "Bấm vào đây để đổi <b>Ăn gì</b>, <b>Đi đâu</b> hay <b>Làm gì</b> nha!" },

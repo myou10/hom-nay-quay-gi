@@ -1,14 +1,14 @@
 // Khung "Xem toàn bộ danh sách": hiện mọi lựa chọn hợp bộ lọc đang chọn,
 // kể cả những món không nằm trên vòng quay (vòng quay chỉ hiện tối đa 10 ô).
 
-import { $, esc } from "../utils/dom.js";
-import { mapsUrl } from "../utils/maps.js";
-import { state, persist, currentFilters } from "../core/state.js";
-import { toast } from "./toast.js";
-import { savedLocation } from "../utils/location.js";
-import { filteredItems } from "../core/catalog.js";
-import { MEAL, PLACE_TYPE, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js";
-import { TEXTS } from "../data/texts.js";
+import { $, esc } from "../utils/dom.js?v=2026120331";
+import { mapsUrl } from "../utils/maps.js?v=2026120331";
+import { state, persist, currentFilters } from "../core/state.js?v=2026120331";
+import { toast } from "./toast.js?v=2026120331";
+import { savedLocation } from "../utils/location.js?v=2026120331";
+import { filteredItems } from "../core/catalog.js?v=2026120331";
+import { MEAL, PLACE_TYPE, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=2026120331";
+import { TEXTS } from "../data/texts.js?v=2026120331";
 
 /** Bỏ dấu tiếng Việt để tìm "pho" cũng ra "Phở". */
 function plain(text) {

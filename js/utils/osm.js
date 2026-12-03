@@ -4,8 +4,8 @@
 //  - Overpass: tìm thêm theo tên quán + loại món (thẻ cuisine), chạy song song, chậm và hay quá tải
 // Chỉ gọi khi người dùng bấm (tìm địa chỉ) hoặc khi có kết quả quay (tìm quán), có lưu tạm để không gọi lặp.
 
-import { FOOD_SEARCH } from "../data/foodSearch.js";
-import { distanceKm } from "./geo.js";
+import { FOOD_SEARCH } from "../data/foodSearch.js?v=2026120331";
+import { distanceKm } from "./geo.js?v=2026120331";
 
 const NOMINATIM = "https://nominatim.openstreetmap.org/search";
 const PHOTON = "https://photon.komoot.io/api/";

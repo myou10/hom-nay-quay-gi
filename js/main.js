@@ -1,24 +1,24 @@
 // Điểm khởi động: nối các phần giao diện lại với nhau.
 // File này chỉ điều phối, không chứa logic chi tiết.
 
-import { $ } from "./utils/dom.js";
-import { state, currentFilters } from "./core/state.js";
-import { clearAll } from "./core/storage.js";
-import { addToHistory } from "./core/history.js";
-import { TEXTS, greeting } from "./data/texts.js";
-import { renderFilters, bindFilters } from "./ui/filters.js";
-import { buildWheel, spin } from "./ui/wheel.js";
-import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js";
-import { resetTrio, bindTrio } from "./ui/trio.js";
-import { renderHistory, renderLists, bindLists } from "./ui/lists.js";
-import { renderStats } from "./ui/stats.js";
-import { openList, bindListDialog } from "./ui/listDialog.js";
-import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged } from "./ui/mascot.js";
-import { toast } from "./ui/toast.js";
-import { savedLocation, onLocationChange } from "./utils/location.js";
-import { bindTheme } from "./ui/theme.js";
-import { startGuide } from "./ui/guide.js";
-import { bindWinControls } from "./ui/winControls.js";
+import { $ } from "./utils/dom.js?v=2026120331";
+import { state, currentFilters } from "./core/state.js?v=2026120331";
+import { clearAll } from "./core/storage.js?v=2026120331";
+import { addToHistory } from "./core/history.js?v=2026120331";
+import { TEXTS, greeting } from "./data/texts.js?v=2026120331";
+import { renderFilters, bindFilters } from "./ui/filters.js?v=2026120331";
+import { buildWheel, spin } from "./ui/wheel.js?v=2026120331";
+import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js?v=2026120331";
+import { resetTrio, bindTrio } from "./ui/trio.js?v=2026120331";
+import { renderHistory, renderLists, bindLists } from "./ui/lists.js?v=2026120331";
+import { renderStats } from "./ui/stats.js?v=2026120331";
+import { openList, bindListDialog } from "./ui/listDialog.js?v=2026120331";
+import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged } from "./ui/mascot.js?v=2026120331";
+import { toast } from "./ui/toast.js?v=2026120331";
+import { savedLocation, onLocationChange } from "./utils/location.js?v=2026120331";
+import { bindTheme } from "./ui/theme.js?v=2026120331";
+import { startGuide } from "./ui/guide.js?v=2026120331";
+import { bindWinControls } from "./ui/winControls.js?v=2026120331";
 
 /** Danh sách lựa chọn đổi (bộ lọc, thêm/xoá, loại): vẽ lại vòng quay và số liệu. */
 function refreshWheel() {

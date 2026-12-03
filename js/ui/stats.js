@@ -1,9 +1,9 @@
 // 3 thẻ số liệu: số lựa chọn đang có, số lần đã chốt, số món/chỗ đã thích.
 // Số chạy dần từ giá trị cũ tới giá trị mới (count-up).
 
-import { $ } from "../utils/dom.js";
-import { state } from "../core/state.js";
-import { filteredItems } from "../core/catalog.js";
+import { $ } from "../utils/dom.js?v=2026120331";
+import { state } from "../core/state.js?v=2026120331";
+import { filteredItems } from "../core/catalog.js?v=2026120331";
 
 const COUNT_MS = 600;
 const running = new WeakMap(); // phần tử -> hiệu ứng đang chạy, để huỷ khi có số mới

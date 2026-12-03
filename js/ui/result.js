@@ -1,22 +1,22 @@
 // Cột kết quả: hiện món/chỗ/hoạt động trúng, gợi ý, chỗ gần đó và các nút Thích, Loại, Sao chép.
 
-import { $, esc } from "../utils/dom.js";
-import { state, persist, currentFilters } from "../core/state.js";
-import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js";
-import { PLACES } from "../data/places.js";
-import { VENUES } from "../data/venues.js";
-import { TEXTS } from "../data/texts.js";
-import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js";
-import { FAMOUS, CHAINS } from "../data/famous.js";
+import { $, esc } from "../utils/dom.js?v=2026120331";
+import { state, persist, currentFilters } from "../core/state.js?v=2026120331";
+import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=2026120331";
+import { PLACES } from "../data/places.js?v=2026120331";
+import { VENUES } from "../data/venues.js?v=2026120331";
+import { TEXTS } from "../data/texts.js?v=2026120331";
+import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js?v=2026120331";
+import { FAMOUS, CHAINS } from "../data/famous.js?v=2026120331";
 
 /** Món này ở thành phố `city` có quán nổi tiếng / chuỗi nào không */
 function hasFamous(item, city) {
   return Boolean((city && FAMOUS[city]?.[item.name]?.length) || CHAINS[item.name]?.length);
 }
-import { findFoodNear, findPlacesNear } from "../utils/osm.js";
-import { requestLocation, savedLocation, locationError } from "../utils/location.js";
-import { distanceKm, formatKm } from "../utils/geo.js";
-import { toast } from "./toast.js";
+import { findFoodNear, findPlacesNear } from "../utils/osm.js?v=2026120331";
+import { requestLocation, savedLocation, locationError } from "../utils/location.js?v=2026120331";
+import { distanceKm, formatKm } from "../utils/geo.js?v=2026120331";
+import { toast } from "./toast.js?v=2026120331";
 
 /** Bán kính tối đa khi liệt kê "Làm ở đâu" theo vị trí người dùng */
 const MAX_KM = 10;
