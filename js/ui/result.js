@@ -1,22 +1,22 @@
 // Cột kết quả: hiện món/chỗ/hoạt động trúng, gợi ý, chỗ gần đó và các nút Thích, Loại, Sao chép.
 
-import { $, esc } from "../utils/dom.js?v=202612032320";
-import { state, persist, currentFilters } from "../core/state.js?v=202612032320";
-import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612032320";
-import { PLACES } from "../data/places.js?v=202612032320";
-import { VENUES } from "../data/venues.js?v=202612032320";
-import { TEXTS } from "../data/texts.js?v=202612032320";
-import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js?v=202612032320";
-import { FAMOUS, CHAINS } from "../data/famous.js?v=202612032320";
+import { $, esc } from "../utils/dom.js?v=202612032330";
+import { state, persist, currentFilters } from "../core/state.js?v=202612032330";
+import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612032330";
+import { PLACES } from "../data/places.js?v=202612032330";
+import { VENUES } from "../data/venues.js?v=202612032330";
+import { TEXTS } from "../data/texts.js?v=202612032330";
+import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js?v=202612032330";
+import { FAMOUS, CHAINS } from "../data/famous.js?v=202612032330";
 
 /** Món này ở thành phố `city` có quán nổi tiếng / chuỗi nào không */
 function hasFamous(item, city) {
   return Boolean((city && FAMOUS[city]?.[item.name]?.length) || CHAINS[item.name]?.length);
 }
-import { findFoodNear, findPlacesNear } from "../utils/osm.js?v=202612032320";
-import { requestLocation, savedLocation, locationError } from "../utils/location.js?v=202612032320";
-import { distanceKm, formatKm } from "../utils/geo.js?v=202612032320";
-import { toast } from "./toast.js?v=202612032320";
+import { findFoodNear, findPlacesNear } from "../utils/osm.js?v=202612032330";
+import { requestLocation, savedLocation, locationError } from "../utils/location.js?v=202612032330";
+import { distanceKm, formatKm } from "../utils/geo.js?v=202612032330";
+import { toast } from "./toast.js?v=202612032330";
 
 /** Bán kính tối đa khi liệt kê "Làm ở đâu" theo vị trí người dùng */
 const MAX_KM = 10;
@@ -78,6 +78,8 @@ function ticketTag(item) {
 }
 
 function tagsHtml(item) {
+  // Mục người dùng tự thêm: không có dữ liệu bữa / trời mưa / trong nhà… nên không hiện nhãn nào
+  if (item.custom) return "";
   const tags = [];
   if (state.mode === "an") {
     if (item.special) tags.push(`<span class="tag special">⭐ Đặc sản ${esc(specialLabel(item.special))}</span>`);
