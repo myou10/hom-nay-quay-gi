@@ -1,9 +1,9 @@
 // Capybara linh vật: đổi câu trong bong bóng thoại (câu chọn ngẫu nhiên từ js/data/texts.js) và kiểu nhún nhảy theo tình huống.
 // Câu chữ nằm ở js/data/texts.js, kiểu chuyển động nằm ở styles/components.css.
 
-import { $ } from "../utils/dom.js?v=202612040027";
-import { state } from "../core/state.js?v=202612040027";
-import { TEXTS, MASCOT_TEXT } from "../data/texts.js?v=202612040027";
+import { $ } from "../utils/dom.js?v=202612040035";
+import { state } from "../core/state.js?v=202612040035";
+import { TEXTS, MASCOT_TEXT } from "../data/texts.js?v=202612040035";
 
 const HAPPY_MS = 1100; // thời gian nhảy mừng trước khi về nhún nhẹ
 
