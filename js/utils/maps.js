@@ -1,8 +1,8 @@
 // Tạo link tìm kiếm Google Maps. Không cần khoá API, không tốn phí:
 // link chỉ mở trang Google Maps với từ khoá và khu vực đã chọn sẵn.
 
-import { TEXTS } from "../data/texts.js?v=202612032330";
-import { CITY, cityOf } from "../data/labels.js?v=202612032330";
+import { TEXTS } from "../data/texts.js?v=202612040016";
+import { CITY, cityOf } from "../data/labels.js?v=202612040016";
 
 const SEARCH = "https://www.google.com/maps/search/";
 
@@ -19,6 +19,8 @@ const searchLink = (text) => `${SEARCH}?api=1&query=${encodeURIComponent(text)}`
  */
 export function mapsUrl(item, mode, { city = "all", coords = null } = {}) {
   if (mode === "an") return foodUrl(item.name, city, coords);
+  // Chỗ lấy từ bản đồ (tab Đi đâu, Gần tôi): mở đúng toạ độ, vì tên có thể trùng ở nơi khác
+  if (item.osm && item.geo) return placeUrl(item.name, item.geo);
   if (item.nearby?.length) return searchLink(item.nearby[0] + " gần đây");
   if (mode === "di") return searchLink(`${item.name}, ${CITY[cityOf(item)].name}`);
   return searchLink(item.name + TEXTS[mode].mapsSuffix);

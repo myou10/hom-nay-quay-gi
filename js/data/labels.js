@@ -13,8 +13,9 @@ export const FOOD_KIND = {
 /** Khu vực (tab Ăn gì, Đi đâu): gần vị trí người dùng, hoặc "Khác" = ngẫu nhiên gần / xa vị trí đó */
 export const NEAR = { near: "📍 Gần tôi", far: "🎲 Khác (gần hay xa tuỳ duyên)" };
 
-/** Bán kính "gần" của tab Đi đâu (km): trong khoảng này là Gần tôi, xa hơn là Khác */
-export const NEAR_KM = 40;
+/** Bán kính "gần" của tab Đi đâu (km): chỗ soạn sẵn trong khoảng này + chỗ thật lấy từ bản đồ
+ *  (js/core/nearSights.js) trong khoảng này là "📍 Gần tôi" */
+export const NEAR_KM = 10;
 
 /** Bữa ăn: mã 1 chữ -> nhãn (dùng trong trường `meals` của foods.js) */
 // Chip "Tối" (mã "c"); món ghi "k" (khuya) trong foods.js cũng tính là hợp mục này
@@ -78,7 +79,7 @@ export const AREA = {
 };
 
 /** Nhãn "ở đâu" của một địa điểm: quận (nếu ở TP.HCM) hoặc tên thành phố */
-export const whereLabel = (item) => (cityOf(item) === "hcm" ? AREA[item.area] || "" : CITY[cityOf(item)].name);
+export const whereLabel = (item) => item.osm ? item.addr || "" : (cityOf(item) === "hcm" ? AREA[item.area] || "" : CITY[cityOf(item)].name);
 
 /**
  * Sáp nhập tỉnh từ 01/7/2025 (Nghị quyết 202/2025/QH15): 63 → 34 tỉnh thành.

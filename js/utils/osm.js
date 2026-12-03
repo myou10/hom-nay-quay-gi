@@ -4,8 +4,8 @@
 //  - Overpass: tìm thêm theo tên quán + loại món (thẻ cuisine), chạy song song, chậm và hay quá tải
 // Chỉ gọi khi người dùng bấm (tìm địa chỉ) hoặc khi có kết quả quay (tìm quán), có lưu tạm để không gọi lặp.
 
-import { FOOD_SEARCH } from "../data/foodSearch.js?v=202612032330";
-import { distanceKm } from "./geo.js?v=202612032330";
+import { FOOD_SEARCH } from "../data/foodSearch.js?v=202612040016";
+import { distanceKm } from "./geo.js?v=202612040016";
 
 const NOMINATIM = "https://nominatim.openstreetmap.org/search";
 const PHOTON = "https://photon.komoot.io/api/";
@@ -440,6 +440,83 @@ async function nominatimPlaces(words, center) {
     }
   }
   return out;
+}
+
+/**
+ * Dự phòng khi Overpass quá tải: Photon tìm theo từ khoá + thẻ OSM trong khung quanh tâm.
+ * Gọi lần lượt (Photon chặn nếu gọi dồn), mỗi dòng: [từ khoá, các thẻ "khoá:giá trị"].
+ */
+const PHOTON_SIGHTS = [
+  ["công viên", ["leisure:park"]], ["park", ["leisure:park"]], ["vườn", ["leisure:garden"]],
+  ["bảo tàng", ["tourism:museum"]], ["museum", ["tourism:museum"]],
+  ["khu du lịch", ["tourism:attraction", "tourism:theme_park", "leisure:water_park"]],
+  ["cinema", ["amenity:cinema"]], ["cgv", ["amenity:cinema"]], ["galaxy", ["amenity:cinema"]],
+  ["nhà hát", ["amenity:theatre"]],
+  ["trung tâm thương mại", ["shop:mall"]], ["vincom", ["shop:mall"]], ["aeon", ["shop:mall"]],
+];
+
+async function photonSights(center, radiusM) {
+  const bbox = bboxAround(center, radiusM);
+  const out = [];
+  let ok = 0;
+  for (const [q, tags] of PHOTON_SIGHTS) {
+    const params = new URLSearchParams({ q, bbox, limit: "50" });
+    for (const t of tags) params.append("osm_tag", t);
+    try {
+      const res = await fetch(`${PHOTON}?${params}`, { signal: AbortSignal.timeout(PHOTON_WAIT_MS) });
+      if (!res.ok) throw new Error("photon " + res.status);
+      for (const f of (await res.json()).features || []) {
+        const pr = f.properties || {};
+        const [lng, lat] = f.geometry?.coordinates || [];
+        if (pr.name && lat != null) {
+          out.push({ name: pr.name, kind: pr.osm_value, geo: [lat, lng],
+            addr: [pr.housenumber, pr.street].filter(Boolean).join(" ") });
+        }
+      }
+      ok++;
+    } catch { /* bỏ qua từ khoá lỗi */ }
+    await sleep(300);
+  }
+  if (!ok) throw new Error("photon sights failed");
+  return out;
+}
+
+/** Thẻ OSM của chỗ đi chơi cho tab Đi đâu: [khoá, giá trị (regex)] */
+const SIGHT_TAGS = [
+  ["tourism", "^(museum|gallery|attraction|viewpoint|zoo|theme_park|aquarium)$"],
+  ["leisure", "^(park|garden|water_park|nature_reserve)$"],
+  ["amenity", "^(cinema|theatre|arts_centre)$"],
+  ["shop", "^mall$"],
+  ["historic", "^(monument|memorial|castle|ruins)$"],
+];
+
+/**
+ * Tab Đi đâu, "📍 Gần tôi": lấy chỗ đi chơi có tên quanh `center` trong `radiusM` mét
+ * (công viên, bảo tàng, TTTM, rạp phim, điểm tham quan...).
+ * Overpass trước (đủ loại hơn); Overpass lỗi / quá tải thì dùng Photon (photonSights).
+ * Trả về [{ name, kind, addr, geo }] (kind = giá trị thẻ OSM, vd "park"). Cả hai đều lỗi thì ném lỗi.
+ */
+export async function findSightsNear(center, radiusM) {
+  const key = `sight|${center.lat.toFixed(2)}|${center.lng.toFixed(2)}|${radiusM}`;
+  if (cache.has(key)) return cache.get(key);
+  const around = `(around:${radiusM},${center.lat.toFixed(5)},${center.lng.toFixed(5)})`;
+  const parts = SIGHT_TAGS.map(([k, re]) => `nwr["${k}"~"${re}"]["name"]${around};`).join("");
+  let list;
+  try {
+    const elements = await overpass(`[out:json][timeout:25];(${parts});out center tags 400;`, 6000);
+    list = elements.map((el) => {
+      const lat = el.lat ?? el.center?.lat;
+      const lng = el.lon ?? el.center?.lon;
+      const t = el.tags || {};
+      const kind = SIGHT_TAGS.map(([k, re]) => (t[k] && new RegExp(re).test(t[k]) ? t[k] : null)).find(Boolean);
+      const name = t["name:vi"] || t.name;
+      return lat == null || !name || !kind ? null : { name, kind, addr: shortAddr(t), geo: [lat, lng] };
+    }).filter(Boolean);
+  } catch {
+    list = await photonSights(center, radiusM);
+  }
+  cache.set(key, list);
+  return list;
 }
 
 /**

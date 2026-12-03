@@ -1,14 +1,14 @@
 // Khung "Xem toàn bộ danh sách": hiện mọi lựa chọn hợp bộ lọc đang chọn,
 // kể cả những món không nằm trên vòng quay (vòng quay chỉ hiện tối đa 10 ô).
 
-import { $, esc } from "../utils/dom.js?v=202612032330";
-import { mapsUrl } from "../utils/maps.js?v=202612032330";
-import { state, persist, currentFilters } from "../core/state.js?v=202612032330";
-import { toast } from "./toast.js?v=202612032330";
-import { savedLocation } from "../utils/location.js?v=202612032330";
-import { filteredItems } from "../core/catalog.js?v=202612032330";
-import { MEAL, PLACE_TYPE, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612032330";
-import { TEXTS } from "../data/texts.js?v=202612032330";
+import { $, esc } from "../utils/dom.js?v=202612040016";
+import { mapsUrl } from "../utils/maps.js?v=202612040016";
+import { state, persist, currentFilters } from "../core/state.js?v=202612040016";
+import { toast } from "./toast.js?v=202612040016";
+import { savedLocation } from "../utils/location.js?v=202612040016";
+import { filteredItems } from "../core/catalog.js?v=202612040016";
+import { MEAL, PLACE_TYPE, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612040016";
+import { TEXTS } from "../data/texts.js?v=202612040016";
 
 /** Bỏ dấu tiếng Việt để tìm "pho" cũng ra "Phở". */
 function plain(text) {
@@ -29,7 +29,7 @@ function tagsHtml(item) {
   } else if (state.mode === "di") {
     const where = whereLabel(item);
     if (where) tags.push(where);
-    else if (!item.custom) tags.push("Có ở nhiều quận");
+    else if (!item.custom && !item.osm) tags.push("Có ở nhiều quận");
     if (item.types?.length) tags.push(item.types.map((t) => PLACE_TYPE[t]).join(" · "));
     tags.push(item.indoor ? "Trong nhà" : "Ngoài trời");
   } else {

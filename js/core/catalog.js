@@ -1,12 +1,13 @@
 // Gộp dữ liệu có sẵn + mục người dùng tự thêm, và lọc theo bộ lọc đang chọn.
 
-import { FOODS } from "../data/foods.js?v=202612032330";
-import { PLACES } from "../data/places.js?v=202612032330";
-import { ACTIVITIES } from "../data/activities.js?v=202612032330";
-import { state, currentFilters } from "./state.js?v=202612032330";
-import { NEAR_KM } from "../data/labels.js?v=202612032330";
-import { savedLocation } from "../utils/location.js?v=202612032330";
-import { distanceKm } from "../utils/geo.js?v=202612032330";
+import { FOODS } from "../data/foods.js?v=202612040016";
+import { PLACES } from "../data/places.js?v=202612040016";
+import { ACTIVITIES } from "../data/activities.js?v=202612040016";
+import { state, currentFilters } from "./state.js?v=202612040016";
+import { NEAR_KM } from "../data/labels.js?v=202612040016";
+import { savedLocation } from "../utils/location.js?v=202612040016";
+import { distanceKm } from "../utils/geo.js?v=202612040016";
+import { nearSightItems } from "./nearSights.js?v=202612040016";
 
 /**
  * Khoảng cách (km) từ người dùng tới một địa điểm. Địa điểm chung chung không có toạ độ
@@ -34,6 +35,8 @@ export function allItems() {
   }));
   // Chế độ "Danh sách của tôi": chỉ quay các mục người dùng tự nhập
   if (state.source[mode] === "mine") return custom;
+  // Tab Đi đâu, "📍 Gần tôi": trộn thêm chỗ thật quanh người dùng lấy từ bản đồ (nearSights.js)
+  if (mode === "di" && currentFilters().near === "near") return [...BASE.di, ...nearSightItems(savedLocation()), ...custom];
   return [...BASE[mode], ...custom];
 }
 

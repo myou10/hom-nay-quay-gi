@@ -1,24 +1,25 @@
 // Điểm khởi động: nối các phần giao diện lại với nhau.
 // File này chỉ điều phối, không chứa logic chi tiết.
 
-import { $ } from "./utils/dom.js?v=202612032330";
-import { state, currentFilters } from "./core/state.js?v=202612032330";
-import { clearAll } from "./core/storage.js?v=202612032330";
-import { addToHistory } from "./core/history.js?v=202612032330";
-import { TEXTS, greeting } from "./data/texts.js?v=202612032330";
-import { renderFilters, bindFilters } from "./ui/filters.js?v=202612032330";
-import { buildWheel, spin } from "./ui/wheel.js?v=202612032330";
-import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js?v=202612032330";
-import { resetTrio, bindTrio } from "./ui/trio.js?v=202612032330";
-import { renderHistory, renderLists, bindLists } from "./ui/lists.js?v=202612032330";
-import { renderStats } from "./ui/stats.js?v=202612032330";
-import { openList, bindListDialog } from "./ui/listDialog.js?v=202612032330";
-import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged } from "./ui/mascot.js?v=202612032330";
-import { toast } from "./ui/toast.js?v=202612032330";
-import { savedLocation, onLocationChange } from "./utils/location.js?v=202612032330";
-import { bindTheme } from "./ui/theme.js?v=202612032330";
-import { startGuide } from "./ui/guide.js?v=202612032330";
-import { bindWinControls } from "./ui/winControls.js?v=202612032330";
+import { $ } from "./utils/dom.js?v=202612040016";
+import { state, currentFilters } from "./core/state.js?v=202612040016";
+import { clearAll } from "./core/storage.js?v=202612040016";
+import { addToHistory } from "./core/history.js?v=202612040016";
+import { TEXTS, greeting } from "./data/texts.js?v=202612040016";
+import { renderFilters, bindFilters } from "./ui/filters.js?v=202612040016";
+import { buildWheel, spin } from "./ui/wheel.js?v=202612040016";
+import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js?v=202612040016";
+import { resetTrio, bindTrio } from "./ui/trio.js?v=202612040016";
+import { renderHistory, renderLists, bindLists } from "./ui/lists.js?v=202612040016";
+import { renderStats } from "./ui/stats.js?v=202612040016";
+import { openList, bindListDialog } from "./ui/listDialog.js?v=202612040016";
+import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged } from "./ui/mascot.js?v=202612040016";
+import { toast } from "./ui/toast.js?v=202612040016";
+import { savedLocation, onLocationChange } from "./utils/location.js?v=202612040016";
+import { bindTheme } from "./ui/theme.js?v=202612040016";
+import { startGuide } from "./ui/guide.js?v=202612040016";
+import { bindWinControls } from "./ui/winControls.js?v=202612040016";
+import { loadNearSights, hasNearSights } from "./core/nearSights.js?v=202612040016";
 
 /** Danh sách lựa chọn đổi (bộ lọc, thêm/xoá, loại): vẽ lại vòng quay và số liệu. */
 function refreshWheel() {
@@ -34,6 +35,27 @@ function onPicked(item) {
   addToHistory(item);
   renderHistory();
   renderStats();
+}
+
+/**
+ * Tab Đi đâu + "📍 Gần tôi" + đã có vị trí: tải thêm chỗ đi chơi thật quanh người dùng từ bản đồ
+ * (chạy nền, không chặn quay). Tải xong thì vẽ lại vòng quay. Lỗi thì vẫn dùng địa điểm soạn sẵn.
+ */
+let sightsBusy = false;
+function loadSightsIfNeeded() {
+  const me = savedLocation();
+  if (sightsBusy || !me || state.mode !== "di" || state.source.di === "mine" || currentFilters().near !== "near") return;
+  if (hasNearSights(me)) return;
+  sightsBusy = true;
+  loadNearSights(me)
+    .then((n) => {
+      if (state.mode !== "di") return;
+      refreshWheel();
+      renderLists();
+      toast(n ? `Đã thêm ${n} chỗ đi chơi quanh bạn từ bản đồ 🗺️` : "Bản đồ chưa có chỗ đi chơi nào gần bạn, dùng gợi ý có sẵn nha");
+    })
+    .catch(() => { if (state.mode === "di") toast("Bản đồ đang bận, tạm dùng gợi ý có sẵn nha"); })
+    .finally(() => { sightsBusy = false; });
 }
 
 const MODES = ["an", "di", "lam"];
@@ -58,6 +80,7 @@ function setMode(mode) {
   renderFilters();
   refreshWheel();
   renderLists();
+  loadSightsIfNeeded();
 }
 
 /**
@@ -115,6 +138,7 @@ for (const id of ["spin", "trioBtn"]) {
 onLocationChange(() => {
   renderFilters();
   if (state.current && state.mode === "an") showResult(state.current);
+  if (state.mode === "di") { refreshWheel(); loadSightsIfNeeded(); }
 });
 
 for (const m of MODES) $("t-" + m).addEventListener("click", () => switchMode(m));
@@ -140,6 +164,7 @@ bindTheme();
 bindFilters((key) => {
   renderTitle();
   refreshWheel();
+  loadSightsIfNeeded();
   if (key === "near") {
     // Đổi Gần tôi / Khác: kết quả / bốc 3 cũ thuộc chỗ cũ nên xoá đi, quay lại từ đầu
     state.farCenter = null;
@@ -156,7 +181,7 @@ bindResultActions({
   onFav: renderStats,
 });
 bindTrio(onPicked);
-bindListDialog(() => { refreshWheel(); renderLists(); });
+bindListDialog(() => { refreshWheel(); renderLists(); loadSightsIfNeeded(); });
 $("listBtn").addEventListener("click", openList);
 $("statPoolBtn").addEventListener("click", openList);
 bindLists(refreshWheel);

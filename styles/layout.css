@@ -22,7 +22,7 @@
 .win > .filters { margin: 0; padding: 18px var(--pad) 18px; border-bottom: 2.5px dashed var(--line); }
 .stage {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); /* cột vòng quay rộng hơn một chút */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   padding: var(--pad);
 }
 .stage-wheel { padding-right: 28px; display: flex; flex-direction: column; align-items: center; }

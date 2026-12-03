@@ -33,6 +33,7 @@ js/
     catalog.js          Gộp dữ liệu + món tự thêm, lọc theo bộ lọc
     picker.js           Chọn ngẫu nhiên có trọng số
     history.js          Ghi lịch sử kết quả, đếm số lần đã chốt
+    nearSights.js       Tab Đi đâu, Gần tôi: lấy thêm chỗ đi chơi thật quanh người dùng từ OpenStreetMap, trộn vào vòng quay
   ui/                   GIAO DIỆN (mỗi khu trên màn hình một file)
     filters.js          Hàng chip bộ lọc (Khu vực = 📍 Gần tôi / 🎲 Khác) + khung hỏi vị trí
     addressSuggest.js   Gợi ý địa chỉ khi gõ vào ô vị trí (giống Google Maps), chọn là có toạ độ chính xác
@@ -67,7 +68,8 @@ tools/
 | Thêm chỗ cụ thể cho "Làm ở đâu" | `js/data/venues.js`, rồi ghi tên vào `spots` trong `activities.js` |
 | Món ăn tìm ra ít / sai quán gần bạn: sửa từ khoá tìm | `js/data/foodSearch.js` |
 | Đổi số quán, bán kính tìm quán gần bạn | `MAX_RESULTS`, `RADII` trong `js/utils/osm.js` |
-| Đổi bán kính "📍 Gần tôi" ở tab Đi đâu (mặc định 40 km) | `NEAR_KM` trong `js/data/labels.js` |
+| Đổi bán kính "📍 Gần tôi" ở tab Đi đâu (mặc định 10 km, áp cho cả chỗ soạn sẵn lẫn chỗ lấy từ bản đồ) | `NEAR_KM` trong `js/data/labels.js` |
+| Đổi loại chỗ lấy từ bản đồ cho "📍 Gần tôi" (công viên, bảo tàng, TTTM...), nhãn và gợi ý "làm gì" của từng loại | `SIGHT_TAGS` trong `js/utils/osm.js`, `KIND` trong `js/core/nearSights.js` |
 | Đổi cách chọn điểm ngẫu nhiên khi chọn "🎲 Khác" ở tab Ăn gì | `randomCenter` trong `js/ui/result.js` |
 | Đánh dấu món đặc sản (chip "⭐ Món đặc sản") | trường `special: "<tỉnh / vùng>"` trong `js/data/foods.js` |
 | Thêm khu vực, kiểu địa điểm, nhóm hoạt động, mức giá | `js/data/labels.js` |
