@@ -3,10 +3,11 @@
 // Mỗi lần vào web: hiện hộp nhỏ hỏi "Bạn có cần hướng dẫn không?" với 2 nút
 //   "📖 Hướng dẫn sử dụng" (bắt đầu hướng dẫn) và "Không cần" (đóng hộp).
 //
-// Màn hình rộng (còn khoảng trống hai bên khung chính): bong bóng chỉ dẫn đứng ở lề, đi qua 3 bước
+// Màn hình rộng (còn khoảng trống hai bên khung chính): bong bóng chỉ dẫn đứng ở lề, đi qua 4 bước
 //   1. lề trái, ngang hàng tab: bấm để đổi Ăn gì / Đi đâu / Làm gì
 //   2. lề phải, ngang phần lựa chọn: chọn vài mục cho hợp ý
 //   3. lề trái, ngang vòng quay: bấm nút giữa để quay
+//   4. lề trái, ngang hàng nút Bốc 3 / Danh sách: đi nhóm thì Bốc 3, muốn thêm món riêng thì Danh sách
 //   Mỗi bước có nút "Tiếp" và "Bỏ qua". Bấm đúng chỗ đang chỉ cũng tính là xong bước đó.
 //   Nếu lề chưa đủ chỗ (laptop nhỏ, hoặc khung đang ở cỡ to mặc định) mà màn hình vẫn đủ rộng (≥ ROOM_MIN),
 //   khung chính tạm thu nhỏ lại (lớp .guide-room) để bong bóng vẫn đứng hai bên; xong hướng dẫn thì trả lại.
@@ -15,12 +16,13 @@
 //
 // Không ghi nhớ gì: lần sau vào web vẫn hỏi lại.
 
-import { $ } from "../utils/dom.js?v=202612041705";
+import { $ } from "../utils/dom.js?v=202612041706";
 
 const STEPS = [
   { key: "tabs", side: "left", text: "Bấm vào đây để đổi <b>Ăn gì</b>, <b>Đi đâu</b> hay <b>Làm gì</b> nha!" },
   { key: "filters", side: "right", text: "Chọn vài mục ở đây để vòng quay hợp ý bạn hơn" },
   { key: "spin", side: "left", text: "Xong rồi thì bấm nút giữa vòng quay để quay thôi!" },
+  { key: "extras", side: "left", text: "<b>👥 Bốc 3</b>: đi nhóm thì mỗi người loại 1 cái, còn lại là chốt.<br><b>📋 Danh sách</b>: xem và thêm món của bạn." },
 ];
 
 /** Bề rộng chỗ trống cần có ở mỗi bên khung chính để bong bóng đứng vừa */
@@ -39,6 +41,7 @@ let watching = false;
 function target(key) {
   if (key === "tabs") return document.querySelector(".tabs");
   if (key === "filters") return $("filters");
+  if (key === "extras") return document.querySelector(".stage-wheel .actions");
   return document.querySelector(".wheelbox");
 }
 
@@ -218,6 +221,8 @@ export function startGuide() {
   for (const btn of document.querySelectorAll(".tab")) btn.addEventListener("click", () => finishStep("tabs"));
   $("filters").addEventListener("click", (e) => { if (e.target.closest(".chip")) finishStep("filters"); });
   $("spin").addEventListener("click", () => finishStep("spin"));
+  $("trioBtn").addEventListener("click", () => finishStep("extras"));
+  $("listBtn").addEventListener("click", () => finishStep("extras"));
 
   // Chờ các phần trang hiện xong (hiệu ứng "rise") rồi mới hỏi
   setTimeout(askNeedGuide, 700);

@@ -234,7 +234,9 @@
 }
 .spin:active { translate: 0 3px; box-shadow: 0 2px 0 var(--outline), 0 6px 14px var(--accent-glow); }
 .spin:disabled { opacity: .6; cursor: default; }
-.actions .btn { min-height: 54px; }
+/* Bốc 3 / Danh sách: nút gọn vừa phải, cân với vòng quay */
+.actions .btn { min-height: 42px; padding: 0 16px; font-size: 15px; border-radius: 12px; }
+.stage-wheel .actions { gap: 8px; margin-top: 14px; }
 
 /* ---------- Bé thỏ linh vật + bong bóng thoại ---------- */
 /* Vòng quay + capybara đứng bên phải; bong bóng thoại trên đầu capybara */
