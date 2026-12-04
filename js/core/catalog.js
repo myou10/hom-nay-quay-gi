@@ -1,13 +1,13 @@
 // Gộp dữ liệu có sẵn + mục người dùng tự thêm, và lọc theo bộ lọc đang chọn.
 
-import { FOODS } from "../data/foods.js?v=202612041803";
-import { PLACES } from "../data/places.js?v=202612041803";
-import { ACTIVITIES } from "../data/activities.js?v=202612041803";
-import { state, currentFilters } from "./state.js?v=202612041803";
-import { NEAR_KM, specialsNear } from "../data/labels.js?v=202612041803";
-import { savedLocation } from "../utils/location.js?v=202612041803";
-import { distanceKm } from "../utils/geo.js?v=202612041803";
-import { nearSightItems } from "./nearSights.js?v=202612041803";
+import { FOODS } from "../data/foods.js?v=202612042002";
+import { PLACES } from "../data/places.js?v=202612042002";
+import { ACTIVITIES } from "../data/activities.js?v=202612042002";
+import { state, currentFilters } from "./state.js?v=202612042002";
+import { NEAR_KM, XA_KM, specialsNear } from "../data/labels.js?v=202612042002";
+import { savedLocation } from "../utils/location.js?v=202612042002";
+import { distanceKm } from "../utils/geo.js?v=202612042002";
+import { nearSightItems } from "./nearSights.js?v=202612042002";
 
 /**
  * Khoảng cách (km) từ người dùng tới một địa điểm. Địa điểm chung chung không có toạ độ
@@ -79,10 +79,10 @@ function matches(item, f, includeBanned) {
 
   if (state.mode === "di") {
     if (f.type !== "all" && !item.types.includes(f.type)) return false;
-    // "📍 Gần tôi": chỉ địa điểm trong NEAR_KM quanh người dùng.
+    // "📍 Gần tôi": chỉ địa điểm trong NEAR_KM quanh người dùng (chỗ "Đi xa" trong ngày: XA_KM).
     // "🎲 Khác": không lọc khoảng cách, gần hay xa tuỳ vòng quay. Chưa có vị trí thì không lọc.
     const me = savedLocation();
-    if (me && f.near === "near" && placeKm(item, me) > NEAR_KM) return false;
+    if (me && f.near === "near" && placeKm(item, me) > (item.types.includes("xa") ? XA_KM : NEAR_KM)) return false;
     // Đi với ai: địa điểm không ghi `who` thì hợp mọi kiểu (một mình, hẹn hò, nhóm bạn)
     if (f.who && f.who !== "all" && item.who && !item.who.includes(f.who)) return false;
     return true;

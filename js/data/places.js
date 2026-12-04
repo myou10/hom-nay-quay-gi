@@ -20,8 +20,12 @@
 //   img     – (không bắt buộc) ảnh từ Wikimedia Commons: { src: link ảnh thu nhỏ, page: trang ảnh,
 //             credit: "tác giả · giấy phép", note?: ghi chú }. Phải giữ credit + page để đúng giấy phép CC.
 //   todo    – 2–3 gợi ý "làm gì ở đây", hiện trong vé kết quả và khung danh sách
+//
+// Địa điểm ở các tỉnh thành khác nằm ở placesMore.js, được gộp vào PLACES ở cuối file này.
 
-export const PLACES = [
+import { PLACES_MORE } from "./placesMore.js?v=202612042002";
+
+const BASE_PLACES = [
   // ----- Trung tâm, văn hoá -----
   { name: "Phố đi bộ Nguyễn Huệ", img: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Nguyen_Hue_Street_2020.jpg/960px-Nguyen_Hue_Street_2020.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "page": "https://commons.wikimedia.org/wiki/File:Nguyen_Hue_Street_2020.jpg", "credit": "Timback · CC BY-SA 4.0"}, ticket: "Đi dạo miễn phí", types: ["dem", "ngoai"], price: 1, area: "tt", indoor: false, geo: [10.77541, 106.70014], desc: "Dạo bộ, xem nhạc đường phố, ngắm toà nhà về đêm.",
     todo: ["Xem nhạc đường phố buổi tối", "Chụp ảnh với toà UBND lên đèn", "Ghé Chung cư 42 uống cà phê"] },
@@ -285,3 +289,6 @@ export const PLACES = [
   { name: "Quảng trường Lâm Viên", img: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/L%C3%A2m_Vi%C3%AAn_square_%28August_7%2C_2018%29_%2843968583912%29.jpg/960px-L%C3%A2m_Vi%C3%AAn_square_%28August_7%2C_2018%29_%2843968583912%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "page": "https://commons.wikimedia.org/wiki/File:L%C3%A2m_Vi%C3%AAn_square_%28August_7%2C_2018%29_%2843968583912%29.jpg", "credit": "Damian Vo · CC BY-SA 2.0"}, city: "dl", ticket: "Đi dạo miễn phí", types: ["ngoai", "dem"], price: 1, indoor: false, geo: [11.93884, 108.44501], desc: "Quảng trường với nụ hoa dã quỳ khổng lồ bên hồ.",
     todo: ["Chụp ảnh với công trình nụ hoa", "Đi tối ngắm đèn", "Ăn vặt quanh quảng trường"] },
 ];
+
+/** Tất cả địa điểm: TP.HCM + các thành phố lớn (ở trên) và các tỉnh thành khác (placesMore.js) */
+export const PLACES = [...BASE_PLACES, ...PLACES_MORE];

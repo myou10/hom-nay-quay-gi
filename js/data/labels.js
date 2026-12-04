@@ -17,6 +17,10 @@ export const NEAR = { near: "📍 Gần tôi", far: "🎲 Khác (gần hay xa tu
  *  (js/core/nearSights.js) trong khoảng này là "📍 Gần tôi" */
 export const NEAR_KM = 10;
 
+/** Chỗ soạn sẵn kiểu "Đi xa" (types có "xa", vd Bái Đính, Kỳ Co, Lũng Cú) vẫn tính là "📍 Gần tôi" trong khoảng này (km),
+ *  vì là chuyến đi trong ngày nổi tiếng của vùng, thường nằm ngoài trung tâm. Kết quả có ghi "Cách bạn … km". */
+export const XA_KM = 80;
+
 /** Bữa ăn: mã 1 chữ -> nhãn (dùng trong trường `meals` của foods.js) */
 // Chip "Tối" (mã "c"); món ghi "k" (khuya) trong foods.js cũng tính là hợp mục này
 export const MEAL = { s: "Sáng", t: "Trưa", x: "Ăn vặt", c: "Tối" };
@@ -52,6 +56,46 @@ export const CITY = {
   ct: { name: "Cần Thơ", title: "Cần Thơ", center: [10.0341, 105.7880] },
   nha: { name: "Nha Trang", title: "Nha Trang", center: [12.2388, 109.1967] },
   dl: { name: "Đà Lạt", title: "Đà Lạt", center: [11.9404, 108.4583] },
+  // Các tỉnh thành khác (địa điểm ở placesMore.js)
+  sapa: { name: "Sa Pa", title: "Sa Pa", center: [22.3364, 103.8438] },
+  hlong: { name: "Hạ Long", title: "Hạ Long", center: [20.9545, 107.0635] },
+  nbinh: { name: "Ninh Bình", title: "Ninh Bình", center: [20.2506, 105.9745] },
+  hgiang: { name: "Hà Giang", title: "Hà Giang", center: [22.8233, 104.9836] },
+  lson: { name: "Lạng Sơn", title: "Lạng Sơn", center: [21.8537, 106.7615] },
+  cbang: { name: "Cao Bằng", title: "Cao Bằng", center: [22.6657, 106.2577] },
+  mchau: { name: "Mộc Châu", title: "Mộc Châu", center: [20.8473, 104.6354] },
+  dbien: { name: "Điện Biên Phủ", title: "Điện Biên", center: [21.386, 103.023] },
+  tnguyen: { name: "Thái Nguyên", title: "Thái Nguyên", center: [21.5942, 105.8482] },
+  bninh: { name: "Bắc Ninh", title: "Bắc Ninh", center: [21.1861, 106.0763] },
+  ndinh: { name: "Nam Định", title: "Nam Định", center: [20.42, 106.1683] },
+  thoa: { name: "Thanh Hóa", title: "Thanh Hóa", center: [19.8067, 105.7852] },
+  vinh: { name: "Vinh", title: "Vinh", center: [18.6796, 105.6813] },
+  dhoi: { name: "Đồng Hới", title: "Quảng Bình", center: [17.4689, 106.6223] },
+  qtri: { name: "Quảng Trị", title: "Quảng Trị", center: [16.8163, 107.1003] },
+  hoian: { name: "Hội An", title: "Hội An", center: [15.8801, 108.338] },
+  qngai: { name: "Quảng Ngãi", title: "Quảng Ngãi", center: [15.1205, 108.7923] },
+  qnhon: { name: "Quy Nhơn", title: "Quy Nhơn", center: [13.7765, 109.2237] },
+  tuyhoa: { name: "Tuy Hòa", title: "Phú Yên", center: [13.0955, 109.3209] },
+  prang: { name: "Phan Rang", title: "Ninh Thuận", center: [11.5675, 108.9886] },
+  pthiet: { name: "Phan Thiết", title: "Phan Thiết", center: [10.9289, 108.1021] },
+  kontum: { name: "Kon Tum", title: "Kon Tum", center: [14.3497, 108.0005] },
+  pleiku: { name: "Pleiku", title: "Gia Lai", center: [13.9833, 108.0] },
+  bmt: { name: "Buôn Ma Thuột", title: "Buôn Ma Thuột", center: [12.6667, 108.0378] },
+  vtau: { name: "Vũng Tàu", title: "Vũng Tàu", center: [10.346, 107.0843] },
+  cdao: { name: "Côn Đảo", title: "Côn Đảo", center: [8.6833, 106.6086] },
+  bhoa: { name: "Biên Hòa", title: "Đồng Nai", center: [10.9574, 106.8427] },
+  bduong: { name: "Thủ Dầu Một", title: "Bình Dương", center: [10.9804, 106.6519] },
+  tninh: { name: "Tây Ninh", title: "Tây Ninh", center: [11.3101, 106.0983] },
+  mytho: { name: "Mỹ Tho", title: "Tiền Giang", center: [10.36, 106.36] },
+  btre: { name: "Bến Tre", title: "Bến Tre", center: [10.2434, 106.3756] },
+  vlong: { name: "Vĩnh Long", title: "Vĩnh Long", center: [10.2537, 105.9722] },
+  dthap: { name: "Sa Đéc", title: "Đồng Tháp", center: [10.2899, 105.7569] },
+  chaudoc: { name: "Châu Đốc", title: "An Giang", center: [10.7053, 105.1166] },
+  htien: { name: "Hà Tiên", title: "Hà Tiên", center: [10.3833, 104.4833] },
+  pquoc: { name: "Phú Quốc", title: "Phú Quốc", center: [10.2167, 103.9667] },
+  strang: { name: "Sóc Trăng", title: "Sóc Trăng", center: [9.6025, 105.9739] },
+  blieu: { name: "Bạc Liêu", title: "Bạc Liêu", center: [9.2941, 105.7278] },
+  camau: { name: "Cà Mau", title: "Cà Mau", center: [9.1769, 105.1524] },
 };
 
 /** Thành phố của một địa điểm (mặc định TP.HCM) */
