@@ -1,11 +1,11 @@
 // "Đi nhóm, không ai chịu chọn?": bốc 3 lựa chọn, loại dần tới khi còn 1.
 // (Tab Làm gì chọn "Một mình" thì câu hướng dẫn đổi thành tự loại dần.)
 
-import { $, esc } from "../utils/dom.js?v=202612042129";
-import { filteredItems } from "../core/catalog.js?v=202612042129";
-import { state } from "../core/state.js?v=202612042129";
-import { pickMany } from "../core/picker.js?v=202612042129";
-import { toast } from "./toast.js?v=202612042129";
+import { $, esc } from "../utils/dom.js?v=202612042207";
+import { filteredItems } from "../core/catalog.js?v=202612042207";
+import { state } from "../core/state.js?v=202612042207";
+import { pickMany } from "../core/picker.js?v=202612042207";
+import { toast } from "./toast.js?v=202612042207";
 
 const TRIO_SIZE = 3;
 let options = []; // [{...item, out: boolean}]

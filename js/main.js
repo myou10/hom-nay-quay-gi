@@ -1,25 +1,25 @@
 // Điểm khởi động: nối các phần giao diện lại với nhau.
 // File này chỉ điều phối, không chứa logic chi tiết.
 
-import { $ } from "./utils/dom.js?v=202612042129";
-import { state, currentFilters } from "./core/state.js?v=202612042129";
-import { clearAll } from "./core/storage.js?v=202612042129";
-import { addToHistory } from "./core/history.js?v=202612042129";
-import { TEXTS, greeting } from "./data/texts.js?v=202612042129";
-import { renderFilters, bindFilters } from "./ui/filters.js?v=202612042129";
-import { buildWheel, spin } from "./ui/wheel.js?v=202612042129";
-import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js?v=202612042129";
-import { resetTrio, bindTrio } from "./ui/trio.js?v=202612042129";
-import { renderHistory, renderLists, bindLists } from "./ui/lists.js?v=202612042129";
-import { renderStats } from "./ui/stats.js?v=202612042129";
-import { openList, bindListDialog } from "./ui/listDialog.js?v=202612042129";
-import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged, bindMascotPoke } from "./ui/mascot.js?v=202612042129";
-import { toast } from "./ui/toast.js?v=202612042129";
-import { savedLocation, onLocationChange } from "./utils/location.js?v=202612042129";
-import { bindTheme } from "./ui/theme.js?v=202612042129";
-import { startGuide } from "./ui/guide.js?v=202612042129";
-import { bindWinControls } from "./ui/winControls.js?v=202612042129";
-import { loadNearSights, hasNearSights } from "./core/nearSights.js?v=202612042129";
+import { $ } from "./utils/dom.js?v=202612042207";
+import { state, currentFilters } from "./core/state.js?v=202612042207";
+import { clearAll } from "./core/storage.js?v=202612042207";
+import { addToHistory } from "./core/history.js?v=202612042207";
+import { TEXTS, greeting } from "./data/texts.js?v=202612042207";
+import { renderFilters, bindFilters } from "./ui/filters.js?v=202612042207";
+import { buildWheel, spin } from "./ui/wheel.js?v=202612042207";
+import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js?v=202612042207";
+import { resetTrio, bindTrio } from "./ui/trio.js?v=202612042207";
+import { renderHistory, renderLists, bindLists } from "./ui/lists.js?v=202612042207";
+import { renderStats } from "./ui/stats.js?v=202612042207";
+import { openList, bindListDialog } from "./ui/listDialog.js?v=202612042207";
+import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged, bindMascotPoke } from "./ui/mascot.js?v=202612042207";
+import { toast } from "./ui/toast.js?v=202612042207";
+import { savedLocation, onLocationChange } from "./utils/location.js?v=202612042207";
+import { bindTheme } from "./ui/theme.js?v=202612042207";
+import { startGuide } from "./ui/guide.js?v=202612042207";
+import { bindWinControls } from "./ui/winControls.js?v=202612042207";
+import { loadNearSights, hasNearSights } from "./core/nearSights.js?v=202612042207";
 
 /** Danh sách lựa chọn đổi (bộ lọc, thêm/xoá, loại): vẽ lại vòng quay và số liệu. */
 function refreshWheel() {
@@ -102,7 +102,8 @@ function switchMode(mode) {
 function renderGreeting() {
   const now = new Date();
   $("hello").textContent = greeting(now.getHours());
-  const date = now.toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long" });
+  // vd "Thứ Sáu, 4 tháng 12 năm 2026" (tự ghép "năm" cho đúng kiểu viết tiếng Việt)
+  const date = `${now.toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long" })} năm ${now.getFullYear()}`;
   $("today").textContent = date.charAt(0).toUpperCase() + date.slice(1);
 }
 
