@@ -1,9 +1,9 @@
 // Capybara linh vật: đổi câu trong bong bóng thoại (câu chọn ngẫu nhiên từ js/data/texts.js) và kiểu nhún nhảy theo tình huống.
 // Câu chữ nằm ở js/data/texts.js, kiểu chuyển động nằm ở styles/components.css.
 
-import { $ } from "../utils/dom.js?v=202612041657";
-import { state } from "../core/state.js?v=202612041657";
-import { TEXTS, MASCOT_TEXT } from "../data/texts.js?v=202612041657";
+import { $ } from "../utils/dom.js?v=202612041705";
+import { state } from "../core/state.js?v=202612041705";
+import { TEXTS, MASCOT_TEXT } from "../data/texts.js?v=202612041705";
 
 const HAPPY_MS = 1100; // thời gian nhảy mừng trước khi về nhún nhẹ
 
@@ -90,7 +90,10 @@ function poke() {
 /** Gắn sự kiện chọc (bấm / chạm / Enter / Space) cho capybara. Gọi một lần lúc mở trang. */
 export function bindMascotPoke() {
   const el = $("mascot");
-  el.addEventListener("click", poke);
+  // Bấm chuột / chạm: không cho capybara nhận focus, để không hiện viền focus quanh hình
+  // (viền chỉ hiện khi dùng phím Tab, cho người dùng bàn phím biết đang ở đâu)
+  el.addEventListener("mousedown", (e) => e.preventDefault());
+  el.addEventListener("click", (e) => { if (e.detail > 0) el.blur(); poke(); });
   el.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); poke(); }
   });
