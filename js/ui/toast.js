@@ -1,6 +1,6 @@
 // Thông báo nhỏ hiện ở cuối màn hình rồi tự ẩn.
 
-import { $ } from "../utils/dom.js?v=202612042002";
+import { $ } from "../utils/dom.js?v=202612042129";
 
 const SHOW_MS = 1800;
 let timer;
