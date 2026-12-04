@@ -1,40 +1,91 @@
 // Điểm khởi động: nối các phần giao diện lại với nhau.
 // File này chỉ điều phối, không chứa logic chi tiết.
 
-import { $ } from "./utils/dom.js?v=202612042207";
-import { state, currentFilters } from "./core/state.js?v=202612042207";
-import { clearAll } from "./core/storage.js?v=202612042207";
-import { addToHistory } from "./core/history.js?v=202612042207";
-import { TEXTS, greeting } from "./data/texts.js?v=202612042207";
-import { renderFilters, bindFilters } from "./ui/filters.js?v=202612042207";
-import { buildWheel, spin } from "./ui/wheel.js?v=202612042207";
-import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js?v=202612042207";
-import { resetTrio, bindTrio } from "./ui/trio.js?v=202612042207";
-import { renderHistory, renderLists, bindLists } from "./ui/lists.js?v=202612042207";
-import { renderStats } from "./ui/stats.js?v=202612042207";
-import { openList, bindListDialog } from "./ui/listDialog.js?v=202612042207";
-import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged, bindMascotPoke } from "./ui/mascot.js?v=202612042207";
-import { toast } from "./ui/toast.js?v=202612042207";
-import { savedLocation, onLocationChange } from "./utils/location.js?v=202612042207";
-import { bindTheme } from "./ui/theme.js?v=202612042207";
-import { startGuide } from "./ui/guide.js?v=202612042207";
-import { bindWinControls } from "./ui/winControls.js?v=202612042207";
-import { loadNearSights, hasNearSights } from "./core/nearSights.js?v=202612042207";
+import { $ } from "./utils/dom.js?v=202612042252";
+import { state, currentFilters, persist } from "./core/state.js?v=202612042252";
+import { clearAll } from "./core/storage.js?v=202612042252";
+import { addToHistory, absorbLegacy } from "./core/history.js?v=202612042252";
+import { tabReady, loadTab, preloadAll } from "./core/data.js?v=202612042252";
+import { findItem } from "./core/catalog.js?v=202612042252";
+import { addCustomNames } from "./core/custom.js?v=202612042252";
+import { readSharedList, clearShareHash } from "./core/share.js?v=202612042252";
+import { TEXTS, greeting } from "./data/texts.js?v=202612042252";
+import { renderFilters, bindFilters } from "./ui/filters.js?v=202612042252";
+import { buildWheel, spin, showWheelMessage, wheelPoolSize, MAX_SLOTS, isSpinning } from "./ui/wheel.js?v=202612042252";
+import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js?v=202612042252";
+import { resetTrio, bindTrio } from "./ui/trio.js?v=202612042252";
+import { renderHistory, renderLists, bindLists } from "./ui/lists.js?v=202612042252";
+import { renderStats } from "./ui/stats.js?v=202612042252";
+import { openList, bindListDialog } from "./ui/listDialog.js?v=202612042252";
+import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged, bindMascotPoke } from "./ui/mascot.js?v=202612042252";
+import { toast } from "./ui/toast.js?v=202612042252";
+import { savedLocation, onLocationChange } from "./utils/location.js?v=202612042252";
+import { bindTheme } from "./ui/theme.js?v=202612042252";
+import { startGuide, openGuide } from "./ui/guide.js?v=202612042252";
+import { spinCombo, bindCombo } from "./ui/combo.js?v=202612042252";
+import { confetti } from "./ui/confetti.js?v=202612042252";
+import { unlock, tick, ting, soundOn, setSound } from "./utils/sound.js?v=202612042252";
+import { bindWinControls } from "./ui/winControls.js?v=202612042252";
+import { loadNearSights, hasNearSights } from "./core/nearSights.js?v=202612042252";
 
 /** Danh sách lựa chọn đổi (bộ lọc, thêm/xoá, loại): vẽ lại vòng quay và số liệu. */
 function refreshWheel() {
   buildWheel();
+  afterWheel();
+}
+
+/** Sau khi dựng vòng quay: số liệu, linh vật, nút "Đổi đĩa" (chỉ bật khi có hơn 10 lựa chọn) */
+function afterWheel() {
   renderStats();
-  mascotOptionsChanged(state.slots.length > 0);
+  if (tabReady(state.mode)) mascotOptionsChanged(state.slots.length > 0);
+  const more = wheelPoolSize() > MAX_SLOTS;
+  $("shuffleBtn").disabled = !more;
+  $("shuffleBtn").title = more ? `Bốc ${MAX_SLOTS} ô khác trong ${wheelPoolSize()} lựa chọn` : `Chỉ có ${wheelPoolSize()} lựa chọn, đĩa đã hiện hết`;
+}
+
+/** Bắn giấy màu từ kim chỉ của vòng quay */
+function celebrate() {
+  const pin = document.querySelector(".pin").getBoundingClientRect();
+  confetti(pin.left + pin.width / 2, pin.top + pin.height);
 }
 
 /** Khi có kết quả (từ vòng quay hoặc bốc 3): hiện vé, ghi lịch sử, cập nhật số liệu. */
 function onPicked(item) {
+  ting();
+  celebrate();
   mascotPicked(item);
   showResult(item);
   addToHistory(item);
   renderHistory();
   renderStats();
+}
+
+/**
+ * Nạp dữ liệu của tab (core/data.js), xong thì xếp lịch sử bản cũ về đúng tab.
+ * Tab Ăn gì có sẵn (foods.js nạp cùng trang) nên xong ngay.
+ */
+function ensureTab(mode) {
+  return loadTab(mode).then(() => {
+    if (absorbLegacy(mode) && state.mode === mode) renderHistory();
+  });
+}
+
+/** Tab vừa mở chưa có dữ liệu: vòng quay hiện "đang tải", nạp xong thì dựng lại. */
+function loadTabThenRefresh(mode) {
+  ensureTab(mode).then(
+    () => {
+      if (state.mode !== mode) return;
+      refreshWheel();
+      renderLists();
+      loadSightsIfNeeded();
+    },
+    () => {
+      if (state.mode !== mode) return;
+      showWheelMessage("Không tải được danh sách", "Kiểm tra mạng rồi bấm lại tab nhé");
+      afterWheel();
+      toast("Không tải được dữ liệu, kiểm tra mạng rồi bấm lại tab nhé");
+    },
+  );
 }
 
 /**
@@ -80,7 +131,9 @@ function setMode(mode) {
   renderFilters();
   refreshWheel();
   renderLists();
-  loadSightsIfNeeded();
+  renderHistory();
+  if (tabReady(mode)) loadSightsIfNeeded();
+  else loadTabThenRefresh(mode);
 }
 
 /**
@@ -89,7 +142,11 @@ function setMode(mode) {
  *  có lúc làm tab chuyển chậm vài giây.)
  */
 function switchMode(mode) {
-  if (mode === state.mode) return;
+  if (mode === state.mode) {
+    // Bấm lại tab đang mở sau khi tải lỗi: thử tải lại
+    if (!tabReady(mode)) loadTabThenRefresh(mode);
+    return;
+  }
   setMode(mode);
   for (const el of document.querySelectorAll(".filters, .stage")) {
     el.classList.remove("swap");
@@ -126,9 +183,12 @@ function askLocation() {
   $("locInput")?.focus({ preventScroll: true });
 }
 
-// Chặn quay / bốc 3 khi cần vị trí. Gắn trước bindTrio để chạy trước và dừng được cú bấm.
+// Chặn quay / bốc 3 khi cần vị trí, hoặc khi dữ liệu tab còn đang tải.
+// Gắn trước bindTrio để chạy trước và dừng được cú bấm.
 for (const id of ["spin", "trioBtn"]) {
   $(id).addEventListener("click", (e) => {
+    unlock(); // cú bấm đầu tiên: cho phép phát âm thanh (trình duyệt chặn nếu chưa có tương tác)
+    if (!tabReady(state.mode)) { e.stopImmediatePropagation(); toast("Đang tải danh sách, chờ xíu nha"); return; }
     if (!needsLocation()) return;
     e.stopImmediatePropagation();
     askLocation();
@@ -143,13 +203,67 @@ onLocationChange(() => {
   if (state.mode === "di") { refreshWheel(); loadSightsIfNeeded(); }
 });
 
-for (const m of MODES) $("t-" + m).addEventListener("click", () => switchMode(m));
+for (const m of MODES) {
+  $("t-" + m).addEventListener("click", () => switchMode(m));
+  // Rê chuột / chạm vào tab: tải sẵn dữ liệu của tab đó (thường đã có nhờ preloadAll)
+  for (const ev of ["pointerenter", "focus"]) $("t-" + m).addEventListener(ev, () => { loadTab(m).catch(() => {}); }, { passive: true });
+}
 $("spin").addEventListener("click", () => {
   if (!state.slots.length) return;
   resetTrio(); // bốc 3 và vòng quay dùng chung cột kết quả
   mascotSpinning();
-  spin(onPicked);
+  spin(onPicked, tick);
 });
+
+/** Phím Space: quay (khi không đang gõ chữ, không mở khung Danh sách / hướng dẫn, không đứng trên nút khác) */
+document.addEventListener("keydown", (e) => {
+  if (e.code !== "Space" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const el = e.target instanceof Element && e.target !== document.body ? e.target : document.activeElement;
+  if (el?.closest("input, textarea, select, button, a, [contenteditable], [role=button], summary, dialog")) return;
+  if (document.querySelector("dialog[open], .guide-ask")) return;
+  e.preventDefault(); // không cuộn trang
+  if (isSpinning() || $("spin").disabled) return;
+  $("spin").click();
+});
+
+/** 🎲 Đổi đĩa: bốc 10 ô khác trong các lựa chọn hợp bộ lọc */
+$("shuffleBtn").addEventListener("click", () => {
+  if (isSpinning() || wheelPoolSize() <= MAX_SLOTS) return;
+  buildWheel({ fresh: true });
+  afterWheel();
+  toast("Đã đổi đĩa mới 🎲");
+});
+
+/** ✨ Combo 1 buổi: 1 món ăn + 1 chỗ đi chơi (tab Làm gì: 1 hoạt động) */
+async function combo() {
+  unlock();
+  resetTrio();
+  if (await spinCombo()) {
+    ting();
+    celebrate();
+    renderHistory();
+    renderStats();
+    if (matchMedia("(max-width: 860px)").matches) $("result").scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+}
+$("comboBtn").addEventListener("click", combo);
+bindCombo(combo);
+
+/** Nút 🔊 / 🔇: bật tắt âm thanh vòng quay (nhớ lựa chọn) */
+function renderSoundBtn() {
+  const on = soundOn();
+  $("soundBtn").textContent = on ? "🔊" : "🔇";
+  $("soundBtn").setAttribute("aria-pressed", String(on));
+  $("soundBtn").title = on ? "Đang bật âm thanh (bấm để tắt)" : "Đang tắt âm thanh (bấm để bật)";
+}
+$("soundBtn").addEventListener("click", () => {
+  setSound(!soundOn());
+  renderSoundBtn();
+  if (soundOn()) ting();
+  toast(soundOn() ? "Đã bật âm thanh 🔊" : "Đã tắt âm thanh 🔇");
+});
+renderSoundBtn();
+$("guideBtn").addEventListener("click", openGuide);
 
 /** Nút 🔄: xoá toàn bộ dữ liệu đã lưu rồi tải lại trang như mới (hỏi lại trước khi xoá). */
 $("resetBtn").addEventListener("click", () => {
@@ -184,13 +298,58 @@ bindResultActions({
   onFav: renderStats,
 });
 bindTrio(onPicked);
-bindListDialog(() => { refreshWheel(); renderLists(); loadSightsIfNeeded(); });
+bindListDialog({
+  onListChange: () => { refreshWheel(); renderLists(); loadSightsIfNeeded(); },
+  onFav: () => {
+    renderStats();
+    // Vé đang hiện đúng mục vừa thích / bỏ thích: đổi chữ trên nút Thích của vé
+    const btn = document.querySelector('#result [data-action="fav"]');
+    if (btn && state.current) btn.textContent = state.fav.includes(state.current.name) ? "💛 Bỏ thích" : "🤍 Thích";
+  },
+});
 $("listBtn").addEventListener("click", openList);
 $("statPoolBtn").addEventListener("click", openList);
-bindLists(refreshWheel);
+/** Bấm một mục trong "Gần đây đã ra": xem lại vé của mục đó (không tính thêm lần chốt) */
+bindLists(refreshWheel, (name) => {
+  const item = findItem(name);
+  if (!item) { toast("Mục này không còn trong danh sách (đã xoá, hoặc là chỗ lấy từ bản đồ lần trước)"); return; }
+  resetTrio();
+  mascotPicked(item);
+  showResult(item);
+  $("result").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
+
+/**
+ * Mở link bạn bè chia sẻ (#tab=an&ds=...): hỏi trước, đồng ý thì thêm các mục vào "Danh sách của tôi"
+ * của tab đó và chỉ quay các mục này. Không đồng ý thì thôi, không lưu gì.
+ */
+function openSharedList() {
+  const shared = readSharedList();
+  if (!shared) return false;
+  clearShareHash();
+  const { mode, names } = shared;
+  const tab = { an: "Ăn gì", di: "Đi đâu", lam: "Làm gì" }[mode];
+  const preview = names.slice(0, 8).join(", ") + (names.length > 8 ? `, … (${names.length} mục)` : "");
+  if (!confirm(`Bạn được gửi một danh sách ${names.length} mục cho tab ${tab}:\n${preview}\n\nThêm vào "Danh sách của tôi" và chỉ quay các mục này?`)) return false;
+  state.source[mode] = "mine";
+  persist("source");
+  addCustomNames(mode, names);
+  if (mode === state.mode) { refreshWheel(); renderLists(); } else switchMode(mode);
+  toast(`Đã nhận danh sách ${names.length} mục · vòng quay chỉ quay các mục này 🎡`);
+  return true;
+}
 
 renderGreeting();
-renderHistory();
 setMode("an");
+ensureTab("an");
 bindWinControls(MODES, () => state.mode, switchMode);
-startGuide();
+openSharedList();
+startGuide(); // hộp hỏi hướng dẫn chỉ hiện lần đầu (sgq-guide-seen)
+
+// Trang ổn định rồi thì tải dần dữ liệu còn lại ở chế độ nền (đổi tab, ra vé không phải chờ)
+const startPreload = () => preloadAll((key) => {
+  if (key === "places") ensureTab("di");
+  if (key === "activities") ensureTab("lam");
+});
+if (document.readyState === "complete") startPreload();
+else addEventListener("load", startPreload, { once: true });

@@ -1,7 +1,9 @@
 // Hướng dẫn sử dụng web.
 //
-// Mỗi lần vào web: hiện hộp nhỏ hỏi "Bạn có cần hướng dẫn không?" với 2 nút
+// Lần đầu vào web: hiện hộp nhỏ hỏi "Bạn có cần hướng dẫn không?" với 2 nút
 //   "📖 Hướng dẫn sử dụng" (bắt đầu hướng dẫn) và "Không cần" (đóng hộp).
+// Bấm nút nào cũng ghi nhớ (localStorage "sgq-guide-seen") nên lần sau không hỏi lại.
+// Muốn xem lại lúc nào cũng được: nút "?" trên hàng tab (openGuide).
 //
 // Màn hình rộng (còn khoảng trống hai bên khung chính): bong bóng chỉ dẫn đứng ở lề, đi qua 4 bước
 //   1. lề trái, ngang hàng tab: bấm để đổi Ăn gì / Đi đâu / Làm gì
@@ -14,9 +16,10 @@
 // Màn hình hẹp (điện thoại, máy tính bảng): không có lề, nên hiện 2 dòng chỉ dẫn ngay trong trang
 //   (trên hàng tab và trên phần lựa chọn), mỗi dòng có nút "Đã hiểu".
 //
-// Không ghi nhớ gì: lần sau vào web vẫn hỏi lại.
+import { $ } from "../utils/dom.js?v=202612042252";
+import { load, save } from "../core/storage.js?v=202612042252";
 
-import { $ } from "../utils/dom.js?v=202612042207";
+const markSeen = () => save("guide-seen", true);
 
 const STEPS = [
   { key: "tabs", side: "left", text: "Bấm vào đây để đổi <b>Ăn gì</b>, <b>Đi đâu</b> hay <b>Làm gì</b> nha!" },
@@ -53,6 +56,7 @@ function focusEl(key) {
 // ---------- Hộp hỏi lúc vào web ----------
 
 function askNeedGuide() {
+  if (running || load("guide-seen", false)) return; // đã bấm "?" trong lúc chờ
   const box = document.createElement("div");
   box.className = "guide-ask";
   box.setAttribute("role", "dialog");
@@ -67,6 +71,7 @@ function askNeedGuide() {
     const btn = e.target.closest("button[data-ask]");
     if (!btn) return;
     box.remove();
+    markSeen();
     if (btn.dataset.ask === "yes") runGuide();
   });
   document.body.append(box);
@@ -196,6 +201,7 @@ function update() {
 }
 
 function runGuide() {
+  if (running) endGuide();
   running = true;
   seen = {};
   wide = null;
@@ -210,6 +216,7 @@ function runGuide() {
 
 function endGuide() {
   running = false;
+  markSeen();
   document.querySelector(".app").classList.remove("guide-room");
   showStep(-1);
   removeHints();
@@ -224,6 +231,12 @@ export function startGuide() {
   $("trioBtn").addEventListener("click", () => finishStep("extras"));
   $("listBtn").addEventListener("click", () => finishStep("extras"));
 
-  // Chờ các phần trang hiện xong (hiệu ứng "rise") rồi mới hỏi
-  setTimeout(askNeedGuide, 700);
+  // Chỉ hỏi lần đầu. Chờ các phần trang hiện xong (hiệu ứng "rise") rồi mới hỏi
+  if (!load("guide-seen", false)) setTimeout(askNeedGuide, 700);
+}
+
+/** Nút "?": mở lại hướng dẫn từ đầu (đóng hộp hỏi nếu đang hiện). */
+export function openGuide() {
+  document.querySelector(".guide-ask")?.remove();
+  runGuide();
 }

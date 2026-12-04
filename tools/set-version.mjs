@@ -37,7 +37,7 @@ function rewrite(path, re) {
 
 // index.html: <link href="styles/x.css?v=..."> và <script src="js/main.js?v=...">
 rewrite("index.html", /((?:href|src)=")((?:styles|js)\/[^"]+\.(?:css|js)(?:\?v=[^"]*)?)(")/g);
-// Mọi file JS: import ... from "./x.js" / "../x.js"
-for (const f of walk("js")) rewrite(f, /(from\s*["'])(\.{1,2}\/[^"']+\.js(?:\?v=[^"']*)?)(["'])/g);
+// Mọi file JS: import ... from "./x.js" / "../x.js", và import("../x.js") nạp theo nhu cầu (js/core/data.js)
+for (const f of walk("js")) rewrite(f, /((?:from\s*|import\(\s*)["'])(\.{1,2}\/[^"']+\.js(?:\?v=[^"']*)?)(["'])/g);
 
 console.log(`Phiên bản ${v}: đã gắn cho ${links} chỗ trong ${files} file.`);

@@ -1,15 +1,21 @@
-// Khung "Gần đây đã ra" + quản lý danh sách: thêm món/chỗ riêng, trả lại món đã loại, xoá lịch sử.
+// Khung "Gần đây đã ra" (riêng từng tab, bấm một mục để xem lại vé) + quản lý danh sách:
+// thêm món/chỗ riêng, trả lại món đã loại, xoá lịch sử.
 
-import { $, esc } from "../utils/dom.js?v=202612042207";
-import { state, persist } from "../core/state.js?v=202612042207";
-import { allItems } from "../core/catalog.js?v=202612042207";
-import { clearHistory } from "../core/history.js?v=202612042207";
-import { toast } from "./toast.js?v=202612042207";
+import { $, esc } from "../utils/dom.js?v=202612042252";
+import { state, persist } from "../core/state.js?v=202612042252";
+import { clearHistory, historyOf } from "../core/history.js?v=202612042252";
+import { addCustomNames, addedMessage, splitLines } from "../core/custom.js?v=202612042252";
+import { TEXTS } from "../data/texts.js?v=202612042252";
+import { toast } from "./toast.js?v=202612042252";
+
+const TAB_NAME = { an: "Ăn gì", di: "Đi đâu", lam: "Làm gì" };
 
 export function renderHistory() {
-  $("hist").innerHTML = state.hist.length
-    ? state.hist.map((n) => `<li>${esc(n)}</li>`).join("")
-    : `<li class="empty">Chưa quay lần nào.</li>`;
+  const hist = historyOf();
+  $("histLbl").textContent = `🕘 Gần đây đã ra · ${TAB_NAME[state.mode]}`;
+  $("hist").innerHTML = hist.length
+    ? hist.map((n) => `<li><button class="hist-btn" type="button" data-hist="${esc(n)}" title="Xem lại vé ${esc(n)}">${esc(n)}</button></li>`).join("")
+    : `<li class="empty">Chưa quay lần nào ở tab này.</li>`;
 }
 
 export function renderLists() {
@@ -24,30 +30,29 @@ export function renderLists() {
 
 function addCustom(onListChange) {
   const input = $("newName");
-  const name = input.value.trim();
-  if (!name) return;
-  if (allItems().some((x) => x.name.toLowerCase() === name.toLowerCase())) {
-    toast("Đã có trong danh sách");
-    return;
-  }
-  // Không còn chọn mức giá: lưu p = 2 (mức giữa) để dữ liệu cũ / mới cùng dạng
-  state.custom[state.mode].push({ n: name, p: 2 });
-  persist("custom");
+  const names = splitLines(input.value);
+  if (!names.length) return;
+  const res = addCustomNames(state.mode, names);
+  toast(addedMessage(state.mode, res, TEXTS[state.mode].unit));
+  if (!res.added.length) return;
   input.value = "";
   renderLists();
   onListChange();
-  toast(state.source[state.mode] === "mine"
-    ? `Đã thêm ${name} · vòng quay chỉ quay mục của bạn`
-    : `Đã thêm ${name} · gộp vào danh sách web`);
 }
 
 /**
  * @param {() => void} onListChange gọi khi danh sách lựa chọn đổi (cần dựng lại vòng quay)
+ * @param {(name: string) => void} onHistoryPick bấm một mục trong "Gần đây đã ra": xem lại vé của mục đó
  */
-export function bindLists(onListChange) {
+export function bindLists(onListChange, onHistoryPick) {
   $("addBtn").addEventListener("click", () => addCustom(onListChange));
   $("newName").addEventListener("keydown", (e) => {
     if (e.key === "Enter") addCustom(onListChange);
+  });
+
+  $("hist").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-hist]");
+    if (btn) onHistoryPick(btn.dataset.hist);
   });
 
   $("customs").addEventListener("click", (e) => {
@@ -71,6 +76,6 @@ export function bindLists(onListChange) {
   $("clearHist").addEventListener("click", () => {
     clearHistory();
     renderHistory();
-    toast("Đã xoá lịch sử");
+    toast(`Đã xoá lịch sử tab ${TAB_NAME[state.mode]}`);
   });
 }

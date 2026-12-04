@@ -1,7 +1,7 @@
 // Trạng thái chung của ứng dụng: đang ở tab nào, bộ lọc, danh sách thích/loại...
 // Các module khác đọc/sửa `state`, rồi gọi `persist(...)` cho phần cần lưu lại.
 
-import { load, save } from "./storage.js?v=202612042207";
+import { load, save } from "./storage.js?v=202612042252";
 
 /** Đoán bữa ăn theo giờ hiện tại để chọn sẵn bộ lọc "Bữa". */
 function mealByHour(hour) {
@@ -9,6 +9,23 @@ function mealByHour(hour) {
   if (hour < 14) return "t";
   if (hour < 17) return "x";
   return "c"; // từ 17 giờ tới sáng: "Tối" (món khuya cũng tính vào mục này)
+}
+
+/**
+ * Lịch sử kết quả, tách riêng từng tab: { an: [...], di: [...], lam: [...], legacy: [...] }.
+ * Bản cũ lưu một danh sách chung ở khoá "sgq-hist": chuyển sang "legacy", rồi history.js
+ * xếp từng tên về đúng tab khi dữ liệu tab đó nạp xong (absorbLegacy). Khoá cũ giữ nguyên, không xoá.
+ */
+function loadHistory() {
+  const empty = { an: [], di: [], lam: [], legacy: [] };
+  const byTab = load("hist-tabs", null);
+  if (byTab && typeof byTab === "object" && !Array.isArray(byTab)) {
+    for (const k of Object.keys(empty)) if (Array.isArray(byTab[k])) empty[k] = byTab[k].filter((n) => typeof n === "string");
+    return empty;
+  }
+  const old = load("hist", []);
+  if (Array.isArray(old)) empty.legacy = old.filter((n) => typeof n === "string");
+  return empty;
 }
 
 export const state = {
@@ -30,8 +47,8 @@ export const state = {
   fav: load("fav", []),
   /** Tên các món/chỗ đã bấm "Không bao giờ ra nữa" */
   ban: load("ban", []),
-  /** Lịch sử kết quả gần nhất, mới nhất đứng đầu */
-  hist: load("hist", []),
+  /** Lịch sử kết quả gần nhất của từng tab, mới nhất đứng đầu */
+  hist: loadHistory(),
   /** Mục người dùng tự thêm: { an: [{n, p}], di: [...], lam: [...] } */
   custom: { an: [], di: [], lam: [], ...load("custom", {}) },
   /**
@@ -54,7 +71,7 @@ export const state = {
 };
 
 // Tên khoá trong localStorage (giữ nguyên tên cũ để không mất dữ liệu đã lưu)
-const STORAGE_KEY = { fav: "fav", ban: "ban", hist: "hist", custom: "custom", noRepeat: "norep", picks: "picks", source: "source" };
+const STORAGE_KEY = { fav: "fav", ban: "ban", hist: "hist-tabs", custom: "custom", noRepeat: "norep", picks: "picks", source: "source" };
 
 /** Lưu một phần của state vào localStorage. Ví dụ: persist("fav") */
 export function persist(field) {

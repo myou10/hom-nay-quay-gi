@@ -4,15 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hôm Nay Quay Gì</title>
+  <meta name="description" content="Vòng quay giúp chọn hôm nay ăn gì, đi đâu, làm gì ở TP.HCM, Hà Nội, Đà Nẵng và nhiều tỉnh thành: lọc theo bữa, vị trí, đi với ai; bốc 3 cho nhóm bạn, gợi ý quán gần bạn.">
+  <meta name="theme-color" content="#ffd3dc">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hôm Nay Quay Gì 🎡 Ăn gì · Đi đâu · Làm gì">
+  <meta property="og:description" content="Phân vân ăn gì, đi đâu, làm gì? Quay một vòng là có kèo, kèm gợi ý quán và chỗ chơi gần bạn.">
+  <meta property="og:locale" content="vi_VN">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=VT323&display=swap" rel="stylesheet">
   <!-- Đặt chế độ sáng / tối đã chọn trước khi vẽ trang để không bị nháy màu (xem js/ui/theme.js) -->
   <script>try { var t = JSON.parse(localStorage.getItem("sgq-theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <!-- ?v=...: số phiên bản để trình duyệt tải bản mới. KHÔNG sửa tay: chạy "node tools/set-version.mjs" (đổi cả index.html lẫn mọi import trong js/) -->
-  <link rel="stylesheet" href="styles/theme.css?v=202612042207">
-  <link rel="stylesheet" href="styles/layout.css?v=202612042207">
-  <link rel="stylesheet" href="styles/components.css?v=202612042207">
-  <script type="module" src="js/main.js?v=202612042207"></script>
+  <link rel="stylesheet" href="styles/theme.css?v=202612042252">
+  <link rel="stylesheet" href="styles/layout.css?v=202612042252">
+  <link rel="stylesheet" href="styles/components.css?v=202612042252">
+  <script type="module" src="js/main.js?v=202612042252"></script>
 </head>
 <body>
 <div class="app">
@@ -35,6 +45,8 @@
         <button class="tab" role="tab" id="t-lam" aria-selected="false"><span class="tab-ico" aria-hidden="true">🎨</span> Làm gì</button>
       </div>
       <div class="win-tools">
+        <button class="icon-btn" id="guideBtn" title="Xem hướng dẫn sử dụng" aria-label="Xem hướng dẫn sử dụng"><b class="ib-q" aria-hidden="true">?</b></button>
+        <button class="icon-btn" id="soundBtn" title="Bật / tắt âm thanh" aria-label="Âm thanh vòng quay" aria-pressed="true">🔊</button>
         <button class="icon-btn" id="themeBtn" title="Chuyển chế độ sáng / tối" aria-label="Chuyển chế độ sáng / tối">🌙</button>
         <button class="icon-btn" id="resetBtn" title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu"><span class="ib-ico" aria-hidden="true">🔄</span></button>
         <span class="win-btns">
@@ -180,6 +192,8 @@
       <div class="actions">
         <button class="btn" id="trioBtn" title="Bốc 3 lựa chọn, mỗi người lần lượt loại một cái">👥 Bốc 3</button>
         <button class="btn" id="listBtn">📋 Danh sách</button>
+        <button class="btn" id="shuffleBtn" title="Bốc 10 ô khác trong các lựa chọn hợp bộ lọc">🎲 Đổi đĩa</button>
+        <button class="btn" id="comboBtn" title="Quay nhanh 1 món ăn + 1 chỗ đi chơi (ở tab Làm gì: 1 hoạt động)">✨ Combo 1 buổi</button>
       </div>
 
     </div>
@@ -204,17 +218,17 @@
 
   <!-- Lịch sử + quản lý danh sách (js/ui/lists.js) -->
   <section class="hist-section">
-    <p class="lbl">🕘 Gần đây đã ra</p>
-    <ul class="hist" id="hist"></ul>
+    <p class="lbl" id="histLbl">🕘 Gần đây đã ra</p>
+    <ul class="hist" id="hist" aria-label="Bấm một mục để xem lại vé"></ul>
     <details>
       <summary>Thêm món / chỗ / hoạt động của bạn, quản lý danh sách</summary>
       <div class="add">
-        <input id="newName" placeholder="Ví dụ: Bún mắm cô Ba đầu hẻm" maxlength="60">
+        <input id="newName" placeholder="Ví dụ: Bún mắm cô Ba đầu hẻm" maxlength="60" aria-label="Tên mục muốn thêm">
         <button class="btn p" id="addBtn">Thêm</button>
       </div>
       <p class="lbl">Bạn tự thêm</p><div class="mini" id="customs"></div>
       <p class="lbl">Đã loại (bấm để trả lại)</p><div class="mini" id="bans"></div>
-      <button class="btn" id="clearHist">Xoá lịch sử đã ra</button>
+      <button class="btn" id="clearHist">Xoá lịch sử tab này</button>
     </details>
   </section>
 
@@ -238,14 +252,18 @@
   </div>
   <p class="src-note" id="srcNote"></p>
   <form class="dlg-add" id="listAddForm">
-    <input id="listNewName" maxlength="60" placeholder="Thêm món / chỗ / hoạt động bạn muốn…" aria-label="Tên mục muốn thêm">
+    <input id="listNewName" maxlength="60" placeholder="Thêm món / chỗ / hoạt động bạn muốn…" aria-label="Tên mục muốn thêm (dán nhiều dòng để thêm nhiều mục)">
     <button class="btn p" type="submit">＋ Thêm</button>
   </form>
+  <div class="dlg-share">
+    <p class="src-note">💡 Dán nhiều dòng một lúc (mỗi dòng một mục) để thêm nhanh cả danh sách nhóm.</p>
+    <button class="btn" id="shareList" type="button" title="Tạo link gửi bạn bè để quay cùng các mục bạn tự thêm">🔗 Chia sẻ danh sách</button>
+  </div>
   <div class="dlg-tools">
     <input id="listSearch" type="search" placeholder="Tìm theo tên, gõ không dấu cũng được…" aria-label="Tìm theo tên">
     <label class="switch"><input type="checkbox" id="listShowBanned"> Hiện cả mục đã loại</label>
   </div>
-  <p class="legend">🎡 đang có trên vòng quay · ⭐ đã thích</p>
+  <p class="legend">🎡 đang có trên vòng quay · ⭐ đã thích · ✍️ bạn tự thêm</p>
   <ul class="list-items" id="listItems"></ul>
 </dialog>
 </body>

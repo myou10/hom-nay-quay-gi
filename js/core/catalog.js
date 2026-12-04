@@ -1,13 +1,11 @@
 // Gộp dữ liệu có sẵn + mục người dùng tự thêm, và lọc theo bộ lọc đang chọn.
 
-import { FOODS } from "../data/foods.js?v=202612042207";
-import { PLACES } from "../data/places.js?v=202612042207";
-import { ACTIVITIES } from "../data/activities.js?v=202612042207";
-import { state, currentFilters } from "./state.js?v=202612042207";
-import { NEAR_KM, XA_KM, specialsNear } from "../data/labels.js?v=202612042207";
-import { savedLocation } from "../utils/location.js?v=202612042207";
-import { distanceKm } from "../utils/geo.js?v=202612042207";
-import { nearSightItems } from "./nearSights.js?v=202612042207";
+import { baseItems } from "./data.js?v=202612042252";
+import { state } from "./state.js?v=202612042252";
+import { NEAR_KM, XA_KM, specialsNear } from "../data/labels.js?v=202612042252";
+import { savedLocation } from "../utils/location.js?v=202612042252";
+import { distanceKm } from "../utils/geo.js?v=202612042252";
+import { nearSightItems } from "./nearSights.js?v=202612042252";
 
 /**
  * Khoảng cách (km) từ người dùng tới một địa điểm. Địa điểm chung chung không có toạ độ
@@ -17,9 +15,6 @@ export function placeKm(item, me) {
   return item.geo ? distanceKm(me, item.geo) : 0;
 }
 
-/** Dữ liệu có sẵn của từng tab */
-const BASE = { an: FOODS, di: PLACES, lam: ACTIVITIES };
-
 /** Mục người dùng tự thêm chỉ có tên + giá; các trường còn lại lấy mặc định ở đây */
 const CUSTOM_DEFAULTS = {
   an: { meals: "stxck", rainy: true, desc: "Món bạn tự thêm." },
@@ -27,17 +22,38 @@ const CUSTOM_DEFAULTS = {
   lam: { cat: "", who: [], indoor: true, desc: "Hoạt động bạn tự thêm." },
 };
 
-/** Tất cả lựa chọn của tab đang mở (chưa lọc). */
-export function allItems() {
-  const mode = state.mode;
-  const custom = (state.custom[mode] || []).map((c) => ({
-    ...CUSTOM_DEFAULTS[mode], name: c.n, price: c.p, custom: true,
-  }));
+/** Chuẩn hoá tên để so trùng: chữ thường, gộp khoảng trắng */
+export const sameName = (s) => String(s).normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase("vi");
+
+/** Mục người dùng tự thêm của một tab, đủ trường như mục có sẵn */
+function customItems(mode) {
+  return (state.custom[mode] || []).map((c) => ({ ...CUSTOM_DEFAULTS[mode], name: c.n, price: c.p, custom: true }));
+}
+
+/**
+ * Tất cả lựa chọn của một tab (chưa lọc), mặc định là tab đang mở.
+ * Dữ liệu của tab chưa nạp xong (xem core/data.js) thì chỉ có mục tự thêm.
+ */
+export function allItems(mode = state.mode) {
+  const custom = customItems(mode);
   // Chế độ "Danh sách của tôi": chỉ quay các mục người dùng tự nhập
   if (state.source[mode] === "mine") return custom;
   // Tab Đi đâu, "📍 Gần tôi": trộn thêm chỗ thật quanh người dùng lấy từ bản đồ (nearSights.js)
-  if (mode === "di" && currentFilters().near === "near") return [...BASE.di, ...nearSightItems(savedLocation()), ...custom];
-  return [...BASE[mode], ...custom];
+  const base = mode === "di" && state.filters.di.near === "near"
+    ? [...baseItems("di"), ...nearSightItems(savedLocation())] : baseItems(mode);
+  // Mục tự thêm trùng tên mục có sẵn thì bỏ, để vòng quay không có 2 ô giống nhau
+  const names = new Set(base.map((x) => sameName(x.name)));
+  return [...base, ...custom.filter((c) => !names.has(sameName(c.name)))];
+}
+
+/** Tìm một mục theo tên ở mọi nguồn của tab (có sẵn, lấy từ bản đồ, tự thêm), kể cả mục đã loại. */
+export function findItem(name, mode = state.mode) {
+  const pools = [baseItems(mode), mode === "di" ? nearSightItems(savedLocation()) : [], customItems(mode)];
+  for (const pool of pools) {
+    const hit = pool.find((x) => x.name === name);
+    if (hit) return hit;
+  }
+  return null;
 }
 
 /** Nhãn đặc sản của khu vực quanh vị trí người dùng (Set), hoặc null nếu chưa có vị trí. Lưu tạm theo toạ độ. */
@@ -51,13 +67,13 @@ function localSpecials() {
 }
 
 /** Một lựa chọn có hợp bộ lọc hiện tại không. */
-function matches(item, f, includeBanned) {
+function matches(item, f, includeBanned, mode) {
   if (!includeBanned && state.ban.includes(item.name)) return false;
   if (f.price !== "all" && item.price !== Number(f.price)) return false;
   // Mục tự thêm không có bữa/kiểu/khu vực/nhóm nên chỉ lọc theo giá
   if (item.custom) return true;
 
-  if (state.mode === "an") {
+  if (mode === "an") {
     // Trời mưa ở tab Ăn gì không loại món nào, chỉ ưu tiên món nóng (xem picker.js)
     if (f.kind && f.kind !== "all" && item.kind !== f.kind) return false;
     // Chip đặc sản: "local" = đặc sản của khu vực quanh người dùng, "other" = đặc sản vùng miền khác.
@@ -77,7 +93,7 @@ function matches(item, f, includeBanned) {
 
   if (f.rain && !item.indoor) return false;
 
-  if (state.mode === "di") {
+  if (mode === "di") {
     if (f.type !== "all" && !item.types.includes(f.type)) return false;
     // "📍 Gần tôi": chỉ địa điểm trong NEAR_KM quanh người dùng (chỗ "Đi xa" trong ngày: XA_KM).
     // "🎲 Khác": không lọc khoảng cách, gần hay xa tuỳ vòng quay. Chưa có vị trí thì không lọc.
@@ -95,10 +111,10 @@ function matches(item, f, includeBanned) {
 }
 
 /**
- * Các lựa chọn hợp bộ lọc hiện tại.
- * @param {{ includeBanned?: boolean }} options includeBanned: giữ cả mục đã loại (dùng cho khung danh sách)
+ * Các lựa chọn hợp bộ lọc hiện tại của một tab (mặc định tab đang mở).
+ * @param {{ includeBanned?: boolean, mode?: string }} options includeBanned: giữ cả mục đã loại (dùng cho khung danh sách)
  */
-export function filteredItems({ includeBanned = false } = {}) {
-  const f = currentFilters();
-  return allItems().filter((item) => matches(item, f, includeBanned));
+export function filteredItems({ includeBanned = false, mode = state.mode } = {}) {
+  const f = state.filters[mode];
+  return allItems(mode).filter((item) => matches(item, f, includeBanned, mode));
 }

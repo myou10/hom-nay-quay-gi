@@ -1,14 +1,17 @@
 // Khung "Xem toàn bộ danh sách": hiện mọi lựa chọn hợp bộ lọc đang chọn,
 // kể cả những món không nằm trên vòng quay (vòng quay chỉ hiện tối đa 10 ô).
 
-import { $, esc } from "../utils/dom.js?v=202612042207";
-import { mapsUrl } from "../utils/maps.js?v=202612042207";
-import { state, persist, currentFilters } from "../core/state.js?v=202612042207";
-import { toast } from "./toast.js?v=202612042207";
-import { savedLocation } from "../utils/location.js?v=202612042207";
-import { filteredItems } from "../core/catalog.js?v=202612042207";
-import { MEAL, PLACE_TYPE, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612042207";
-import { TEXTS } from "../data/texts.js?v=202612042207";
+import { $, esc } from "../utils/dom.js?v=202612042252";
+import { mapsUrl } from "../utils/maps.js?v=202612042252";
+import { state, persist, currentFilters } from "../core/state.js?v=202612042252";
+import { toast } from "./toast.js?v=202612042252";
+import { savedLocation } from "../utils/location.js?v=202612042252";
+import { filteredItems } from "../core/catalog.js?v=202612042252";
+import { tabReady, loadTab } from "../core/data.js?v=202612042252";
+import { addCustomNames, addedMessage, removeCustom, splitLines } from "../core/custom.js?v=202612042252";
+import { shareUrl, MAX_SHARE } from "../core/share.js?v=202612042252";
+import { MEAL, PLACE_TYPE, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612042252";
+import { TEXTS } from "../data/texts.js?v=202612042252";
 
 /** Bỏ dấu tiếng Việt để tìm "pho" cũng ra "Phở". */
 function plain(text) {
@@ -42,11 +45,15 @@ function tagsHtml(item) {
 
 function itemHtml(item, onWheel) {
   const banned = state.ban.includes(item.name);
-  const marks = (onWheel.has(item.name) ? "🎡 " : "") + (state.fav.includes(item.name) ? "⭐ " : "") + (item.custom ? "✍️ " : "");
+  const fav = state.fav.includes(item.name);
+  const marks = (onWheel.has(item.name) ? "🎡 " : "") + (fav ? "⭐ " : "") + (item.custom ? "✍️ " : "");
   const maps = state.mode !== "lam" || item.nearby?.length
     ? `<a class="btn" href="${mapsUrl(item, state.mode, { coords: savedLocation() })}" target="_blank" rel="noopener">Google Maps</a>` : "";
-  // Mục người dùng tự thêm thì có nút xoá
-  const del = item.custom ? `<button class="btn" data-del-custom="${esc(item.name)}">Xoá</button>` : "";
+  // Thích / Loại ngay trên từng dòng; mục người dùng tự thêm thì có thêm nút xoá
+  const name = esc(item.name);
+  const favBtn = `<button class="btn" data-fav="${name}" aria-pressed="${fav}" title="${fav ? "Bỏ thích" : "Thích: ra nhiều hơn"}">${fav ? "💛 Bỏ thích" : "⭐ Thích"}</button>`;
+  const banBtn = `<button class="btn" data-ban="${name}" title="${banned ? "Cho ra lại trên vòng quay" : "Không ra trên vòng quay nữa"}">${banned ? "↺ Bỏ loại" : "🚫 Loại"}</button>`;
+  const del = item.custom ? `<button class="btn" data-del-custom="${name}">Xoá</button>` : "";
   return `<li class="li ${banned ? "banned" : ""}">
     <div>
       <p class="li-name">${marks}${esc(item.name)}${banned ? " · Đã loại" : ""}</p>
@@ -54,7 +61,7 @@ function itemHtml(item, onWheel) {
       ${item.todo?.length ? `<p class="li-todo">✨ ${esc(item.todo.join(" · "))}</p>` : ""}
       <div class="tags">${tagsHtml(item)}</div>
     </div>
-    <div class="li-acts">${maps}${del}</div>
+    <div class="li-acts">${favBtn}${banBtn}${maps}${del}</div>
   </li>`;
 }
 
@@ -70,16 +77,22 @@ function renderSource() {
 }
 
 function render() {
+  const tabName = { an: "Ăn gì", di: "Đi đâu", lam: "Làm gì" }[state.mode];
+  renderSource();
+  // Dữ liệu tab chưa nạp xong (core/data.js): openList nạp rồi vẽ lại
+  if (!tabReady(state.mode)) {
+    $("listMode").textContent = tabName;
+    $("listTitle").textContent = "Đang tải…";
+    $("listItems").innerHTML = `<li class="li-empty">Đang tải danh sách…</li>`;
+    return;
+  }
   const search = plain($("listSearch").value.trim());
   const items = filteredItems({ includeBanned: $("listShowBanned").checked })
     .filter((x) => !search || plain(x.name).includes(search))
     .sort((a, b) => a.name.localeCompare(b.name, "vi"));
   const onWheel = new Set(state.slots.map((x) => x.name));
   const unit = TEXTS[state.mode].unit;
-  const tabName = { an: "Ăn gì", di: "Đi đâu", lam: "Làm gì" }[state.mode];
-
   const mine = state.source[state.mode] === "mine";
-  renderSource();
   $("listMode").textContent = tabName + (mine ? " · chỉ mục của tôi" : " · web + mục của tôi, theo bộ lọc");
   $("listTitle").textContent = `${items.length} ${unit}`;
   const empty = search ? "Không tìm thấy tên này."
@@ -90,23 +103,32 @@ function render() {
     : `<li class="li-empty">${empty}</li>`;
 }
 
-/** Thêm một mục người dùng tự nhập vào tab đang mở. */
-function addCustom(onListChange) {
-  const input = $("listNewName");
-  const name = input.value.trim();
-  if (!name) return;
-  if (state.custom[state.mode].some((x) => x.n.toLowerCase() === name.toLowerCase())) {
-    toast("Mục này đã có trong danh sách của bạn");
-    return;
-  }
-  state.custom[state.mode].push({ n: name, p: 2 });
-  persist("custom");
-  input.value = "";
+/** Thêm các mục người dùng tự nhập vào tab đang mở (một hoặc nhiều tên). */
+function addNames(names, onListChange) {
+  if (!names.length) return;
+  const res = addCustomNames(state.mode, names);
+  toast(addedMessage(state.mode, res, TEXTS[state.mode].unit));
+  if (!res.added.length) return;
   onListChange();
   render();
-  toast(state.source[state.mode] === "mine"
-    ? `Đã thêm ${name} · vòng quay chỉ quay mục của bạn`
-    : `Đã thêm ${name} · gộp vào danh sách web`);
+}
+
+/** Gửi link "Danh sách của tôi" của tab đang mở cho bạn bè (khung chia sẻ của máy, hoặc sao chép link). */
+async function shareList() {
+  const url = shareUrl(state.mode);
+  if (!url) { toast("Thêm vài mục của bạn trước rồi mới chia sẻ được nha"); return; }
+  const n = Math.min(state.custom[state.mode].length, MAX_SHARE);
+  const text = `Quay cùng mình ${n} ${TEXTS[state.mode].unit} này nha 🎡`;
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try { await navigator.share({ title: "Hôm Nay Quay Gì", text, url }); return; }
+    catch (err) { if (err.name === "AbortError") return; } // người dùng đóng khung chia sẻ
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    toast(`Đã sao chép link ${n} ${TEXTS[state.mode].unit}, dán gửi bạn bè nha 🔗`);
+  } catch {
+    prompt("Sao chép link này gửi bạn bè:", url);
+  }
 }
 
 export function openList() {
@@ -114,12 +136,21 @@ export function openList() {
   render();
   $("listDialog").showModal();
   $("listItems").scrollTop = 0;
+  if (!tabReady(state.mode)) {
+    const mode = state.mode;
+    loadTab(mode).then(
+      () => { if (state.mode === mode && $("listDialog").open) render(); },
+      () => { if ($("listDialog").open) $("listItems").innerHTML = `<li class="li-empty">Không tải được danh sách, kiểm tra mạng rồi mở lại nhé.</li>`; },
+    );
+  }
 }
 
 /**
- * @param {() => void} onListChange gọi khi danh sách lựa chọn đổi (dựng lại vòng quay, khung "bạn tự thêm")
+ * @param {{ onListChange: () => void, onFav: () => void }} handlers
+ *   onListChange: danh sách lựa chọn đổi (thêm / xoá / loại / đổi nguồn): dựng lại vòng quay, khung "bạn tự thêm"
+ *   onFav: thích / bỏ thích một mục (cập nhật số liệu, nút Thích trong vé)
  */
-export function bindListDialog(onListChange) {
+export function bindListDialog({ onListChange, onFav }) {
   const dialog = $("listDialog");
   // Chọn nguồn vòng quay: Web gợi ý / Danh sách của tôi (lưu riêng cho từng tab)
   for (const b of document.querySelectorAll(".src-btn")) {
@@ -133,25 +164,55 @@ export function bindListDialog(onListChange) {
   }
   $("listAddForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    addCustom(onListChange);
+    const input = $("listNewName");
+    addNames(splitLines(input.value), onListChange);
+    input.value = "";
   });
+  // Dán nhiều dòng một lúc (mỗi dòng một mục): thêm hết luôn, không cần bấm Thêm
+  $("listNewName").addEventListener("paste", (e) => {
+    const text = e.clipboardData?.getData("text") || "";
+    if (!/\r?\n/.test(text.trim())) return; // một dòng: dán bình thường vào ô
+    e.preventDefault();
+    addNames(splitLines(text), onListChange);
+  });
+  $("shareList").addEventListener("click", shareList);
+
   $("listItems").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-del-custom]");
+    const btn = e.target.closest("[data-del-custom], [data-fav], [data-ban]");
     if (!btn) return;
-    const list = state.custom[state.mode];
-    const i = list.findIndex((x) => x.n === btn.dataset.delCustom);
-    if (i < 0) return;
-    list.splice(i, 1);
-    persist("custom");
-    onListChange();
-    render();
-    toast("Đã xoá");
+    if (btn.dataset.delCustom != null) {
+      if (!removeCustom(state.mode, btn.dataset.delCustom)) return;
+      onListChange();
+      render();
+      toast("Đã xoá");
+    } else if (btn.dataset.fav != null) {
+      const name = btn.dataset.fav;
+      const was = state.fav.includes(name);
+      state.fav = was ? state.fav.filter((n) => n !== name) : [...state.fav, name];
+      persist("fav");
+      onFav();
+      render();
+      toast(was ? `Đã bỏ thích ${name}` : `Đã thích ${name}, sẽ ra nhiều hơn`);
+    } else {
+      const name = btn.dataset.ban;
+      const was = state.ban.includes(name);
+      state.ban = was ? state.ban.filter((n) => n !== name) : [...state.ban, name];
+      persist("ban");
+      onListChange();
+      render();
+      toast(was ? `Đã trả lại ${name}` : `Đã loại ${name}`);
+    }
   });
   $("listClose").addEventListener("click", () => dialog.close());
   // Bấm ra vùng tối bên ngoài khung thì đóng
   dialog.addEventListener("click", (e) => {
     if (e.target === dialog) dialog.close();
   });
-  $("listSearch").addEventListener("input", render);
+  // Gõ tìm: chờ ngừng gõ ~150ms mới lọc lại (danh sách vài trăm dòng, vẽ lại mỗi phím thì bị giật)
+  let timer = 0;
+  $("listSearch").addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(render, 150);
+  });
   $("listShowBanned").addEventListener("change", render);
 }

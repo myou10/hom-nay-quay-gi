@@ -11,7 +11,9 @@ Trang chạy hoàn toàn trên trình duyệt, không có server. Thứ gần v�
 thư mục `js/data` (dữ liệu) và `js/core` (logic xử lý), tách riêng khỏi phần giao diện `js/ui`.
 
 ```
-index.html              Khung HTML của trang, không chứa CSS hay JS
+index.html              Khung HTML của trang, không chứa CSS hay JS (có meta mô tả, Open Graph, favicon, manifest)
+manifest.json           Cho phép "Thêm vào màn hình chính" trên điện thoại (PWA cơ bản)
+icon.svg, icon-*.png    Biểu tượng web (favicon, icon khi cài lên điện thoại)
 styles/
   theme.css             Bảng màu, font, nền trời, viền sticker (đổi màu: sửa biến trong :root)
   layout.css            Bố cục: đầu trang, bộ lọc, 1 khung chính (vòng quay | kết quả), số liệu, lịch sử
@@ -28,22 +30,31 @@ js/
     labels.js           Nhãn: thành phố (CITY, kèm tâm), quận ở TP.HCM (AREA), bữa, kiểu, nhóm hoạt động, đi với ai
     texts.js            Câu chữ theo tab, lời chào, câu linh vật nói
   core/                 LOGIC (không đụng tới giao diện)
-    state.js            Trạng thái chung: tab, bộ lọc, thích, loại, lịch sử
+    data.js             Nạp dữ liệu theo nhu cầu: lúc mở trang chỉ tải foods.js; places / activities / venues /
+                        famous / osm tải khi mở tab Đi đâu, Làm gì hoặc khi cần, rồi tải nền khi trang đã ổn định
+    state.js            Trạng thái chung: tab, bộ lọc, thích, loại, lịch sử (riêng từng tab)
     storage.js          Đọc/ghi localStorage, xoá hết khi bấm nút 🔄 Làm mới dữ liệu
     catalog.js          Gộp dữ liệu + món tự thêm, lọc theo bộ lọc
     picker.js           Chọn ngẫu nhiên có trọng số
-    history.js          Ghi lịch sử kết quả, đếm số lần đã chốt
+    history.js          Ghi lịch sử kết quả theo tab, đếm số lần đã chốt, chuyển lịch sử bản cũ về đúng tab
+    custom.js           Mục người dùng tự thêm: thêm (một hoặc nhiều dòng), xoá, kiểm tra trùng tên dùng chung
+    share.js            Link chia sẻ "Danh sách của tôi" (#tab=...&ds=...) và đọc link bạn bè gửi
     nearSights.js       Tab Đi đâu, Gần tôi: lấy thêm chỗ đi chơi thật quanh người dùng từ OpenStreetMap, trộn vào vòng quay
   ui/                   GIAO DIỆN (mỗi khu trên màn hình một file)
     filters.js          Hàng chip bộ lọc (Khu vực = 📍 Gần tôi / 🎲 Khác) + khung hỏi vị trí
     addressSuggest.js   Gợi ý địa chỉ khi gõ vào ô vị trí (giống Google Maps), chọn là có toạ độ chính xác
-    wheel.js            Vẽ và quay vòng quay
+    wheel.js            Vẽ và quay vòng quay, "🎲 Đổi đĩa", kim rung theo nhịp từng ô
     mascot.js           Cô bé linh vật: câu nói và nhún nhảy theo tình huống
     stats.js            3 thẻ số liệu, số chạy dần lên
-    listDialog.js       Khung "Danh sách": chọn nguồn vòng quay (Web gợi ý / Danh sách của tôi), thêm / xoá mục tự nhập, tìm kiếm
-    result.js           Vé kết quả, danh sách quán gần bạn / chỗ làm, các nút Maps, Thích, Loại, Sao chép
+    listDialog.js       Khung "Danh sách": chọn nguồn vòng quay, thêm (dán nhiều dòng) / xoá mục tự nhập, tìm kiếm,
+                        Thích / Loại trên từng dòng, 🔗 Chia sẻ danh sách
+    result.js           Vé kết quả, danh sách quán gần bạn / chỗ làm, các nút Maps, Thích, Loại, Sao chép, 📸 Lưu ảnh vé
+    ticketImage.js      Vẽ "Vé chốt kèo" thành ảnh PNG bằng <canvas> (khung Myou - Cam, ghi nguồn ảnh)
+    combo.js            "✨ Combo 1 buổi": 1 món ăn + 1 chỗ đi chơi (hoặc 1 hoạt động)
+    confetti.js         Giấy màu pastel khi ra kết quả (tắt khi bật "giảm chuyển động")
     trio.js             Bốc 3 lựa chọn
-    lists.js            Lịch sử, thêm món riêng, trả lại món đã loại
+    lists.js            Lịch sử theo tab (bấm để xem lại vé), thêm món riêng, trả lại món đã loại
+    guide.js            Hướng dẫn sử dụng: chỉ hỏi lần đầu (nhớ ở sgq-guide-seen), nút "?" để xem lại
     toast.js            Thông báo nhỏ
     theme.js            Nút 🌙 / ☀️ chuyển chế độ sáng / tối (nhớ lựa chọn; chưa chọn thì theo máy)
   utils/
@@ -52,8 +63,10 @@ js/
     location.js         Vị trí người dùng (GPS hoặc địa chỉ gõ vào), chỉ giữ trong lúc mở trang
     osm.js              Gọi bản đồ mở: gợi ý địa chỉ khi gõ (Photon), đổi địa chỉ thành toạ độ (Nominatim), tìm quán gần đó (Photon + Overpass, dự phòng Nominatim)
     geo.js              Tính khoảng cách (km) giữa người dùng và một địa điểm
+    sound.js            Tiếng "tạch" khi kim gạt qua ô và "ting!" khi chốt (Web Audio API, không dùng file mp3); nút 🔊 / 🔇
 tools/
-  set-version.mjs       Gắn số phiên bản ?v=... cho mọi file CSS/JS trước khi đưa lên web
+  set-version.mjs       Gắn số phiên bản ?v=... cho mọi file CSS/JS (cả import tĩnh lẫn import() động) trước khi đưa lên web
+  wikimedia-thumbs.mjs  Đổi link ảnh gốc Wikimedia Commons sang ảnh thu nhỏ 960px (chỉ đổi link tải được)
 ```
 
 ## Muốn sửa gì thì mở file nào
@@ -87,6 +100,11 @@ tools/
 | Đổi cách ưu tiên món thích / món trời mưa | `js/core/picker.js` |
 | Đổi cách lọc | `js/core/catalog.js` |
 | Đổi số ô, tốc độ quay | `js/ui/wheel.js` (nhớ sửa cả thời gian `transition` của `#w` trong `styles/components.css`) |
+| Đổi tiếng "tạch" / "ting!" (cao độ, độ to) | `tick`, `ting` trong `js/utils/sound.js` |
+| Đổi màu / số lượng giấy màu khi ra kết quả | `COLORS`, `COUNT` trong `js/ui/confetti.js` |
+| Đổi bố cục ảnh "Vé chốt kèo" | `drawTicket` trong `js/ui/ticketImage.js` |
+| Thêm file dữ liệu lớn mới mà không muốn tải lúc mở trang | thêm vào `LOADERS` trong `js/core/data.js`, gọi `need("tên")` trước khi dùng |
+| Ảnh mới thêm là link gốc Wikimedia (không có `/thumb/`) | chạy `node tools/wikimedia-thumbs.mjs` (xem ghi chú đầu file) |
 
 ## Chạy thử trên máy
 
@@ -111,7 +129,17 @@ node tools/set-version.mjs
 
 Lệnh này đổi số phiên bản ở tất cả các file cùng lúc (không sửa tay từng chỗ: số lệch nhau
 sẽ làm trình duyệt nạp một file hai lần). Khi thêm file JS mới, cứ `import` bình thường
-rồi chạy lại lệnh trên. Sau đó commit và `git push` lên nhánh `main`.
+rồi chạy lại lệnh trên (lệnh cũng gắn số cho `import("...")` nạp theo nhu cầu trong `js/core/data.js`).
+Sau đó commit và `git push` lên nhánh `main`.
+
+## Phím tắt và dữ liệu lưu trong trình duyệt
+
+- **Space**: quay (khi không đang gõ chữ, không mở khung Danh sách).
+- localStorage (tiền tố `sgq-`): thích, loại, mục tự thêm, nguồn vòng quay, lịch sử theo tab (`sgq-hist-tabs`;
+  lịch sử bản cũ `sgq-hist` được chuyển sang tự động), số lần chốt, chế độ sáng/tối, âm thanh (`sgq-sound`),
+  đã xem hướng dẫn (`sgq-guide-seen`). Nút 🔄 xoá hết.
+- Link chia sẻ danh sách chứa các mục tự thêm trong phần `#` của địa chỉ (không gửi lên máy chủ nào);
+  người mở link phải bấm đồng ý thì mới thêm vào danh sách của họ.
 
 ## Dịch vụ bên ngoài
 

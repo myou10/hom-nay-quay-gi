@@ -4,10 +4,10 @@
 // Không chọn mà bấm "Tìm" thì vẫn tìm kiểu cũ (Nominatim) trong filters.js.
 // Ô vị trí được vẽ lại mỗi lần đổi bộ lọc, nên mọi sự kiện gắn qua khung #filters (không gắn thẳng vào ô).
 
-import { $, esc } from "../utils/dom.js?v=202612042207";
-import { suggestAddresses } from "../utils/osm.js?v=202612042207";
-import { setLocation } from "../utils/location.js?v=202612042207";
-import { toast } from "./toast.js?v=202612042207";
+import { $, esc } from "../utils/dom.js?v=202612042252";
+import { data, need } from "../core/data.js?v=202612042252";
+import { setLocation } from "../utils/location.js?v=202612042252";
+import { toast } from "./toast.js?v=202612042252";
 
 const MIN_CHARS = 3;
 const WAIT_MS = 350;
@@ -66,9 +66,11 @@ function render(status = "") {
 
 async function lookup(text) {
   ctrl?.abort();
-  ctrl = new AbortController();
+  const my = (ctrl = new AbortController());
   try {
-    const list = await suggestAddresses(text, { near, signal: ctrl.signal });
+    await need("osm"); // osm.js nạp lúc cần (core/data.js)
+    if (my.signal.aborted) return;
+    const list = await data.osm.suggestAddresses(text, { near, signal: my.signal });
     if (input()?.value.trim() !== text) return; // đã gõ tiếp: bỏ kết quả cũ
     items = list;
     active = -1;

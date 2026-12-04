@@ -1,9 +1,10 @@
 // Vòng quay kiểu đĩa than: vẽ các ô bằng SVG và xử lý hiệu ứng quay.
 
-import { $, esc } from "../utils/dom.js?v=202612042207";
-import { state } from "../core/state.js?v=202612042207";
-import { filteredItems } from "../core/catalog.js?v=202612042207";
-import { pickOne, pickMany } from "../core/picker.js?v=202612042207";
+import { $, esc } from "../utils/dom.js?v=202612042252";
+import { state } from "../core/state.js?v=202612042252";
+import { filteredItems } from "../core/catalog.js?v=202612042252";
+import { pickOne, pickMany } from "../core/picker.js?v=202612042252";
+import { tabReady } from "../core/data.js?v=202612042252";
 
 const MAX_SLOTS = 10;            // số ô tối đa trên vòng quay
 const CENTER = 200;              // tâm vòng quay trong viewBox 400x400
@@ -24,6 +25,9 @@ const OUTLINE = "#6e3a52"; // viền tím mận kiểu sticker
 
 let rotation = 0;
 let spinning = false;
+let poolSize = 0; // số lựa chọn hợp bộ lọc lần dựng vòng quay gần nhất
+
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Đường SVG cho ô thứ i trong n ô. */
 function slicePath(i, n) {
@@ -58,34 +62,53 @@ function sliceSvg(item, i, n) {
 /**
  * Cho tên món vừa khoảng trống giữa viền và nút quay ở tâm:
  * thu nhỏ chữ trước, vẫn dài thì cắt bớt và thêm "…". Rê chuột vào ô để xem tên đầy đủ.
+ *
+ * Đo ít nhất có thể (mỗi lần getComputedTextLength() bắt trình duyệt tính lại chữ):
+ *   - đo 1 lần ở cỡ gốc; bề dài chữ tỉ lệ với cỡ chữ nên tính thẳng ra cỡ cần, đo lại 1 lần cho chắc;
+ *   - vẫn dài ở cỡ nhỏ nhất thì tìm nhị phân số ký tự giữ lại (~log2(độ dài tên) lần đo);
+ *   - nhớ kết quả theo tên + cỡ gốc, lần dựng vòng quay sau (đổi đĩa, đổi bộ lọc) không phải đo lại.
  */
+const fitCache = new Map(); // "cỡ|tên" -> { size, text }
+
+function fitOne(t, full, base) {
+  const node = t.lastChild; // chữ nằm sau thẻ <title>
+  const len = () => t.getComputedTextLength();
+  t.setAttribute("font-size", base);
+  node.textContent = full;
+  const w = len();
+  if (w <= LABEL_ROOM) return { size: base, text: full };
+  let size = Math.max(FONT_MIN, Math.floor((base * LABEL_ROOM) / w));
+  t.setAttribute("font-size", size);
+  if (len() > LABEL_ROOM && size > FONT_MIN) t.setAttribute("font-size", --size);
+  if (len() <= LABEL_ROOM) return { size, text: full };
+  let lo = 1, hi = full.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    node.textContent = full.slice(0, mid).trimEnd() + "…";
+    if (len() <= LABEL_ROOM) lo = mid; else hi = mid - 1;
+  }
+  return { size, text: full.slice(0, lo).trimEnd() + "…" };
+}
+
 function fitLabels() {
   for (const t of document.querySelectorAll("#w text[data-full]")) {
     const full = t.dataset.full;
-    const title = t.querySelector("title");
-    const setText = (s) => { t.lastChild.textContent = s; };
-    let size = Number(t.dataset.size);
-    t.setAttribute("font-size", size);
-    setText(full);
-    while (t.getComputedTextLength() > LABEL_ROOM && size > FONT_MIN) {
-      size -= 1;
-      t.setAttribute("font-size", size);
-    }
-    let cut = full.length;
-    while (t.getComputedTextLength() > LABEL_ROOM && cut > 1) {
-      cut -= 1;
-      setText(full.slice(0, cut).trimEnd() + "…");
-    }
-    if (title) title.textContent = full;
+    const base = Number(t.dataset.size);
+    const key = `${base}|${full}`;
+    let fit = fitCache.get(key);
+    if (!fit) fitCache.set(key, (fit = fitOne(t, full, base)));
+    t.setAttribute("font-size", fit.size);
+    t.lastChild.textContent = fit.text;
   }
 }
 
-// Phông chữ tải xong có thể làm chữ rộng ra, nên canh lại một lần nữa
-document.fonts?.ready.then(() => fitLabels());
+// Phông chữ tải xong có thể làm chữ rộng ra, nên quên số đo cũ và canh lại một lần nữa
+document.fonts?.ready.then(() => { fitCache.clear(); fitLabels(); });
 
-const EMPTY_SVG = `<circle cx="200" cy="200" r="${RADIUS}" fill="#fff6ec"/>
-  <text x="200" y="140" text-anchor="middle" font-size="18" font-weight="700" fill="${INK}">Không có lựa chọn nào</text>
-  <text x="200" y="272" text-anchor="middle" font-size="15" fill="#97707f">Thử nới bộ lọc ra nhé</text>`;
+/** Đĩa trống có 2 dòng chữ (không có lựa chọn, đang tải, lỗi tải) */
+const messageSvg = (title, sub) => `<circle cx="200" cy="200" r="${RADIUS}" fill="#fff6ec"/>
+  <text x="200" y="140" text-anchor="middle" font-size="18" font-weight="700" fill="${INK}">${esc(title)}</text>
+  <text x="200" y="272" text-anchor="middle" font-size="15" fill="#97707f">${esc(sub)}</text>`;
 
 /** Đưa vòng quay về góc 0 ngay lập tức (không có hiệu ứng). */
 function resetRotation(g) {
@@ -96,29 +119,98 @@ function resetRotation(g) {
   g.style.transition = "";
 }
 
-/** Chọn lại các ô theo bộ lọc hiện tại và vẽ vòng quay. */
-export function buildWheel() {
+/** Hiện một thông báo trên đĩa trống (vd lỗi tải dữ liệu) và khoá nút quay. */
+export function showWheelMessage(title, sub) {
+  state.slots = [];
+  poolSize = 0;
+  const g = $("w");
+  resetRotation(g);
+  g.innerHTML = messageSvg(title, sub);
+  $("spin").disabled = true;
+}
+
+/** Số lựa chọn hợp bộ lọc (lần dựng vòng quay gần nhất); > MAX_SLOTS thì "Đổi đĩa" mới có ý nghĩa */
+export const wheelPoolSize = () => poolSize;
+export { MAX_SLOTS };
+
+/**
+ * Chọn lại các ô theo bộ lọc hiện tại và vẽ vòng quay.
+ * @param {{ fresh?: boolean }} options fresh: "🎲 Đổi đĩa" — ưu tiên các lựa chọn chưa có trên đĩa đang hiện
+ */
+export function buildWheel({ fresh = false } = {}) {
+  // Dữ liệu tab chưa nạp xong (core/data.js): hiện đĩa "đang tải", main.js dựng lại khi nạp xong
+  if (!tabReady(state.mode)) { showWheelMessage("Đang tải danh sách…", "Chờ xíu nha"); return; }
   const items = filteredItems();
-  state.slots = pickMany(items, Math.min(MAX_SLOTS, items.length));
+  poolSize = items.length;
+  const n = Math.min(MAX_SLOTS, items.length);
+  if (fresh && items.length > MAX_SLOTS) {
+    const old = new Set(state.slots.map((x) => x.name));
+    const fresher = pickMany(items.filter((x) => !old.has(x.name)), n);
+    // Không đủ mục mới thì lấy thêm vài mục cũ cho đủ ô
+    state.slots = fresher.length < n
+      ? [...fresher, ...pickMany(items.filter((x) => old.has(x.name)), n - fresher.length)]
+      : fresher;
+  } else {
+    state.slots = pickMany(items, n);
+  }
   const g = $("w");
   resetRotation(g);
 
   if (!state.slots.length) {
-    g.innerHTML = EMPTY_SVG;
+    g.innerHTML = messageSvg("Không có lựa chọn nào", "Thử nới bộ lọc ra nhé");
     $("spin").disabled = true;
     return;
   }
   $("spin").disabled = false;
-  const n = state.slots.length;
-  g.innerHTML = state.slots.map((item, i) => sliceSvg(item, i, n)).join("");
+  g.innerHTML = state.slots.map((item, i) => sliceSvg(item, i, state.slots.length)).join("");
   fitLabels();
 }
 
+/** Góc đang hiện của vòng quay (0–360), đọc từ transform thật trong lúc hiệu ứng chạy */
+function currentAngle(g) {
+  const m = getComputedStyle(g).transform;
+  if (!m || m === "none") return 0;
+  const [a, b] = m.slice(m.indexOf("(") + 1, -1).split(",").map(Number);
+  return ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+}
+
+/** Kim chỉ rung nhẹ mỗi lần một vạch ngăn ô lướt qua (tắt khi "giảm chuyển động") */
+function wigglePin() {
+  if (reducedMotion()) return;
+  document.querySelector(".pin")?.animate(
+    [{ rotate: "0deg" }, { rotate: "-18deg", offset: 0.35 }, { rotate: "0deg" }],
+    { duration: 140, easing: "ease-out" },
+  );
+}
+
 /**
- * Quay và gọi onDone(item) khi dừng.
+ * Theo dõi vòng quay từng khung hình: mỗi lần vạch ngăn giữa 2 ô đi qua kim chỉ (ở đỉnh đĩa)
+ * thì gọi onTick. Vạch ngăn nằm ở các góc là bội số của 360/n, nên đếm số lần góc quay tổng
+ * vượt qua một bội số. Nhịp tự chậm dần đúng theo vòng quay.
+ */
+function trackTicks(g, from, n, onTick) {
+  const seg = 360 / n;
+  let total = from;
+  let prev = ((from % 360) + 360) % 360;
+  let last = Math.floor(total / seg);
+  const frame = () => {
+    if (!spinning) return;
+    const ang = currentAngle(g);
+    const d = ((ang - prev + 540) % 360) - 180; // phần quay thêm từ khung trước (đĩa chỉ quay một chiều)
+    prev = ang;
+    if (d > 0) total += d;
+    const idx = Math.floor(total / seg);
+    if (idx > last) { last = idx; wigglePin(); onTick?.(); }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+/**
+ * Quay và gọi onDone(item) khi dừng; onTick() mỗi lần kim gạt qua một ô (để phát tiếng "tạch").
  * Kết quả được chọn trước theo trọng số, rồi vòng quay xoay tới đúng ô đó.
  */
-export function spin(onDone) {
+export function spin(onDone, onTick) {
   if (spinning || !state.slots.length) return;
   spinning = true;
   $("spin").disabled = true;
@@ -127,14 +219,19 @@ export function spin(onDone) {
   const n = state.slots.length;
   const winner = state.slots.indexOf(pickOne(state.slots));
   const target = (360 - ((winner + 0.5) / n) * 360) % 360;
+  const from = rotation;
   rotation += 360 * SPIN_TURNS + (((target - (rotation % 360)) + 360) % 360);
-  $("w").style.transform = `rotate(${rotation}deg)`;
+  const g = $("w");
+  g.style.transform = `rotate(${rotation}deg)`;
+  if (n > 1) trackTicks(g, from, n, onTick);
 
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   setTimeout(() => {
     spinning = false;
     $("spin").disabled = false;
     $("spin").classList.remove("is-spinning");
     onDone(state.slots[winner]);
-  }, reduced ? SPIN_MS_REDUCED : SPIN_MS);
+  }, reducedMotion() ? SPIN_MS_REDUCED : SPIN_MS);
 }
+
+/** Vòng quay đang quay? (phím tắt Space không quay chồng) */
+export const isSpinning = () => spinning;

@@ -5,10 +5,9 @@
 // "làm gì ở đây" chung theo loại chỗ. Mỗi chỗ có cờ `osm: true`.
 // Lưu tạm theo vị trí (làm tròn ~1 km) nên không gọi lại bản đồ khi đổi qua lại bộ lọc.
 
-import { findSightsNear } from "../utils/osm.js?v=202612042207";
-import { PLACES } from "../data/places.js?v=202612042207";
-import { NEAR_KM } from "../data/labels.js?v=202612042207";
-import { distanceKm } from "../utils/geo.js?v=202612042207";
+import { data, need } from "./data.js?v=202612042252";
+import { NEAR_KM } from "../data/labels.js?v=202612042252";
+import { distanceKm } from "../utils/geo.js?v=202612042252";
 
 /** Tối đa chừng này chỗ lấy từ bản đồ (gần trước) */
 const MAX_SIGHTS = 60;
@@ -40,7 +39,8 @@ const KIND = {
 const plain = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d")
   .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
-const CURATED = new Set(PLACES.map((p) => plain(p.name)));
+/** Tên địa điểm soạn sẵn (places.js), tạo lúc cần vì places.js nạp sau (core/data.js) */
+let curated = null;
 
 let loaded = { key: "", items: [] };
 
@@ -61,7 +61,9 @@ export const hasNearSights = (me) => loaded.key === keyOf(me);
 export async function loadNearSights(me) {
   const key = keyOf(me);
   if (loaded.key === key) return loaded.items.length;
-  const raw = await findSightsNear(me, NEAR_KM * 1000);
+  await need("osm", "places");
+  curated ||= new Set(data.places.map((p) => plain(p.name)));
+  const raw = await data.osm.findSightsNear(me, NEAR_KM * 1000);
   const seen = new Set();
   const items = raw
     .filter((p) => KIND[p.kind])
@@ -69,7 +71,7 @@ export async function loadNearSights(me) {
     .filter((p) => p.km <= NEAR_KM)
     .sort((a, b) => a.km - b.km)
     // bỏ chỗ trùng tên với nhau hoặc trùng địa điểm soạn sẵn (giữ bản soạn sẵn vì có ảnh, gợi ý)
-    .filter((p) => { const k = plain(p.name); return k && !CURATED.has(k) && !seen.has(k) && seen.add(k); })
+    .filter((p) => { const k = plain(p.name); return k && !curated.has(k) && !seen.has(k) && seen.add(k); })
     .slice(0, MAX_SIGHTS)
     .map((p) => {
       const k = KIND[p.kind];

@@ -1,33 +1,37 @@
 // Cột kết quả: hiện món/chỗ/hoạt động trúng, gợi ý, chỗ gần đó và các nút Thích, Loại, Sao chép.
 
-import { $, esc } from "../utils/dom.js?v=202612042207";
-import { state, persist, currentFilters } from "../core/state.js?v=202612042207";
-import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612042207";
-import { PLACES } from "../data/places.js?v=202612042207";
-import { VENUES } from "../data/venues.js?v=202612042207";
-import { TEXTS } from "../data/texts.js?v=202612042207";
-import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js?v=202612042207";
-import { FAMOUS, CHAINS, FAMOUS_AREAS, famousArea } from "../data/famous.js?v=202612042207";
+import { $, esc } from "../utils/dom.js?v=202612042252";
+import { state, persist, currentFilters } from "../core/state.js?v=202612042252";
+import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612042252";
+import { TEXTS } from "../data/texts.js?v=202612042252";
+import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js?v=202612042252";
+import { data, need, has, RESULT_DATA } from "../core/data.js?v=202612042252";
+import { requestLocation, savedLocation, locationError } from "../utils/location.js?v=202612042252";
+import { distanceKm, formatKm } from "../utils/geo.js?v=202612042252";
+import { toast } from "./toast.js?v=202612042252";
+import { saveTicketImage } from "./ticketImage.js?v=202612042252";
+
+// famous.js, places.js, venues.js, osm.js nạp theo nhu cầu (core/data.js). showResult chờ nạp xong
+// các phần cần cho tab đang mở (RESULT_DATA) rồi mới vẽ, nên các hàm vẽ bên dưới dùng `data.*` thoải mái.
+const famous = () => data.famous;
 
 /** Món này ở vùng `area` (mã trong FAMOUS_AREAS) có quán nổi tiếng / chuỗi nào không */
 function hasFamous(item, area) {
+  const { FAMOUS, CHAINS } = famous();
   return Boolean((area && FAMOUS[area]?.[item.name]?.length) || CHAINS[item.name]?.length);
 }
-import { findFoodNear, findPlacesNear } from "../utils/osm.js?v=202612042207";
-import { requestLocation, savedLocation, locationError } from "../utils/location.js?v=202612042207";
-import { distanceKm, formatKm } from "../utils/geo.js?v=202612042207";
-import { toast } from "./toast.js?v=202612042207";
 
 /** Bán kính tối đa khi liệt kê "Làm ở đâu" theo vị trí người dùng */
 const MAX_KM = 10;
 
 /** Tra chỗ theo tên (dùng cho danh sách "Làm ở đâu" của tab Làm gì). venues.js có địa chỉ nên ưu tiên. */
-const PLACE_BY_NAME = new Map([...PLACES, ...VENUES].map((p) => [p.name, p]));
+let placeByName = null;
 
 /** Mục trong spots là "tên" hoặc ["tên", "ghi chú"] -> địa điểm kèm ghi chú riêng của hoạt động. */
 function resolveSpot(spot) {
   const [name, note] = Array.isArray(spot) ? spot : [spot, ""];
-  const place = PLACE_BY_NAME.get(name);
+  placeByName ||= new Map([...data.places, ...data.venues].map((p) => [p.name, p]));
+  const place = placeByName.get(name);
   return place ? { ...place, note } : null;
 }
 
@@ -48,7 +52,7 @@ function photoHtml(item) {
       <div class="cam-top" aria-hidden="true"><span class="cam-flash"></span><span class="cam-brand">Myou - Cam</span><span class="cam-led"></span></div>
       <div class="cam-main">
         <div class="cam-screen">
-          <img src="${esc(src)}" alt="${esc(item.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()">
+          <img src="${esc(src)}" alt="${esc(item.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()">
           <span class="cam-rec" aria-hidden="true">● REC</span>
           <span class="cam-bat" aria-hidden="true"></span>
           <span class="cam-date" aria-hidden="true">${camDate()}</span>
@@ -184,7 +188,8 @@ async function loadActSpots(item) {
   if (!me || !$("actSpots") || !item.nearby?.length) return;
   let html;
   try {
-    const { places, radiusKm } = await findPlacesNear(item.nearby, me);
+    await need("osm");
+    const { places, radiusKm } = await data.osm.findPlacesNear(item.nearby, me);
     if (state.current !== item || !$("actSpots")) return;
     html = places.length
       ? `<ul class="spots">${places.map(foodSpotRow).join("")}</ul>
@@ -203,6 +208,7 @@ async function loadActSpots(item) {
  * món chưa có quán nổi tiếng ở đâu thì chọn ngẫu nhiên một thành phố lớn (CITY).
  */
 function randomCenter(me, item) {
+  const { FAMOUS, FAMOUS_AREAS, famousArea } = famous();
   const here = me ? famousArea(me) : null;
   const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const withFamous = Object.keys(FAMOUS_AREAS).filter((a) => FAMOUS[a]?.[item.name]?.length);
@@ -221,6 +227,7 @@ function randomCenter(me, item) {
  * chọn lại mỗi lần ra kết quả mới). Kèm vùng có quán nổi tiếng (area) nếu có. far = đang ở chế độ "Khác".
  */
 function foodCenter() {
+  const { FAMOUS_AREAS, famousArea } = famous();
   const me = savedLocation();
   if (currentFilters().near === "far" && state.farCenter) {
     const c = state.farCenter;
@@ -242,6 +249,7 @@ function famousHtml(item) {
   const found = foodCenter();
   if (!found) return "";
   // Ngoài các vùng có dữ liệu (FAMOUS_AREAS) thì vẫn hiện chuỗi nhiều chi nhánh (nếu món có)
+  const { FAMOUS, CHAINS, FAMOUS_AREAS } = famous();
   const area = found.area;
   const cityName = area ? FAMOUS_AREAS[area].name : "";
   // Quán riêng của vùng đó trước, rồi chuỗi có ở nhiều tỉnh thành
@@ -305,7 +313,8 @@ async function loadFoodSpots(item) {
   if (!found || !$("foodSpots")) return;
   let html;
   try {
-    const { places, radiusKm } = await findFoodNear(item.name, found.center);
+    await need("osm");
+    const { places, radiusKm } = await data.osm.findFoodNear(item.name, found.center);
     if (state.current !== item || !$("foodSpots")) return; // người dùng đã quay ra món khác
     if (places.length) {
       const far = places[0].km > 2.5
@@ -322,8 +331,27 @@ async function loadFoodSpots(item) {
   $("foodSpots").innerHTML = html;
 }
 
+/** Đang nạp dữ liệu cho vé (lần đầu ra kết quả khi mạng chậm): hiện tên trước, vẽ đủ khi nạp xong. */
+function showLoading(item) {
+  const mode = state.mode;
+  state.current = item;
+  state.farCenter = null;
+  $("rlbl").textContent = TEXTS[mode].resultLabel;
+  $("result").innerHTML = `<p class="res">${esc(item.name)}</p>
+    <p class="loc-note loading">Đang tải thông tin…</p>`;
+  need(...RESULT_DATA[mode]).then(
+    () => { if (state.current === item && state.mode === mode) showResult(item); },
+    () => {
+      if (state.current !== item || state.mode !== mode) return;
+      $("result").innerHTML = `<p class="res">${esc(item.name)}</p>
+        <p class="loc-note">Không tải được thông tin (mạng chập chờn). <button class="link-btn" data-action="retryFood">Thử lại</button></p>`;
+    },
+  );
+}
+
 /** Hiện một kết quả. */
 export function showResult(item) {
+  if (!has(...RESULT_DATA[state.mode])) { showLoading(item); return; }
   // Kết quả mới ở chế độ "🎲 Khác" (tab Ăn gì): chọn lại điểm ngẫu nhiên để tìm quán
   const me = savedLocation();
   if (state.mode === "an" && currentFilters().near === "far" && (state.current !== item || !state.farCenter)) {
@@ -350,6 +378,7 @@ export function showResult(item) {
       <button class="btn" data-action="fav">${isFav ? "💛 Bỏ thích" : "🤍 Thích"}</button>
       <button class="btn" data-action="ban">Không ra nữa</button>
       <button class="btn" data-action="copy">Sao chép</button>
+      <button class="btn" data-action="snap">📸 Lưu ảnh vé</button>
     </div>`;
   if (state.mode === "an") loadFoodSpots(item);
   if (state.mode === "lam") loadActSpots(item);
@@ -389,6 +418,21 @@ function copy(item) {
   );
 }
 
+/** Vẽ vé kết quả thành ảnh PNG (js/ui/ticketImage.js) để tải về / gửi bạn bè. */
+async function snap(item, btn) {
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = "⏳ Đang vẽ vé…";
+  try {
+    toast(await saveTicketImage(item, state.mode));
+  } catch {
+    toast("Không lưu được ảnh vé, thử lại nhé");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+}
+
 /** Xin vị trí (trình duyệt sẽ hỏi người dùng), xong thì vẽ lại với khoảng cách. */
 function locate(item) {
   toast("Đang lấy vị trí…");
@@ -420,5 +464,6 @@ export function bindResultActions({ onBan, onFav }) {
     if (action === "copy") copy(item);
     if (action === "locate") locate(item);
     if (action === "retryFood") showResult(item);
+    if (action === "snap") snap(item, btn);
   });
 }
