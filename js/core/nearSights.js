@@ -5,10 +5,10 @@
 // "làm gì ở đây" chung theo loại chỗ. Mỗi chỗ có cờ `osm: true`.
 // Lưu tạm theo vị trí (làm tròn ~1 km) nên không gọi lại bản đồ khi đổi qua lại bộ lọc.
 
-import { findSightsNear } from "../utils/osm.js?v=202612041734";
-import { PLACES } from "../data/places.js?v=202612041734";
-import { NEAR_KM } from "../data/labels.js?v=202612041734";
-import { distanceKm } from "../utils/geo.js?v=202612041734";
+import { findSightsNear } from "../utils/osm.js?v=202612041735";
+import { PLACES } from "../data/places.js?v=202612041735";
+import { NEAR_KM } from "../data/labels.js?v=202612041735";
+import { distanceKm } from "../utils/geo.js?v=202612041735";
 
 /** Tối đa chừng này chỗ lấy từ bản đồ (gần trước) */
 const MAX_SIGHTS = 60;

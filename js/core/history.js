@@ -1,6 +1,6 @@
 // Ghi lại các kết quả đã ra (tối đa 12 cái, mới nhất đứng đầu) và đếm tổng số lần đã chốt.
 
-import { state, persist } from "./state.js?v=202612041734";
+import { state, persist } from "./state.js?v=202612041735";
 
 const MAX_HISTORY = 12;
 

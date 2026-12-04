@@ -7,8 +7,8 @@
 //   ★    xoay và toé sao
 // Hiệu ứng chuyển động tắt khi máy bật "giảm chuyển động" (xem components.css).
 
-import { $ } from "../utils/dom.js?v=202612041734";
-import { toast } from "./toast.js?v=202612041734";
+import { $ } from "../utils/dom.js?v=202612041735";
+import { toast } from "./toast.js?v=202612041735";
 
 /** Chạy lại một lớp hiệu ứng CSS trên phần tử */
 function replay(el, cls) {
