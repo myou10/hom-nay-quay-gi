@@ -1,10 +1,10 @@
 // Khung "Gần đây đã ra" + quản lý danh sách: thêm món/chỗ riêng, trả lại món đã loại, xoá lịch sử.
 
-import { $, esc } from "../utils/dom.js?v=202612041735";
-import { state, persist } from "../core/state.js?v=202612041735";
-import { allItems } from "../core/catalog.js?v=202612041735";
-import { clearHistory } from "../core/history.js?v=202612041735";
-import { toast } from "./toast.js?v=202612041735";
+import { $, esc } from "../utils/dom.js?v=202612041803";
+import { state, persist } from "../core/state.js?v=202612041803";
+import { allItems } from "../core/catalog.js?v=202612041803";
+import { clearHistory } from "../core/history.js?v=202612041803";
+import { toast } from "./toast.js?v=202612041803";
 
 export function renderHistory() {
   $("hist").innerHTML = state.hist.length

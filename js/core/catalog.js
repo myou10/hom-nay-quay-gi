@@ -1,13 +1,13 @@
 // Gộp dữ liệu có sẵn + mục người dùng tự thêm, và lọc theo bộ lọc đang chọn.
 
-import { FOODS } from "../data/foods.js?v=202612041735";
-import { PLACES } from "../data/places.js?v=202612041735";
-import { ACTIVITIES } from "../data/activities.js?v=202612041735";
-import { state, currentFilters } from "./state.js?v=202612041735";
-import { NEAR_KM, specialsNear } from "../data/labels.js?v=202612041735";
-import { savedLocation } from "../utils/location.js?v=202612041735";
-import { distanceKm } from "../utils/geo.js?v=202612041735";
-import { nearSightItems } from "./nearSights.js?v=202612041735";
+import { FOODS } from "../data/foods.js?v=202612041803";
+import { PLACES } from "../data/places.js?v=202612041803";
+import { ACTIVITIES } from "../data/activities.js?v=202612041803";
+import { state, currentFilters } from "./state.js?v=202612041803";
+import { NEAR_KM, specialsNear } from "../data/labels.js?v=202612041803";
+import { savedLocation } from "../utils/location.js?v=202612041803";
+import { distanceKm } from "../utils/geo.js?v=202612041803";
+import { nearSightItems } from "./nearSights.js?v=202612041803";
 
 /**
  * Khoảng cách (km) từ người dùng tới một địa điểm. Địa điểm chung chung không có toạ độ

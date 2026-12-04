@@ -1,8 +1,8 @@
 // Tạo link tìm kiếm Google Maps. Không cần khoá API, không tốn phí:
 // link chỉ mở trang Google Maps với từ khoá và khu vực đã chọn sẵn.
 
-import { TEXTS } from "../data/texts.js?v=202612041735";
-import { CITY, cityOf } from "../data/labels.js?v=202612041735";
+import { TEXTS } from "../data/texts.js?v=202612041803";
+import { CITY, cityOf } from "../data/labels.js?v=202612041803";
 
 const SEARCH = "https://www.google.com/maps/search/";
 
@@ -22,6 +22,8 @@ export function mapsUrl(item, mode, { city = "all", coords = null } = {}) {
   // Chỗ lấy từ bản đồ (tab Đi đâu, Gần tôi): mở đúng toạ độ, vì tên có thể trùng ở nơi khác
   if (item.osm && item.geo) return placeUrl(item.name, item.geo);
   if (item.nearby?.length) return searchLink(item.nearby[0] + " gần đây");
+  // Loại chỗ ở đâu cũng có (rạp phim, TTTM...): tìm quanh vị trí người dùng, không gắn TP.HCM
+  if (mode === "di" && item.anywhere) return nearbyUrl(item.name, coords);
   if (mode === "di") return searchLink(`${item.name}, ${CITY[cityOf(item)].name}`);
   return searchLink(item.name + TEXTS[mode].mapsSuffix);
 }
