@@ -1,14 +1,14 @@
 // Hàng chip bộ lọc (Ăn gì: Kiểu món, Bữa, Khu vực = Gần tôi / Khác · Đi đâu: Khu vực, Đi với · Làm gì: Nhóm, Đi với · Tuỳ chọn).
 // Bộ lọc "Ngân sách" và "Kiểu" (Đi đâu) đã bỏ; state vẫn giữ price / type = "all" nên không lọc theo chúng.
 
-import { $, esc } from "../utils/dom.js?v=202612041706";
-import { state, persist, currentFilters } from "../core/state.js?v=202612041706";
-import { MEAL, FOOD_KIND, NEAR, ACT_CAT, WHO } from "../data/labels.js?v=202612041706";
-import { TEXTS } from "../data/texts.js?v=202612041706";
-import { savedLocation, locationLabel, requestLocation, setLocation, locationError } from "../utils/location.js?v=202612041706";
-import { geocodeAddress } from "../utils/osm.js?v=202612041706";
-import { toast } from "./toast.js?v=202612041706";
-import { bindAddressSuggest, rememberNear } from "./addressSuggest.js?v=202612041706";
+import { $, esc } from "../utils/dom.js?v=202612041734";
+import { state, persist, currentFilters } from "../core/state.js?v=202612041734";
+import { MEAL, FOOD_KIND, NEAR, ACT_CAT, WHO } from "../data/labels.js?v=202612041734";
+import { TEXTS } from "../data/texts.js?v=202612041734";
+import { savedLocation, locationLabel, requestLocation, setLocation, locationError } from "../utils/location.js?v=202612041734";
+import { geocodeAddress } from "../utils/osm.js?v=202612041734";
+import { toast } from "./toast.js?v=202612041734";
+import { bindAddressSuggest, rememberNear } from "./addressSuggest.js?v=202612041734";
 
 /** Kiểu món nước ngoài: không có món đặc sản vùng miền nên ẩn chip "Món đặc sản" */
 const FOREIGN_KINDS = ["han", "thai", "nhat", "au", "khac"];
@@ -66,9 +66,13 @@ export function renderFilters() {
   }
 
   // Chip "Món đặc sản" chỉ có ở tab Ăn gì, và ẩn khi đang chọn kiểu món nước ngoài
-  const special = state.mode === "an" && !FOREIGN_KINDS.includes(f.kind)
-    ? `<button class="chip" data-key="special" data-value="local" aria-pressed="${f.special === "local"}">⭐ Đặc sản quanh bạn</button>
-       <button class="chip" data-key="special" data-value="other" aria-pressed="${f.special === "other"}">🗺️ Đặc sản vùng khác</button>` : "";
+  // "📍 Gần tôi": 2 chip đặc sản theo vị trí (quanh bạn / vùng khác). "🎲 Khác": không theo vị trí,
+  // chỉ 1 chip "Món đặc sản" chung cho mọi vùng.
+  const special = state.mode !== "an" || FOREIGN_KINDS.includes(f.kind) ? ""
+    : f.near === "far"
+      ? `<button class="chip" data-key="special" data-value="all" aria-pressed="${Boolean(f.special)}">⭐ Món đặc sản</button>`
+      : `<button class="chip" data-key="special" data-value="local" aria-pressed="${f.special === "local"}">⭐ Đặc sản quanh bạn</button>
+       <button class="chip" data-key="special" data-value="other" aria-pressed="${f.special === "other"}">🗺️ Đặc sản vùng khác</button>`;
   html += `<div class="row"><b>Tuỳ chọn</b>
     ${special}
     <button class="chip" data-key="rain" aria-pressed="${f.rain}">${TEXTS[state.mode].rainChip}</button>
@@ -148,13 +152,17 @@ export function bindFilters(onFilterChange) {
     const toggle = key === "rain"; // chip bật / tắt
     if (key === "special") {
       // Hai chip đặc sản loại trừ nhau; bấm lại chip đang bật thì tắt
-      f.special = f.special === btn.dataset.value ? false : btn.dataset.value;
-      if (f.special && !savedLocation()) toast("Cho biết vị trí ở khung “Vị trí” để lọc đặc sản theo khu vực của bạn");
+      // Ở "🎲 Khác" chỉ có 1 chip (giá trị "all"): đang bật (bất kể giá trị nào) thì tắt
+      const v = btn.dataset.value;
+      f.special = f.special === v || (v === "all" && f.special) ? false : v;
+      if (f.special && f.special !== "all" && !savedLocation()) toast("Cho biết vị trí ở khung “Vị trí” để lọc đặc sản theo khu vực của bạn");
     } else if (!toggle && f[key] === btn.dataset.value) return; // bấm lại chip đang chọn: không làm gì
     else if (toggle) f[key] = !f[key];
     else f[key] = btn.dataset.value;
     // Chọn món nước ngoài thì chip "Món đặc sản" bị ẩn: tắt luôn để vòng quay không bị trống
     if (key === "kind" && FOREIGN_KINDS.includes(f.kind)) f.special = false;
+    // Đổi Khu vực khi đang bật đặc sản: "Khác" dùng đặc sản chung; về "Gần tôi" thì thành "quanh bạn"
+    if (key === "near" && f.special) f.special = f.near === "far" ? "all" : "local";
 
     renderFilters();
     onFilterChange(key);

@@ -1,13 +1,13 @@
 // Gộp dữ liệu có sẵn + mục người dùng tự thêm, và lọc theo bộ lọc đang chọn.
 
-import { FOODS } from "../data/foods.js?v=202612041706";
-import { PLACES } from "../data/places.js?v=202612041706";
-import { ACTIVITIES } from "../data/activities.js?v=202612041706";
-import { state, currentFilters } from "./state.js?v=202612041706";
-import { NEAR_KM, specialsNear } from "../data/labels.js?v=202612041706";
-import { savedLocation } from "../utils/location.js?v=202612041706";
-import { distanceKm } from "../utils/geo.js?v=202612041706";
-import { nearSightItems } from "./nearSights.js?v=202612041706";
+import { FOODS } from "../data/foods.js?v=202612041734";
+import { PLACES } from "../data/places.js?v=202612041734";
+import { ACTIVITIES } from "../data/activities.js?v=202612041734";
+import { state, currentFilters } from "./state.js?v=202612041734";
+import { NEAR_KM, specialsNear } from "../data/labels.js?v=202612041734";
+import { savedLocation } from "../utils/location.js?v=202612041734";
+import { distanceKm } from "../utils/geo.js?v=202612041734";
+import { nearSightItems } from "./nearSights.js?v=202612041734";
 
 /**
  * Khoảng cách (km) từ người dùng tới một địa điểm. Địa điểm chung chung không có toạ độ
@@ -61,10 +61,10 @@ function matches(item, f, includeBanned) {
     // Trời mưa ở tab Ăn gì không loại món nào, chỉ ưu tiên món nóng (xem picker.js)
     if (f.kind && f.kind !== "all" && item.kind !== f.kind) return false;
     // Chip đặc sản: "local" = đặc sản của khu vực quanh người dùng, "other" = đặc sản vùng miền khác.
-    // Chưa có vị trí thì không biết khu vực nào: lấy mọi món đặc sản.
+    // Chưa có vị trí, hoặc Khu vực đang là "🎲 Khác" (không theo vị trí), thì lấy mọi món đặc sản.
     if (f.special) {
       if (!item.special) return false;
-      const near = localSpecials();
+      const near = f.near === "far" ? null : localSpecials();
       if (near && f.special === "local" && !near.has(item.special)) return false;
       if (near && f.special === "other" && near.has(item.special)) return false;
       // Mỗi vùng chỉ có vài món đặc sản: lọc thêm theo bữa dễ làm vòng quay trống, nên bỏ qua bữa
