@@ -4,8 +4,8 @@
 //  - Overpass: tìm thêm theo tên quán + loại món (thẻ cuisine), chạy song song, chậm và hay quá tải
 // Chỉ gọi khi người dùng bấm (tìm địa chỉ) hoặc khi có kết quả quay (tìm quán), có lưu tạm để không gọi lặp.
 
-import { FOOD_SEARCH } from "../data/foodSearch.js?v=202612040044";
-import { distanceKm } from "./geo.js?v=202612040044";
+import { FOOD_SEARCH } from "../data/foodSearch.js?v=202612041641";
+import { distanceKm } from "./geo.js?v=202612041641";
 
 const NOMINATIM = "https://nominatim.openstreetmap.org/search";
 const PHOTON = "https://photon.komoot.io/api/";
@@ -105,7 +105,16 @@ async function nominatim(q, limit, { inHcm = true } = {}) {
  */
 export async function geocodeAddress(text) {
   // Địa chỉ ở tỉnh / thành khác (vd "Hồ Gươm, Hà Nội"): tìm trên toàn bộ bản đồ, không ép vào TP.HCM
-  if (NOT_HCM.test(text)) return toResult((await nominatim(text, 1, { inHcm: false }))[0]);
+  if (NOT_HCM.test(text)) {
+    return toResult((await nominatim(text, 1, { inHcm: false }))[0]) || (await outsideHcm(text).catch(() => null));
+  }
+  // Tỉnh / thành không có trong NOT_HCM (vd "Phạm Văn Đồng, Tuy Hòa"): trước đây bị ép vào TP.HCM và ra
+  // đường cùng tên ở Thủ Đức. Giờ tìm cả nước trước; địa chỉ gõ có nhắc đúng tên tỉnh / thành / phường của
+  // kết quả ngoài TP.HCM thì lấy kết quả đó.
+  if (!HCM_WORDS.test(text) && !OLD_DISTRICTS.some(([re]) => re.test(text))) {
+    const outside = await outsideHcm(text).catch(() => null);
+    if (outside) return outside;
+  }
 
   const { query, near } = cleanAddress(text);
   if (!query) return null;
@@ -123,6 +132,66 @@ export async function geocodeAddress(text) {
   return toResult(near ? hits.reduce((a, b) => (dist(b) < dist(a) ? b : a)) : hits[0]);
 }
 
+/** Địa chỉ có ghi rõ TP.HCM / Sài Gòn thì không cần tìm cả nước. */
+const HCM_WORDS = /\btp\.?\s*hcm\b|h[ồo] ch[íi] minh|s[àa]i g[òo]n/i;
+
+/** Bỏ dấu, chữ thường, bỏ chữ "tỉnh / thành phố / phường…" để so tên địa danh. */
+function plain(s) {
+  return ` ${String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase()
+    .replace(/\b(tinh|thanh pho|tp|thi xa|thi tran|huyen|quan|phuong|xa|khu pho)\b\.?/g, " ")
+    .replace(/[^a-z0-9]+/g, " ").trim()} `;
+}
+
+/** Toạ độ nằm trong khung TP.HCM (HCM_VIEWBOX) */
+const inHcmBox = (lat, lng) => lng > 106.35 && lng < 107.05 && lat > 10.35 && lat < 11.18;
+
+/**
+ * Tìm địa chỉ trên cả nước (Photon, rồi Nominatim nếu Photon không ra); chỉ nhận kết quả NGOÀI TP.HCM mà
+ * phần khu vực của địa chỉ gõ (sau dấu phẩy đầu tiên) nhắc đúng tên tỉnh / thành / quận huyện / phường của nó.
+ * Kết quả có tên đường / tên chỗ khớp phần đầu địa chỉ được ưu tiên. Trả { lat, lng, label } hoặc null.
+ */
+async function outsideHcm(text, { useNominatim = true } = {}) {
+  const parts = text.split(",").map((s) => s.trim()).filter(Boolean);
+  // Chỉ có một phần (vd "Chợ Bến Thành"): không biết tỉnh nào, để bước tìm trong TP.HCM lo
+  if (parts.length < 2) return null;
+  const head = plain(parts[0]);
+  const rest = plain(parts.slice(1).join(" "));
+  const pick = (cands) => {
+    const ok = cands.filter((c) => c.lat != null && !inHcmBox(c.lat, c.lng)
+      && c.areas.some((a) => { const w = plain(a); return w.trim().length >= 3 && rest.includes(w); }));
+    const street = ok.find((c) => c.road && (head.includes(plain(c.road)) || plain(c.road).includes(head)));
+    const best = street || ok[0];
+    if (!best) return null;
+    const label = [best.title, ...best.areas.slice(0, 1), best.areas[best.areas.length - 1]]
+      .filter((s, i, a) => s && a.indexOf(s) === i).slice(0, 3).join(", ");
+    return { lat: best.lat, lng: best.lng, label };
+  };
+
+  const params = new URLSearchParams({ q: text.trim(), limit: "10", bbox: VN_BBOX, lang: "default" });
+  const res = await fetch(`${PHOTON}?${params}`);
+  if (res.ok) {
+    const cands = ((await res.json()).features || []).map((f) => {
+      const p = f.properties || {};
+      const [lng, lat] = f.geometry?.coordinates || [];
+      const road = p.osm_key === "highway" ? p.name : p.street;
+      return { lat, lng, road, title: p.name || [p.housenumber, p.street].filter(Boolean).join(" "),
+        areas: [p.district || p.locality, p.city, p.county, p.state].filter(Boolean) };
+    });
+    const hit = pick(cands);
+    if (hit) return hit;
+  }
+  // Photon không ra: thử Nominatim (tìm cả nước, kèm chi tiết địa chỉ). Lúc đang gõ thì không (Nominatim cấm tự gợi ý).
+  if (!useNominatim) return null;
+  const q = new URLSearchParams({ q: text.trim(), format: "json", limit: "8", countrycodes: "vn", addressdetails: "1", "accept-language": "vi" });
+  const r2 = await fetch(`${NOMINATIM}?${q}`);
+  if (!r2.ok) return null;
+  return pick((await r2.json()).map((h) => {
+    const a = h.address || {};
+    return { lat: Number(h.lat), lng: Number(h.lon), road: a.road, title: [a.house_number, a.road].filter(Boolean).join(" ") || h.name,
+      areas: [a.suburb || a.quarter || a.village, a.city || a.town, a.county, a.state].filter(Boolean) };
+  }));
+}
+
 /** Khung bao Việt Nam (gợi ý địa chỉ chỉ lấy trong nước) và tâm TP.HCM (ưu tiên gợi ý gần đây khi chưa biết gì). */
 const VN_BBOX = "102.1,8.2,109.6,23.4";
 const HCM_CENTER = { lat: 10.7769, lng: 106.7009 };
@@ -135,7 +204,10 @@ const suggestCache = new Map();
  * Trả về tối đa 6 mục { lat, lng, title, sub, label }.
  */
 export async function suggestAddresses(text, { near = null, signal } = {}) {
-  const other = NOT_HCM.test(text);
+  // Có phần khu vực sau dấu phẩy mà không phải quận / tên TP.HCM (vd "Phạm Văn Đồng, Tuy Hòa"): tìm cả nước,
+  // không ưu tiên quanh TP.HCM, để không gợi ý đường cùng tên ở Sài Gòn
+  const other = NOT_HCM.test(text)
+    || (/,\s*\S{2,}/.test(text) && !HCM_WORDS.test(text) && !OLD_DISTRICTS.some(([re]) => re.test(text)));
   const { query, near: district } = other ? { query: text.trim(), near: null } : cleanAddress(text);
   if (query.length < 2) return [];
   const center = district ? { lat: district[0], lng: district[1] } : near || HCM_CENTER;
@@ -170,6 +242,22 @@ export async function suggestAddresses(text, { near = null, signal } = {}) {
     const [lng, lat] = f.geometry.coordinates;
     list.push({ lat, lng, title, sub, label: [title, parts[0]].filter(Boolean).join(", ") });
     if (list.length === 6) break;
+  }
+  // Có ghi tỉnh / thành (vd "…, Tuy Hòa"): mục nằm đúng nơi đó lên đầu; không mục nào đúng nơi đó thì
+  // thêm kết quả tìm cả nước (outsideHcm) lên đầu danh sách
+  const comma = text.indexOf(",");
+  if (other && comma > 0) {
+    const region = plain(text.slice(comma + 1));
+    const inRegion = (x) => plain(x.sub).split(" ").length && region.trim().split(" ").every((w) => plain(x.sub).includes(` ${w} `));
+    list.sort((a, b) => inRegion(b) - inRegion(a));
+    if (!list.some(inRegion)) {
+      const hit = await outsideHcm(text, { useNominatim: false }).catch(() => null);
+      if (hit) {
+        const [title, ...rest] = hit.label.split(", ");
+        list.unshift({ lat: hit.lat, lng: hit.lng, title, sub: rest.join(", "), label: hit.label });
+        list.length = Math.min(list.length, 6);
+      }
+    }
   }
   suggestCache.set(key, list);
   return list;

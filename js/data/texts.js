@@ -84,6 +84,15 @@ export const MASCOT_TEXT = {
     lam: ["Cầu trời ra trò vui 🙏", "Hôm nay mình sẽ làm gì đây ta…"],
   },
   empty: "Hết lựa chọn rồi, nới bộ lọc ra nha!",
+  // Bị chọc: [biểu cảm, câu nói]. Biểu cảm: happy, surprised, wink, sleepy, love (xem index.html, .face)
+  poke: [
+    ["happy", "Hihi nhột quá à!"], ["surprised", "Ui da! Ai chọc tui đó 😳"], ["wink", "Bấm nút quay đi rồi tính 😉"],
+    ["sleepy", "Đang ngủ trưa mà… zzz"], ["love", "Thương bạn ghê á 💕"], ["happy", "Chọc nữa là tui lăn ra cười!"],
+    ["surprised", "Bóng bay suýt bay mất!"], ["wink", "Psst… món ngon đang chờ đó"], ["love", "Ăn gì cũng được, miễn đi với bạn 🥰"],
+    ["sleepy", "Capybara chill lắm, chọc nhẹ thôi…"], ["happy", "Yayyy có người chơi với tui!"],
+  ],
+  // Chọc liên tục nhiều lần
+  pokeAngry: ["Chọc hoài, giận á 😤", "Thôi mà, đi quay vòng quay đi!", "Hứ! Không chơi nữa đâu 😾"],
 };
 
 /** Lời chào theo giờ trong ngày */

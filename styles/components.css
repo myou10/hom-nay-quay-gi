@@ -250,6 +250,15 @@
 .mascot { width: 76px; height: auto; flex: none; transform-origin: 50% 100%; animation: bob 3s ease-in-out infinite; }
 .mascot.excited { animation: wiggle .35s ease-in-out infinite; }
 .mascot.happy { animation: hop .5s ease 2; }
+/* Chọc capybara (js/ui/mascot.js): đổi biểu cảm theo data-face + co giãn nhẹ */
+.mascot { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mascot .face { display: none; }
+.mascot[data-face=normal] .f-normal, .mascot[data-face=happy] .f-happy, .mascot[data-face=surprised] .f-surprised,
+.mascot[data-face=wink] .f-wink, .mascot[data-face=sleepy] .f-sleepy, .mascot[data-face=love] .f-love,
+.mascot[data-face=grumpy] .f-grumpy { display: inline; }
+.mascot:focus-visible { outline-offset: 4px; border-radius: 12px; }
+@keyframes poke { 30% { scale: 1.08 .9; } 60% { scale: .95 1.06; } }
+.mascot.poked { animation: poke .35s ease; }
 .bubble {
   position: relative; margin: 0; max-width: 240px;
   padding: 8px 14px; border-radius: 18px;
@@ -269,7 +278,7 @@
 @keyframes hop { 40% { translate: 0 -14px; } }
 @keyframes pop { from { scale: .85; opacity: .4; } }
 @media (prefers-reduced-motion: reduce) {
-  .mascot, .mascot.excited, .mascot.happy, .bubble.pop { animation: none; }
+  .mascot, .mascot.excited, .mascot.happy, .mascot.poked, .bubble.pop { animation: none; }
 }
 
 /* ---------- Kết quả ---------- */

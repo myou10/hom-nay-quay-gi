@@ -1,9 +1,9 @@
 // Capybara linh vật: đổi câu trong bong bóng thoại (câu chọn ngẫu nhiên từ js/data/texts.js) và kiểu nhún nhảy theo tình huống.
 // Câu chữ nằm ở js/data/texts.js, kiểu chuyển động nằm ở styles/components.css.
 
-import { $ } from "../utils/dom.js?v=202612040044";
-import { state } from "../core/state.js?v=202612040044";
-import { TEXTS, MASCOT_TEXT } from "../data/texts.js?v=202612040044";
+import { $ } from "../utils/dom.js?v=202612041641";
+import { state } from "../core/state.js?v=202612041641";
+import { TEXTS, MASCOT_TEXT } from "../data/texts.js?v=202612041641";
 
 const HAPPY_MS = 1100; // thời gian nhảy mừng trước khi về nhún nhẹ
 
@@ -54,4 +54,45 @@ export function mascotOptionsChanged(hasOptions) {
   } else if (hasOptions && showingEmpty) {
     mascotIdle();
   }
+}
+
+/* ---------- Chọc capybara: đổi biểu cảm + câu nói ---------- */
+const FACE_MS = 2600; // giữ biểu cảm chừng này rồi về mặt thường
+let faceTimer;
+let lastPoke = -1;
+let pokes = []; // thời điểm các lần chọc gần đây (để biết đang chọc liên tục)
+
+function poke() {
+  const el = $("mascot");
+  const now = Date.now();
+  pokes = [...pokes.filter((t) => now - t < 4000), now];
+  let face, text;
+  if (pokes.length >= 6) {
+    // Chọc dồn dập: giận dỗi
+    face = "grumpy";
+    text = pick(MASCOT_TEXT.pokeAngry);
+  } else {
+    // Không lặp lại đúng câu vừa nói
+    let i;
+    do { i = Math.floor(Math.random() * MASCOT_TEXT.poke.length); } while (i === lastPoke && MASCOT_TEXT.poke.length > 1);
+    lastPoke = i;
+    [face, text] = MASCOT_TEXT.poke[i];
+  }
+  el.dataset.face = face;
+  say(text);
+  el.classList.remove("poked");
+  void el.getBoundingClientRect(); // chạy lại hiệu ứng co giãn
+  el.classList.add("poked");
+  clearTimeout(faceTimer);
+  faceTimer = setTimeout(() => { el.dataset.face = "normal"; }, FACE_MS);
+}
+
+/** Gắn sự kiện chọc (bấm / chạm / Enter / Space) cho capybara. Gọi một lần lúc mở trang. */
+export function bindMascotPoke() {
+  const el = $("mascot");
+  el.addEventListener("click", poke);
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); poke(); }
+  });
+  el.addEventListener("animationend", (e) => { if (e.animationName === "poke") el.classList.remove("poked"); });
 }

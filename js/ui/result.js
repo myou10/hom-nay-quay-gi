@@ -1,22 +1,22 @@
 // Cột kết quả: hiện món/chỗ/hoạt động trúng, gợi ý, chỗ gần đó và các nút Thích, Loại, Sao chép.
 
-import { $, esc } from "../utils/dom.js?v=202612040044";
-import { state, persist, currentFilters } from "../core/state.js?v=202612040044";
-import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612040044";
-import { PLACES } from "../data/places.js?v=202612040044";
-import { VENUES } from "../data/venues.js?v=202612040044";
-import { TEXTS } from "../data/texts.js?v=202612040044";
-import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js?v=202612040044";
-import { FAMOUS, CHAINS } from "../data/famous.js?v=202612040044";
+import { $, esc } from "../utils/dom.js?v=202612041641";
+import { state, persist, currentFilters } from "../core/state.js?v=202612041641";
+import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612041641";
+import { PLACES } from "../data/places.js?v=202612041641";
+import { VENUES } from "../data/venues.js?v=202612041641";
+import { TEXTS } from "../data/texts.js?v=202612041641";
+import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js?v=202612041641";
+import { FAMOUS, CHAINS, FAMOUS_AREAS, famousArea } from "../data/famous.js?v=202612041641";
 
-/** Món này ở thành phố `city` có quán nổi tiếng / chuỗi nào không */
-function hasFamous(item, city) {
-  return Boolean((city && FAMOUS[city]?.[item.name]?.length) || CHAINS[item.name]?.length);
+/** Món này ở vùng `area` (mã trong FAMOUS_AREAS) có quán nổi tiếng / chuỗi nào không */
+function hasFamous(item, area) {
+  return Boolean((area && FAMOUS[area]?.[item.name]?.length) || CHAINS[item.name]?.length);
 }
-import { findFoodNear, findPlacesNear } from "../utils/osm.js?v=202612040044";
-import { requestLocation, savedLocation, locationError } from "../utils/location.js?v=202612040044";
-import { distanceKm, formatKm } from "../utils/geo.js?v=202612040044";
-import { toast } from "./toast.js?v=202612040044";
+import { findFoodNear, findPlacesNear } from "../utils/osm.js?v=202612041641";
+import { requestLocation, savedLocation, locationError } from "../utils/location.js?v=202612041641";
+import { distanceKm, formatKm } from "../utils/geo.js?v=202612041641";
+import { toast } from "./toast.js?v=202612041641";
 
 /** Bán kính tối đa khi liệt kê "Làm ở đâu" theo vị trí người dùng */
 const MAX_KM = 10;
@@ -227,10 +227,10 @@ function foodCenter() {
     // Chưa có vị trí thì không ghi khoảng cách
     const km = me ? ` (cách bạn ~${formatKm(distanceKm(me, [c.lat, c.lng]))})` : "";
     const where = city ? `ở ${CITY[city].name}${km}` : `ở một khu${km || " khác"}`;
-    return { center: c, city, where, title: `Quán ${where}` };
+    return { center: c, city, area: famousArea(c), where, title: `Quán ${where}` };
   }
   if (!me) return null;
-  return { center: me, city: nearestCity(me), where: "quanh bạn" };
+  return { center: me, city: nearestCity(me), area: famousArea(me), where: "quanh bạn" };
 }
 
 /**
@@ -239,17 +239,19 @@ function foodCenter() {
  */
 function famousHtml(item) {
   if (state.mode !== "an") return "";
-  const city = foodCenter()?.city;
-  if (!city) return "";
-  const cityName = CITY[city].name;
-  // Quán riêng của thành phố trước, rồi chuỗi có ở nhiều tỉnh thành
-  const list = [...(FAMOUS[city]?.[item.name] || []), ...(CHAINS[item.name] || [])];
+  const found = foodCenter();
+  if (!found) return "";
+  // Ngoài các vùng có dữ liệu (FAMOUS_AREAS) thì vẫn hiện chuỗi nhiều chi nhánh (nếu món có)
+  const area = found.area;
+  const cityName = area ? FAMOUS_AREAS[area].name : "";
+  // Quán riêng của vùng đó trước, rồi chuỗi có ở nhiều tỉnh thành
+  const list = [...(FAMOUS[area]?.[item.name] || []), ...(CHAINS[item.name] || [])];
   // Không có quán nào được bình chọn: foodWhereHtml sẽ hiện "⭐ Gợi ý quán" từ bản đồ thay thế
   if (!list.length) return "";
-  const rows = list.map((q) => `<li><a class="spot" href="${famousUrl(q.name, cityName)}" target="_blank" rel="noopener">
+  const rows = list.map((q) => `<li><a class="spot" href="${area ? famousUrl(q.name, cityName) : nearbyUrl(q.name, found.center)}" target="_blank" rel="noopener">
     <span class="spot-main"><span class="spot-name">${esc(q.name)}</span><span class="spot-detail">${esc(q.note)}</span></span>
     <span class="spot-meta">Xem bản đồ ↗</span></a></li>`).join("");
-  return `<div class="nearby"><p class="todo-lbl">⭐ Quán nổi tiếng ở ${esc(cityName)}</p>
+  return `<div class="nearby"><p class="todo-lbl">${area ? `⭐ Quán nổi tiếng ở ${esc(cityName)}` : "⭐ Chuỗi quán có nhiều chi nhánh"}</p>
     <ul class="spots">${rows}</ul>
     <p class="loc-note">Theo MICHELIN Guide (Bib Gourmand), báo chí / trang ẩm thực, hoặc là chuỗi nhiều chi nhánh. Nên xem giờ mở cửa trên Google Maps trước khi đi.</p></div>`;
 }
@@ -266,7 +268,7 @@ function foodWhereHtml(item) {
   const top = `<a class="btn gmaps-top" href="${topRatedUrl(item.name, found.center)}" target="_blank" rel="noopener">⭐ Xem quán ${esc(item.name)} được đánh giá cao trên Google Maps ↗</a>`;
   // Món này chưa có quán nổi tiếng / chuỗi ở đó: danh sách bản đồ đóng vai "⭐ Gợi ý quán"
   // để mục quán không bao giờ trống (nói rõ đây không phải quán được bình chọn).
-  if (!hasFamous(item, found.city)) {
+  if (!hasFamous(item, found.area)) {
     return `<div class="nearby"><p class="todo-lbl">⭐ Gợi ý quán ${esc(found.where)}</p>
       <p class="loc-note">Món này chưa có quán được Michelin hay báo chí bình chọn ở đây. Xem số sao và đánh giá thật trên Google Maps, hoặc các quán gần nhất lấy từ bản đồ bên dưới.</p>
       ${top}

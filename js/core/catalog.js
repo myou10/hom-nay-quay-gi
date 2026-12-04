@@ -1,13 +1,13 @@
 // Gộp dữ liệu có sẵn + mục người dùng tự thêm, và lọc theo bộ lọc đang chọn.
 
-import { FOODS } from "../data/foods.js?v=202612040044";
-import { PLACES } from "../data/places.js?v=202612040044";
-import { ACTIVITIES } from "../data/activities.js?v=202612040044";
-import { state, currentFilters } from "./state.js?v=202612040044";
-import { NEAR_KM } from "../data/labels.js?v=202612040044";
-import { savedLocation } from "../utils/location.js?v=202612040044";
-import { distanceKm } from "../utils/geo.js?v=202612040044";
-import { nearSightItems } from "./nearSights.js?v=202612040044";
+import { FOODS } from "../data/foods.js?v=202612041641";
+import { PLACES } from "../data/places.js?v=202612041641";
+import { ACTIVITIES } from "../data/activities.js?v=202612041641";
+import { state, currentFilters } from "./state.js?v=202612041641";
+import { NEAR_KM, specialsNear } from "../data/labels.js?v=202612041641";
+import { savedLocation } from "../utils/location.js?v=202612041641";
+import { distanceKm } from "../utils/geo.js?v=202612041641";
+import { nearSightItems } from "./nearSights.js?v=202612041641";
 
 /**
  * Khoảng cách (km) từ người dùng tới một địa điểm. Địa điểm chung chung không có toạ độ
@@ -40,6 +40,16 @@ export function allItems() {
   return [...BASE[mode], ...custom];
 }
 
+/** Nhãn đặc sản của khu vực quanh vị trí người dùng (Set), hoặc null nếu chưa có vị trí. Lưu tạm theo toạ độ. */
+let specialCache = { key: "", set: null };
+function localSpecials() {
+  const me = savedLocation();
+  if (!me) return null;
+  const key = `${me.lat},${me.lng}`;
+  if (specialCache.key !== key) specialCache = { key, set: specialsNear(me) };
+  return specialCache.set;
+}
+
 /** Một lựa chọn có hợp bộ lọc hiện tại không. */
 function matches(item, f, includeBanned) {
   if (!includeBanned && state.ban.includes(item.name)) return false;
@@ -50,8 +60,16 @@ function matches(item, f, includeBanned) {
   if (state.mode === "an") {
     // Trời mưa ở tab Ăn gì không loại món nào, chỉ ưu tiên món nóng (xem picker.js)
     if (f.kind && f.kind !== "all" && item.kind !== f.kind) return false;
-    // Chip "Món đặc sản": chỉ món có ghi nơi nổi tiếng
-    if (f.special && !item.special) return false;
+    // Chip đặc sản: "local" = đặc sản của khu vực quanh người dùng, "other" = đặc sản vùng miền khác.
+    // Chưa có vị trí thì không biết khu vực nào: lấy mọi món đặc sản.
+    if (f.special) {
+      if (!item.special) return false;
+      const near = localSpecials();
+      if (near && f.special === "local" && !near.has(item.special)) return false;
+      if (near && f.special === "other" && near.has(item.special)) return false;
+      // Mỗi vùng chỉ có vài món đặc sản: lọc thêm theo bữa dễ làm vòng quay trống, nên bỏ qua bữa
+      if (near && f.special === "local") return true;
+    }
     // "c" = Tối: món hợp tối ("c") hoặc khuya ("k") đều được
     if (f.meal === "c") return item.meals.includes("c") || item.meals.includes("k");
     return f.meal === "all" || item.meals.includes(f.meal);

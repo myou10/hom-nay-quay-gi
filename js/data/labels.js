@@ -110,6 +110,47 @@ const PLACE_PROVINCE = {
  *  "Hội An"   → "Hội An (Quảng Nam cũ, nay thuộc Đà Nẵng)"
  *  "Nha Trang"→ "Nha Trang (Khánh Hòa)" · "Hà Nội", "Miền Tây" → giữ nguyên
  */
+/**
+ * Vùng của từng nhãn đặc sản (trường special trong foods.js): các vòng [vĩ độ, kinh độ, bán kính km].
+ * Dùng cho chip "⭐ Đặc sản quanh bạn" / "🗺️ Đặc sản vùng khác". Vùng rộng (Miền Tây, Tây Nguyên…) dùng vòng lớn.
+ */
+export const SPECIAL_AREA = {
+  "Sài Gòn": [[10.7769, 106.7009, 60]], "Hà Nội": [[21.0285, 105.8542, 50]], "Huế": [[16.4637, 107.5909, 50]],
+  "Miền Tây": [[10.03, 105.78, 150]], "Miền Nam": [[10.8, 106.7, 120], [10.03, 105.78, 150]],
+  "Đà Lạt": [[11.9404, 108.4583, 40]], "Quảng Nam": [[15.57, 108.47, 70]], "Hải Phòng": [[20.8449, 106.6881, 40]],
+  "Phú Yên": [[13.0955, 109.3209, 50]], "Hội An": [[15.8801, 108.338, 20]], "Đà Nẵng": [[16.0678, 108.2208, 30]],
+  "Nha Trang": [[12.2388, 109.1967, 40]], "Quy Nhơn": [[13.7765, 109.2237, 50]],
+  "Tây Nguyên": [[13.98, 108.0, 120], [12.67, 108.04, 120]], "Kon Tum": [[14.35, 108.0, 40]],
+  "Sóc Trăng": [[9.6025, 105.9739, 40]], "Tiền Giang": [[10.36, 106.36, 40]], "Tây Ninh": [[11.31, 106.1, 50]],
+  "Cần Thơ": [[10.0341, 105.788, 40]], "Lạng Sơn": [[21.8537, 106.7615, 50]], "Quảng Ninh": [[21.0, 107.2, 70]],
+  "Ninh Bình": [[20.2506, 105.9745, 40]], "Lào Cai": [[22.48, 103.97, 60]], "Hà Giang": [[22.8233, 104.9836, 70]],
+  "Thanh Hóa": [[19.8067, 105.7852, 60]], "Nam Định": [[20.43, 106.17, 40]], "Hà Nam": [[20.54, 105.91, 30]],
+  "Tây Bắc": [[21.33, 103.9, 150]], "Nghệ An": [[18.6796, 105.6813, 80]], "Quảng Trị": [[16.75, 107.19, 50]],
+  "Quảng Ngãi": [[15.1205, 108.7923, 50]], "Phan Thiết": [[10.9289, 108.1021, 50]], "Gia Lai": [[13.98, 108.0, 70]],
+  "Đắk Lắk": [[12.6667, 108.0378, 70]], "Vũng Tàu": [[10.346, 107.0843, 30]], "Bình Dương": [[11.0, 106.65, 30]],
+  "An Giang": [[10.39, 105.43, 60]], "Bạc Liêu": [[9.29, 105.72, 40]], "Đồng Tháp": [[10.4, 105.65, 50]],
+};
+
+const roughKm = (lat, lng, c) => Math.hypot((c[0] - lat) * 111, (c[1] - lng) * 111 * Math.cos((lat * Math.PI) / 180));
+
+/**
+ * Các nhãn đặc sản "của khu vực" quanh toạ độ {lat, lng}: vùng có vòng chứa toạ độ đó.
+ * Không vùng nào chứa (vd ở Bình Phước) thì lấy vùng gần nhất, để danh sách không bao giờ trống.
+ */
+export function specialsNear({ lat, lng }) {
+  const out = new Set();
+  let best = null, bestGap = Infinity;
+  for (const [name, circles] of Object.entries(SPECIAL_AREA)) {
+    for (const c of circles) {
+      const gap = roughKm(lat, lng, c) - c[2];
+      if (gap <= 0) out.add(name);
+      if (gap < bestGap) { best = name; bestGap = gap; }
+    }
+  }
+  if (!out.size && best) out.add(best);
+  return out;
+}
+
 export function specialLabel(special) {
   if (!special) return "";
   const province = PLACE_PROVINCE[special];

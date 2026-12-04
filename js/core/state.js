@@ -1,7 +1,7 @@
 // Trạng thái chung của ứng dụng: đang ở tab nào, bộ lọc, danh sách thích/loại...
 // Các module khác đọc/sửa `state`, rồi gọi `persist(...)` cho phần cần lưu lại.
 
-import { load, save } from "./storage.js?v=202612040044";
+import { load, save } from "./storage.js?v=202612041641";
 
 /** Đoán bữa ăn theo giờ hiện tại để chọn sẵn bộ lọc "Bữa". */
 function mealByHour(hour) {
@@ -18,7 +18,7 @@ export const state = {
   /** Bộ lọc riêng cho từng tab. "all" nghĩa là không lọc. */
   filters: {
     // near: "near" = 📍 Gần tôi, "far" = 🎲 Khác (ngẫu nhiên gần / xa vị trí người dùng)
-    // Ở tab Ăn gì, near không loại món nào, chỉ đổi chỗ tìm quán. special = chỉ món đặc sản.
+    // Ở tab Ăn gì, near không loại món nào, chỉ đổi chỗ tìm quán. special = false | "local" (đặc sản khu vực người dùng) | "other" (đặc sản vùng khác).
     an: { price: "all", meal: mealByHour(new Date().getHours()), kind: "all", near: "near", special: false, rain: false },
     // Ở tab Đi đâu, near lọc địa điểm theo khoảng cách tới người dùng (NEAR_KM)
     di: { price: "all", type: "all", near: "near", who: "all", rain: false },

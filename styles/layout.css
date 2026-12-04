@@ -49,3 +49,29 @@
 @media (max-width: 560px) {
   .win { --pad: 16px; }
 }
+
+/* Giao diện thu nhỏ (□, .is-small) trên máy tính: phần trên (tiêu đề, tab, thanh địa chỉ, bộ lọc)
+   nhỏ lại theo khung hẹp cho cân đối. */
+@media (min-width: 561px) {
+  .app.is-small .top { margin-bottom: 12px; }
+  .app.is-small .hello { font-size: 14px; }
+  .app.is-small h1 { font-size: clamp(26px, 3.2vw, 34px); }
+  .app.is-small .today { margin-top: 2px; font-size: 14px; }
+  .app.is-small .win { --pad: 20px; }
+  .app.is-small .win-bar { padding: 10px 12px 0; gap: 8px; }
+  .app.is-small .tab { min-height: 40px; padding: 0 14px; font-size: 15px; border-radius: 12px 12px 0 0; }
+  .app.is-small .win-tools { padding-bottom: 8px; gap: 6px; }
+  .app.is-small .win-tools .icon-btn { width: 34px; height: 34px; font-size: 14px; border-radius: 10px; }
+  .app.is-small .win-btns button { width: 22px; height: 22px; font-size: 16px; border-radius: 6px; }
+  .app.is-small .win-address { padding: 6px 12px; gap: 8px; }
+  .app.is-small .nav-btn { width: 24px; height: 24px; font-size: 22px; }
+  .app.is-small .win-url { padding: 2px 12px; }
+  .app.is-small .win-heart { font-size: 16px; }
+  .app.is-small .win-title { font-size: 23px; }
+  .app.is-small .win-star { font-size: 18px; }
+  .app.is-small .win-stripe { height: 10px; }
+  .app.is-small .win > .filters { padding: 12px var(--pad); gap: 6px; }
+  .app.is-small .row b { font-size: 12px; width: 5.4em; }
+  .app.is-small .chip { min-height: 30px; padding: 0 11px; font-size: 13px; }
+  .app.is-small .loc-ask { font-size: 13px; }
+}

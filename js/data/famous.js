@@ -200,7 +200,114 @@ export const FAMOUS = {
     "Bánh căn": q(PRESS, "Bánh căn Cô Lệ (Yersin)", "Bánh căn Nhà Chung"),
     "Bánh mì xíu mại": q(PRESS, "Xíu mại Cầu Nhà Đèn", "Bánh mì xíu mại Hoàng Diệu", "Bánh mì xíu mại Bé Linh"),
   },
+  // ----- Các thành phố / vùng khác (tra 04/12/2026: vnexpress, vinwonders, vinpearl, mia.vn, momo, toplist) -----
+  hoian: {
+    "Cao lầu": q(PRESS, "Cao lầu Thanh (26 Thái Phiên)", "Tiệm cao lầu Liên (Thái Phiên)", "Cao lầu Bá Lễ"),
+    "Cơm gà Hội An": q(PRESS, "Cơm gà Bà Buội (22 Phan Châu Trinh)", "Cơm gà Ty", "Cơm gà Anh Xí"),
+    "Bánh mì": q(PRESS, "Bánh mì Phượng (2B Phan Châu Trinh)", "Bánh mì Madam Khánh (115 Trần Cao Vân)"),
+  },
+  qnhon: {
+    "Bánh xèo Quảng Ngãi (bánh xèo tôm nhảy)": q(PRESS, "Bánh xèo tôm nhảy Rau Mầm", "Bánh xèo Ông Hùng", "Bánh xèo Gia Vỹ", "Bánh xèo Anh Vũ (82 Diên Hồng)", "Bánh xèo Bà Năm (Mỹ Cang)"),
+    "Bánh xèo": q(PRESS, "Bánh xèo tôm nhảy Rau Mầm", "Bánh xèo Ông Hùng", "Bánh xèo Gia Vỹ"),
+    "Bánh canh cua": [{ name: "Bánh canh Bà O (384 Bạch Đằng)", note: PRESS + " · bánh canh chả cá" }],
+    "Bánh hỏi heo quay": [{ name: "Bánh hỏi cháo lòng Diên Hồng", note: PRESS + " · bánh hỏi lòng heo" }],
+    "Cháo lòng": q(PRESS, "Bánh hỏi cháo lòng Diên Hồng"),
+  },
+  qngai: {
+    "Món don": q(PRESS, "Don Cô Thành", "Don Cổ Lũy", "Don Cô Hường"),
+  },
+  tuyhoa: {
+    "Sò huyết Ô Loan": q(PRESS, "Quán Tuấn (đầm Ô Loan)", "Quán Chúc Xíu (Bạch Đằng)"),
+    "Hải sản": q(PRESS, "Hải sản Hoa Sữa (Trần Phú, Tuy Hòa)", "Nhà hàng Hoàng Gia (Tuy Hòa)"),
+  },
+  bmt: {
+    "Bún đỏ": q(PRESS, "Bún đỏ Thu (26 Đinh Tiên Hoàng)", "Bún đỏ Vân", "Bún đỏ Bà Chanh"),
+    "Phở khô Gia Lai": q(PRESS, "Phở khô Hai Tô 99 (Nguyễn Công Trứ)"),
+  },
+  pleiku: {
+    "Phở khô Gia Lai": q(PRESS, "Phở Hồng (Pleiku)"),
+  },
+  pthiet: {
+    "Lẩu thả": q(PRESS, "Lẩu thả Sóc Nâu (5 Nguyễn Đình Chiểu)", "Seahorse Bistro (Phan Thiết)"),
+    "Bánh căn": q(PRESS, "Bánh căn Cô Ba Minh"),
+    "Bánh xèo": q(PRESS, "Bánh xèo Cây Phượng", "Bánh xèo Cây Xoài"),
+    "Bánh canh cua": [{ name: "Bánh canh Bà Lý (Phan Thiết)", note: PRESS + " · bánh canh chả cá" }],
+    "Mì Quảng": q(PRESS, "Mì Quảng Cô Tâm (47 Nguyễn Tương)"),
+  },
+  vtau: {
+    "Bánh khọt": q(PRESS, "Bánh khọt Gốc Vú Sữa", "Bánh khọt Cô Ba", "Bánh khọt 14 Hoàng Hoa Thám"),
+    "Ốc": q(PRESS, "Ốc Thiên Nhiên"),
+  },
+  hlong: {
+    "Chả mực Hạ Long": q(PRESS, "Chả mực Làng Chài", "Chả mực Hiền Nhung", "Chả mực Bá Kiến"),
+  },
+  lson: {
+    "Vịt quay mắc mật": q(PRESS, "Vịt quay Hải Xồm (42 Bà Triệu)", "Vịt quay Mật Mật (Trần Đăng Ninh)", "Quán Xưa (Lạng Sơn)"),
+  },
+  mytho: {
+    "Hủ tiếu Mỹ Tho": q(PRESS, "Hủ tiếu Mỹ Tho Hạnh", "Hủ tiếu sa tế Chín Hoàng"),
+  },
+  strang: {
+    "Bún nước lèo": q(PRESS, "Bún nước lèo Cá Đồng (Quốc lộ 1A)", "Bún nước lèo 189 (Mỹ Xuyên)"),
+  },
+  vinh: {
+    "Cháo lươn": q(PRESS, "Cháo lươn Bà Lan (2 Trần Hưng Đạo)", "Cháo lươn Lãm Huyền (Nguyễn Chích)", "Lươn Xuân Leo (Cửa Nam)"),
+  },
+  thoa: {
+    "Cháo lươn": q(PRESS, "Súp lươn Tân Thành (Dương Đình Nghệ)"),
+  },
+  nbinh: {
+    "Dê núi cơm cháy": q(PRESS, "Dê núi Quốc Quân (Trường Yên)", "Dê núi Ba Cửa", "Dê núi Dũng Phố Núi", "Đức Dê"),
+  },
+  hgiang: {
+    "Cháo ấu tẩu": q(PRESS, "Cháo ấu tẩu Mộc Miên", "Cháo ấu tẩu 271 Nguyễn Thái Học"),
+  },
+  tbang: {
+    "Bánh canh Trảng Bàng": q(PRESS, "Bánh canh Năm Dung", "Bánh canh Út Huệ", "Bánh canh Hoàng Minh", "Bánh canh Bé Năm"),
+  },
 };
+
+/**
+ * Vùng có quán nổi tiếng: tâm + bán kính (km). Chỗ tìm quán thuộc vùng gần nhất có bán kính chứa nó.
+ * 8 thành phố lớn dùng tâm trong CITY (labels.js); các vùng khác ghi ở đây.
+ */
+export const FAMOUS_AREAS = {
+  hcm: { name: "TP.HCM", center: [10.7769, 106.7009], km: 60 },
+  hn: { name: "Hà Nội", center: [21.0285, 105.8542], km: 50 },
+  dn: { name: "Đà Nẵng", center: [16.0678, 108.2208], km: 22 },
+  hue: { name: "Huế", center: [16.4637, 107.5909], km: 40 },
+  hp: { name: "Hải Phòng", center: [20.8449, 106.6881], km: 35 },
+  ct: { name: "Cần Thơ", center: [10.0341, 105.788], km: 35 },
+  nha: { name: "Nha Trang", center: [12.2388, 109.1967], km: 35 },
+  dl: { name: "Đà Lạt", center: [11.9404, 108.4583], km: 35 },
+  hoian: { name: "Hội An", center: [15.8801, 108.338], km: 12 },
+  qnhon: { name: "Quy Nhơn", center: [13.7765, 109.2237], km: 30 },
+  qngai: { name: "Quảng Ngãi", center: [15.1205, 108.7923], km: 30 },
+  tuyhoa: { name: "Tuy Hòa", center: [13.0955, 109.3209], km: 35 },
+  bmt: { name: "Buôn Ma Thuột", center: [12.6667, 108.0378], km: 35 },
+  pleiku: { name: "Pleiku", center: [13.9833, 108.0], km: 35 },
+  pthiet: { name: "Phan Thiết", center: [10.9289, 108.1021], km: 30 },
+  vtau: { name: "Vũng Tàu", center: [10.346, 107.0843], km: 20 },
+  hlong: { name: "Hạ Long", center: [20.9599, 107.0425], km: 30 },
+  lson: { name: "Lạng Sơn", center: [21.8537, 106.7615], km: 30 },
+  mytho: { name: "Mỹ Tho", center: [10.36, 106.36], km: 20 },
+  strang: { name: "Sóc Trăng", center: [9.6025, 105.9739], km: 30 },
+  vinh: { name: "Vinh", center: [18.6796, 105.6813], km: 30 },
+  thoa: { name: "Thanh Hóa", center: [19.8067, 105.7852], km: 30 },
+  nbinh: { name: "Ninh Bình", center: [20.2506, 105.9745], km: 25 },
+  hgiang: { name: "Hà Giang", center: [22.8233, 104.9836], km: 30 },
+  tbang: { name: "Trảng Bàng", center: [11.03, 106.36], km: 12 },
+};
+
+/** Vùng có quán nổi tiếng chứa toạ độ {lat, lng} (vùng gần nhất trong bán kính của nó), hoặc null. */
+export function famousArea({ lat, lng }) {
+  let best = null, bestKm = Infinity;
+  for (const [code, a] of Object.entries(FAMOUS_AREAS)) {
+    const km = Math.hypot((a.center[0] - lat) * 111, (a.center[1] - lng) * 111 * Math.cos((lat * Math.PI) / 180));
+    if (km <= a.km && km < bestKm) { best = code; bestKm = km; }
+  }
+  return best;
+}
 
 /** Chuỗi có ở nhiều tỉnh thành: hiện cho mọi thành phố (sau quán riêng của thành phố, nếu có). */
 export const CHAINS = {

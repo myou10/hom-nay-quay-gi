@@ -9,10 +9,10 @@
   <!-- Đặt chế độ sáng / tối đã chọn trước khi vẽ trang để không bị nháy màu (xem js/ui/theme.js) -->
   <script>try { var t = JSON.parse(localStorage.getItem("sgq-theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <!-- ?v=...: số phiên bản để trình duyệt tải bản mới. KHÔNG sửa tay: chạy "node tools/set-version.mjs" (đổi cả index.html lẫn mọi import trong js/) -->
-  <link rel="stylesheet" href="styles/theme.css?v=202612040044">
-  <link rel="stylesheet" href="styles/layout.css?v=202612040044">
-  <link rel="stylesheet" href="styles/components.css?v=202612040044">
-  <script type="module" src="js/main.js?v=202612040044"></script>
+  <link rel="stylesheet" href="styles/theme.css?v=202612041641">
+  <link rel="stylesheet" href="styles/layout.css?v=202612041641">
+  <link rel="stylesheet" href="styles/components.css?v=202612041641">
+  <script type="module" src="js/main.js?v=202612041641"></script>
 </head>
 <body>
 <div class="app">
@@ -87,7 +87,7 @@
       <div class="buddy">
         <p class="bubble" id="bubble">Đói bụng quá à…</p>
         <!-- Capybara cầm chùm bóng bay (vẽ tay bằng SVG) -->
-        <svg class="mascot" id="mascot" viewBox="0 0 170 210" aria-hidden="true">
+        <svg class="mascot" id="mascot" viewBox="0 0 170 210" role="button" tabindex="0" aria-label="Chọc capybara" data-face="normal">
           <!-- Capybara phong cách phẳng (không viền), hai tay dang ra, tay trái cầm 2 bóng bay dây thẳng đứng bên cạnh -->
           <!-- dây bóng bay (thẳng đứng, nằm sau bàn tay) -->
           <g fill="none" stroke="#8a6a55" stroke-width="1.5" stroke-linecap="round">
@@ -124,8 +124,6 @@
           <circle cx="36" cy="139" r="6.5" fill="#5e3218"/>
           <path d="M146 126 Q154 127 160 130 Q168 136 163 143 Q156 146 148 142 Z" fill="#8a4f2c"/>
           <circle cx="162" cy="137" r="6" fill="#5e3218"/>
-          <!-- mắt -->
-          <circle cx="86" cy="72" r="4.8" fill="#2b1a14"/><circle cx="124" cy="72" r="4.8" fill="#2b1a14"/>
           <!-- má hồng -->
           <ellipse cx="76" cy="90" rx="8.5" ry="6.5" fill="#f4a0a4"/>
           <ellipse cx="134" cy="90" rx="8.5" ry="6.5" fill="#f4a0a4"/>
@@ -133,7 +131,44 @@
           <path d="M91 82 C91 73 97 70 105 70 C113 70 119 73 119 82 L121 98 C121 108 114 113 105 113 C96 113 89 108 89 98 Z" fill="#8a4f2c"/>
           <g fill="none" stroke="#2b1a14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M98 82 L105 88 L112 82 M105 88 V96"/>
-            <path d="M96 99 Q105 108 114 99"/>
+          </g>
+          <!-- Biểu cảm: mắt + miệng. Chọc capybara thì đổi (data-face trên svg, js/ui/mascot.js) -->
+          <g class="face f-normal">
+            <circle cx="86" cy="72" r="4.8" fill="#2b1a14"/><circle cx="124" cy="72" r="4.8" fill="#2b1a14"/>
+            <path d="M96 99 Q105 108 114 99" fill="none" stroke="#2b1a14" stroke-width="2.6" stroke-linecap="round"/>
+          </g>
+          <g class="face f-happy" fill="none" stroke="#2b1a14" stroke-width="3" stroke-linecap="round">
+            <path d="M80 75 Q86 66 92 75 M118 75 Q124 66 130 75"/>
+            <path d="M95 98 Q105 114 115 98 Z" fill="#5e3218" stroke-linejoin="round"/>
+          </g>
+          <g class="face f-surprised">
+            <circle cx="86" cy="71" r="6.5" fill="#2b1a14"/><circle cx="124" cy="71" r="6.5" fill="#2b1a14"/>
+            <circle cx="88" cy="69" r="2" fill="#fff"/><circle cx="126" cy="69" r="2" fill="#fff"/>
+            <ellipse cx="105" cy="103" rx="4.5" ry="5.5" fill="#2b1a14"/>
+          </g>
+          <g class="face f-wink">
+            <circle cx="86" cy="72" r="4.8" fill="#2b1a14"/>
+            <g fill="none" stroke="#2b1a14" stroke-width="3" stroke-linecap="round">
+              <path d="M117 73 Q124 78 131 73"/><path d="M96 99 Q105 108 114 99"/>
+            </g>
+            <path d="M104 104 Q108 112 112 103" fill="#f47a8a"/>
+          </g>
+          <g class="face f-sleepy">
+            <g fill="none" stroke="#2b1a14" stroke-width="3" stroke-linecap="round">
+              <path d="M80 73 Q86 77 92 73 M118 73 Q124 77 130 73"/><path d="M101 102 H109"/>
+            </g>
+            <text x="148" y="36" font-size="20" font-weight="800" fill="#8a6a55">z</text>
+            <text x="160" y="22" font-size="14" font-weight="800" fill="#8a6a55">z</text>
+          </g>
+          <g class="face f-love">
+            <path d="M86 79 C78 73 78 66 82.5 65 C84.5 64.6 86 66 86 67.5 C86 66 87.5 64.6 89.5 65 C94 66 94 73 86 79 Z M124 79 C116 73 116 66 120.5 65 C122.5 64.6 124 66 124 67.5 C124 66 125.5 64.6 127.5 65 C132 66 132 73 124 79 Z" fill="#e2566f"/>
+            <path d="M96 99 Q105 108 114 99" fill="none" stroke="#2b1a14" stroke-width="2.6" stroke-linecap="round"/>
+          </g>
+          <g class="face f-grumpy">
+            <g fill="none" stroke="#2b1a14" stroke-width="3" stroke-linecap="round">
+              <path d="M79 64 L92 68 M131 64 L118 68"/><path d="M97 105 Q105 98 113 105"/>
+            </g>
+            <circle cx="86" cy="74" r="4.2" fill="#2b1a14"/><circle cx="124" cy="74" r="4.2" fill="#2b1a14"/>
           </g>
           <!-- ria -->
           <g stroke="#2b1a14" stroke-width="2" stroke-linecap="round">
