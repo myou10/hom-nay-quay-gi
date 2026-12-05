@@ -215,6 +215,10 @@
   border-radius: 12px; background: var(--butter); border: 2px solid var(--outline);
 }
 .loc-now { font-size: 14px; }
+/* Đang xử lý / trạng thái (không phải lỗi): chữ nhạt, cả dòng */
+.loc-status { flex-basis: 100%; grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--soft); font-weight: 600; }
+.loc-err { grid-column: 1 / -1; }
+.loc-hint .link-btn { font-size: inherit; }
 @keyframes shake { 0%, 100% { translate: 0; } 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
 .loc-box.shake { animation: shake .4s ease; }
 @media (prefers-reduced-motion: reduce) { .loc-box.shake { animation: none; } }

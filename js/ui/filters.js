@@ -1,17 +1,38 @@
 // Hàng chip bộ lọc (Ăn gì: Kiểu món, Bữa, Khu vực = Gần tôi / Khác · Đi đâu: Khu vực, Đi với · Làm gì: Nhóm, Đi với · Tuỳ chọn).
 // Bộ lọc "Ngân sách" và "Kiểu" (Đi đâu) đã bỏ; state vẫn giữ price / type = "all" nên không lọc theo chúng.
 
-import { $, esc } from "../utils/dom.js?v=202612051705";
-import { state, persist, currentFilters } from "../core/state.js?v=202612051705";
-import { MEAL, FOOD_KIND, NEAR, ACT_CAT, WHO } from "../data/labels.js?v=202612051705";
-import { TEXTS } from "../data/texts.js?v=202612051705";
-import { savedLocation, locationLabel, requestLocation, setLocation, locationError } from "../utils/location.js?v=202612051705";
-import { data, need } from "../core/data.js?v=202612051705";
-import { toast } from "./toast.js?v=202612051705";
-import { bindAddressSuggest, rememberNear } from "./addressSuggest.js?v=202612051705";
+import { $, esc } from "../utils/dom.js?v=202612051745";
+import { state, persist, currentFilters } from "../core/state.js?v=202612051745";
+import { MEAL, FOOD_KIND, NEAR, ACT_CAT, WHO } from "../data/labels.js?v=202612051745";
+import { TEXTS } from "../data/texts.js?v=202612051745";
+import { savedLocation, locationLabel, requestLocation, setLocation, locationError } from "../utils/location.js?v=202612051745";
+import { data, need } from "../core/data.js?v=202612051745";
+import { toast } from "./toast.js?v=202612051745";
+import { bindAddressSuggest, rememberNear } from "./addressSuggest.js?v=202612051745";
 
 /** Kiểu món nước ngoài: không có món đặc sản vùng miền nên ẩn chip "Món đặc sản" */
 const FOREIGN_KINDS = ["han", "thai", "nhat", "au", "khac"];
+
+/** Lời nhắn trong khung vị trí: { text, kind: "busy" | "error" } hoặc null. Giữ qua các lần vẽ lại bộ lọc. */
+let locMsg = null;
+/** Vị trí trước khi bấm "Đổi vị trí" ({ coords, label }), để nút "↩ Giữ vị trí cũ" trả lại. */
+let prevLoc = null;
+/** Tab Đi đâu: trạng thái tìm chỗ quanh bạn trên bản đồ (vd "Đang tìm thêm chỗ…"), "" là không hiện. */
+let sightsNote = "";
+
+/** Đặt / xoá lời nhắn trong khung vị trí rồi vẽ lại. */
+function showLocMsg(text, kind = "error") {
+  locMsg = text ? { text, kind } : null;
+  renderFilters();
+}
+
+/** main.js gọi khi bắt đầu / xong việc tìm chỗ đi chơi quanh người dùng (tab Đi đâu). */
+export function setSightsNote(text) {
+  sightsNote = text;
+  const el = $("sightsNote");
+  if (el && text) el.textContent = text;
+  else if (state.mode === "di") renderFilters();
+}
 
 /** Bộ lọc lúc mở trang của từng tab: nút "↺ Đặt lại" trả về đúng các giá trị này (Bữa: theo giờ lúc mở trang). */
 const DEFAULTS = structuredClone(state.filters);
@@ -62,19 +83,29 @@ function chipRow(label, key, options) {
 function locationBox() {
   const here = savedLocation();
   if (here) {
+    // Tab Đi đâu: đang tìm thêm chỗ quanh bạn trên bản đồ / kết quả lần tìm (setSightsNote, main.js)
+    const note = state.mode === "di" && sightsNote
+      ? `<span class="loc-status" id="sightsNote" role="status">${esc(sightsNote)}</span>` : "";
     return `<div class="row loc-box"><b>Vị trí</b>
       <span class="loc-now" title="${esc(locationLabel())}">📍 <span class="loc-pre">Vị trí của bạn: </span><strong>${esc(locationLabel())}</strong></span>
-      <button class="chip" data-loc="change">Đổi vị trí</button></div>`;
+      <button class="chip" data-loc="change">Đổi vị trí</button>${note}</div>`;
   }
+  // Vừa bấm "Đổi vị trí": cho quay về vị trí cũ nếu đổi ý
+  const keep = prevLoc
+    ? `<button class="chip" data-loc="keep" type="button" title="${esc(prevLoc.label)}">↩ Giữ vị trí cũ</button>` : "";
+  const msg = locMsg
+    ? `<p class="${locMsg.kind === "busy" ? "loc-status" : "loc-err"}" id="locErr" role="${locMsg.kind === "busy" ? "status" : "alert"}">${locMsg.kind === "busy" ? "⏳" : "⚠️"} ${esc(locMsg.text)}</p>` : "";
   return `<div class="row loc-box need" id="locBox"><b>Vị trí</b>
-    <span class="loc-ask">Bạn đang ở đâu? Cho mình biết để gợi ý quanh bạn:</span>
-    <button class="chip loc-gps" data-loc="gps">📍 Dùng vị trí hiện tại</button>
+    <span class="loc-ask">Bạn đang ở đâu? Cần vị trí để gợi ý chỗ gần bạn: bấm nút bên dưới (trình duyệt sẽ hỏi quyền) hoặc gõ địa chỉ.</span>
+    <button class="chip loc-gps" data-loc="gps">📍 Dùng vị trí hiện tại</button>${keep}
     <form class="loc-form" data-loc-form>
       <input id="locInput" type="text" placeholder="hoặc gõ địa chỉ, vd 123 Lê Lợi, Q1" aria-label="Địa chỉ của bạn" maxlength="120"
         autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="locSug">
       <button class="chip" type="submit">Tìm</button>
     </form>
-    <span class="loc-hint">Web không lưu vị trí. Địa chỉ/toạ độ được gửi tới các dịch vụ bản đồ mở (OpenStreetMap, Photon) để tìm quán.</span></div>`;
+    ${msg}
+    <span class="loc-hint">Không muốn chia sẻ vị trí? <button class="link-btn" type="button" data-key="near" data-value="far">Chọn 🎲 Khác</button> để quay mà không cần vị trí.
+      Web không lưu vị trí: chỉ giữ lúc trang đang mở; địa chỉ/toạ độ được gửi tới dịch vụ bản đồ mở (OpenStreetMap, Photon) để tìm quán.</span></div>`;
 }
 
 /** Hàng chip cuộn ngang (điện thoại): cuộn sao cho chip đang chọn nằm trong tầm nhìn. */
@@ -146,22 +177,31 @@ export function bindFilters(onFilterChange) {
     const btn = e.target.closest("button[data-loc]");
     if (!btn) return;
     if (btn.dataset.loc === "change") {
-      rememberNear(savedLocation()); // gợi ý địa chỉ mới sẽ ưu tiên quanh chỗ cũ
+      prevLoc = { coords: savedLocation(), label: locationLabel() };
+      sightsNote = "";
+      rememberNear(prevLoc.coords); // gợi ý địa chỉ mới sẽ ưu tiên quanh chỗ cũ
+      locMsg = null;
       setLocation(null);
       $("locInput")?.focus();
       return;
     }
+    if (btn.dataset.loc === "keep") {
+      const old = prevLoc;
+      prevLoc = null;
+      locMsg = null;
+      if (old?.coords) setLocation(old.coords, old.label);
+      return;
+    }
     btn.disabled = true;
-    const oldText = btn.textContent;
     btn.textContent = "⏳ Đang lấy vị trí…";
+    locMsg = { text: "Đang hỏi vị trí. Nếu trình duyệt hiện hộp xin quyền, bấm Cho phép. Có thể mất tới 20 giây.", kind: "busy" };
     $("locErr")?.remove();
+    btn.closest(".loc-box")?.querySelector("form")?.insertAdjacentHTML("afterend",
+      `<p class="loc-status" id="locErr" role="status">⏳ ${esc(locMsg.text)}</p>`);
     requestLocation().then((coords) => {
-      if (coords) { toast("Đã có vị trí, bấm quay thôi!"); return; } // khung vị trí tự vẽ lại
-      btn.disabled = false;
-      btn.textContent = oldText;
+      if (coords) { locMsg = null; prevLoc = null; toast("Đã có vị trí, bấm quay thôi!"); return; } // khung vị trí tự vẽ lại
       // Lỗi hiện ngay trong khung (không tự ẩn như toast) để người dùng kịp đọc
-      btn.closest(".loc-box")?.insertAdjacentHTML("beforeend",
-        `<p class="loc-err" id="locErr" role="alert">⚠️ ${esc(locationError())}</p>`);
+      showLocMsg(`${locationError()} Hoặc gõ địa chỉ vào ô trên.`);
       $("locInput")?.focus();
     });
   });
@@ -172,20 +212,33 @@ export function bindFilters(onFilterChange) {
     if (!form) return;
     e.preventDefault();
     const text = $("locInput").value.trim();
-    if (text.length < 3) { toast("Gõ địa chỉ cụ thể hơn chút nhé"); return; }
+    if (text.length < 3) { showLocMsg("Gõ địa chỉ cụ thể hơn chút nhé, vd “123 Lê Lợi, Q1” hoặc tên phường / thành phố."); $("locInput")?.focus(); return; }
     const submit = form.querySelector("button[type=submit]");
     submit.disabled = true;
-    toast("Đang tìm địa chỉ…");
+    submit.textContent = "⏳ Đang tìm…";
+    form.setAttribute("aria-busy", "true");
+    $("locErr")?.remove();
     try {
       await need("osm"); // osm.js nạp lúc cần (core/data.js)
       const hit = await data.osm.geocodeAddress(text);
-      if (!hit) { toast("Không tìm thấy địa chỉ này, thử ghi rõ hơn (số nhà, đường, quận / thành phố)"); return; }
+      if (!hit) {
+        showLocMsg(`Không tìm thấy “${text}”. Thử ghi rõ hơn: số nhà, tên đường, phường/quận, thành phố.`);
+        $("locInput").value = text;
+        $("locInput").focus();
+        return;
+      }
+      locMsg = null;
+      prevLoc = null;
       setLocation({ lat: hit.lat, lng: hit.lng }, hit.label);
       toast("Đã có vị trí, bấm quay thôi!");
     } catch {
-      toast("Không tìm được địa chỉ lúc này (mạng hoặc máy chủ bận), thử lại nhé");
+      showLocMsg("Không kết nối được dịch vụ bản đồ (mạng yếu hoặc máy chủ đang bận). Kiểm tra mạng rồi bấm Tìm lại, hoặc chọn 🎲 Khác để quay không cần vị trí.");
+      $("locInput").value = text;
     } finally {
+      // khung có thể đã vẽ lại (nút mới); nút cũ còn thì trả lại như cũ
       submit.disabled = false;
+      submit.textContent = "Tìm";
+      form.removeAttribute("aria-busy");
     }
   });
 
@@ -236,6 +289,7 @@ export function bindFilters(onFilterChange) {
     if (key === "kind" && FOREIGN_KINDS.includes(f.kind)) f.special = false;
     // Đổi Khu vực khi đang bật đặc sản: "Khác" dùng đặc sản chung; về "Gần tôi" thì thành "quanh bạn"
     if (key === "near" && f.special) f.special = f.near === "far" ? "all" : "local";
+    if (key === "near") locMsg = null; // lời nhắn của khung vị trí cũ không còn đúng
 
     renderFilters();
     onFilterChange(key);

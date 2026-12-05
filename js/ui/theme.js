@@ -3,8 +3,8 @@
 // Màu của từng chế độ nằm trong styles/theme.css (light-dark(...)); ở đây chỉ đặt data-theme trên thẻ <html>.
 // Đoạn script nhỏ trong <head> của index.html đặt data-theme trước khi trang hiện ra để không bị nháy màu.
 
-import { $ } from "../utils/dom.js?v=202612051705";
-import { load, save } from "../core/storage.js?v=202612051705";
+import { $ } from "../utils/dom.js?v=202612051745";
+import { load, save } from "../core/storage.js?v=202612051745";
 
 const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 

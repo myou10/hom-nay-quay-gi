@@ -1,32 +1,32 @@
 // Điểm khởi động: nối các phần giao diện lại với nhau.
 // File này chỉ điều phối, không chứa logic chi tiết.
 
-import { $ } from "./utils/dom.js?v=202612051705";
-import { state, currentFilters, persist } from "./core/state.js?v=202612051705";
-import { clearAll } from "./core/storage.js?v=202612051705";
-import { addToHistory, absorbLegacy } from "./core/history.js?v=202612051705";
-import { tabReady, loadTab, preloadAll } from "./core/data.js?v=202612051705";
-import { findItem } from "./core/catalog.js?v=202612051705";
-import { addCustomNames } from "./core/custom.js?v=202612051705";
-import { readSharedList, clearShareHash } from "./core/share.js?v=202612051705";
-import { TEXTS, greeting } from "./data/texts.js?v=202612051705";
-import { renderFilters, bindFilters } from "./ui/filters.js?v=202612051705";
-import { buildWheel, spin, showWheelMessage, wheelPoolSize, MAX_SLOTS, isSpinning } from "./ui/wheel.js?v=202612051705";
-import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js?v=202612051705";
-import { resetTrio, bindTrio } from "./ui/trio.js?v=202612051705";
-import { renderHistory, renderLists, bindLists } from "./ui/lists.js?v=202612051705";
-import { renderStats } from "./ui/stats.js?v=202612051705";
-import { openList, bindListDialog } from "./ui/listDialog.js?v=202612051705";
-import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged, bindMascotPoke } from "./ui/mascot.js?v=202612051705";
-import { toast } from "./ui/toast.js?v=202612051705";
-import { savedLocation, onLocationChange } from "./utils/location.js?v=202612051705";
-import { bindTheme } from "./ui/theme.js?v=202612051705";
-import { startGuide, openGuide } from "./ui/guide.js?v=202612051705";
-import { spinCombo, bindCombo } from "./ui/combo.js?v=202612051705";
-import { confetti } from "./ui/confetti.js?v=202612051705";
-import { unlock, tick, ting, soundOn, setSound } from "./utils/sound.js?v=202612051705";
-import { bindWinControls } from "./ui/winControls.js?v=202612051705";
-import { loadNearSights, hasNearSights } from "./core/nearSights.js?v=202612051705";
+import { $ } from "./utils/dom.js?v=202612051745";
+import { state, currentFilters, persist } from "./core/state.js?v=202612051745";
+import { clearAll } from "./core/storage.js?v=202612051745";
+import { addToHistory, absorbLegacy } from "./core/history.js?v=202612051745";
+import { tabReady, loadTab, preloadAll } from "./core/data.js?v=202612051745";
+import { findItem } from "./core/catalog.js?v=202612051745";
+import { addCustomNames } from "./core/custom.js?v=202612051745";
+import { readSharedList, clearShareHash } from "./core/share.js?v=202612051745";
+import { TEXTS, greeting } from "./data/texts.js?v=202612051745";
+import { setSightsNote, renderFilters, bindFilters } from "./ui/filters.js?v=202612051745";
+import { buildWheel, spin, showWheelMessage, wheelPoolSize, MAX_SLOTS, isSpinning } from "./ui/wheel.js?v=202612051745";
+import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js?v=202612051745";
+import { resetTrio, bindTrio } from "./ui/trio.js?v=202612051745";
+import { renderHistory, renderLists, bindLists } from "./ui/lists.js?v=202612051745";
+import { renderStats } from "./ui/stats.js?v=202612051745";
+import { openList, bindListDialog } from "./ui/listDialog.js?v=202612051745";
+import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged, bindMascotPoke } from "./ui/mascot.js?v=202612051745";
+import { toast } from "./ui/toast.js?v=202612051745";
+import { savedLocation, onLocationChange } from "./utils/location.js?v=202612051745";
+import { bindTheme } from "./ui/theme.js?v=202612051745";
+import { startGuide, openGuide } from "./ui/guide.js?v=202612051745";
+import { spinCombo, bindCombo } from "./ui/combo.js?v=202612051745";
+import { confetti } from "./ui/confetti.js?v=202612051745";
+import { unlock, tick, ting, soundOn, setSound } from "./utils/sound.js?v=202612051745";
+import { bindWinControls } from "./ui/winControls.js?v=202612051745";
+import { loadNearSights, hasNearSights } from "./core/nearSights.js?v=202612051745";
 
 /** Danh sách lựa chọn đổi (bộ lọc, thêm/xoá, loại): vẽ lại vòng quay và số liệu. */
 function refreshWheel() {
@@ -110,15 +110,20 @@ function loadSightsIfNeeded() {
   if (sightsBusy || !me || state.mode !== "di" || state.source.di === "mine" || currentFilters().near !== "near") return;
   if (hasNearSights(me)) return;
   sightsBusy = true;
+  setSightsNote("🗺️ Đang tìm thêm chỗ đi chơi quanh bạn trên bản đồ… (vẫn quay được)");
+  // Máy chủ bản đồ có lúc không trả lời cả phút: báo trước là đang dùng gợi ý có sẵn, tìm xong sẽ tự thêm
+  const slow = setTimeout(() => {
+    if (sightsBusy) setSightsNote("🗺️ Bản đồ đang chậm, tạm dùng gợi ý có sẵn. Tìm xong sẽ tự thêm chỗ quanh bạn vào vòng quay.");
+  }, 15000);
   loadNearSights(me)
     .then((n) => {
+      setSightsNote(n ? `🗺️ Đã thêm ${n} chỗ thật quanh bạn từ bản đồ` : "🗺️ Bản đồ chưa có chỗ đi chơi nào gần bạn, đang dùng gợi ý có sẵn");
       if (state.mode !== "di") return;
       refreshWheel();
       renderLists();
-      toast(n ? `Đã thêm ${n} chỗ đi chơi quanh bạn từ bản đồ 🗺️` : "Bản đồ chưa có chỗ đi chơi nào gần bạn, dùng gợi ý có sẵn nha");
     })
-    .catch(() => { if (state.mode === "di") toast("Bản đồ đang bận, tạm dùng gợi ý có sẵn nha"); })
-    .finally(() => { sightsBusy = false; });
+    .catch(() => setSightsNote("🗺️ Bản đồ đang bận nên tạm dùng gợi ý có sẵn. Đổi tab rồi quay lại để thử lại."))
+    .finally(() => { sightsBusy = false; clearTimeout(slow); });
 }
 
 const MODES = ["an", "di", "lam"];
