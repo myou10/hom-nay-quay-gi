@@ -1,32 +1,32 @@
 // Điểm khởi động: nối các phần giao diện lại với nhau.
 // File này chỉ điều phối, không chứa logic chi tiết.
 
-import { $ } from "./utils/dom.js?v=202612051825";
-import { state, currentFilters, persist } from "./core/state.js?v=202612051825";
-import { clearAll } from "./core/storage.js?v=202612051825";
-import { addToHistory, absorbLegacy } from "./core/history.js?v=202612051825";
-import { tabReady, loadTab, preloadAll } from "./core/data.js?v=202612051825";
-import { findItem } from "./core/catalog.js?v=202612051825";
-import { addCustomNames } from "./core/custom.js?v=202612051825";
-import { readSharedList, clearShareHash } from "./core/share.js?v=202612051825";
-import { TEXTS, greeting } from "./data/texts.js?v=202612051825";
-import { setSightsNote, renderFilters, bindFilters } from "./ui/filters.js?v=202612051825";
-import { buildWheel, spin, showWheelMessage, wheelPoolSize, MAX_SLOTS, isSpinning } from "./ui/wheel.js?v=202612051825";
-import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js?v=202612051825";
-import { resetTrio, bindTrio } from "./ui/trio.js?v=202612051825";
-import { renderHistory, renderLists, bindLists } from "./ui/lists.js?v=202612051825";
-import { renderStats } from "./ui/stats.js?v=202612051825";
-import { openList, bindListDialog } from "./ui/listDialog.js?v=202612051825";
-import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged, bindMascotPoke } from "./ui/mascot.js?v=202612051825";
-import { toast } from "./ui/toast.js?v=202612051825";
-import { savedLocation, onLocationChange } from "./utils/location.js?v=202612051825";
-import { bindTheme } from "./ui/theme.js?v=202612051825";
-import { startGuide, openGuide } from "./ui/guide.js?v=202612051825";
-import { spinCombo, bindCombo } from "./ui/combo.js?v=202612051825";
-import { confetti } from "./ui/confetti.js?v=202612051825";
-import { unlock, tick, ting, soundOn, setSound } from "./utils/sound.js?v=202612051825";
-import { bindWinControls } from "./ui/winControls.js?v=202612051825";
-import { loadNearSights, hasNearSights } from "./core/nearSights.js?v=202612051825";
+import { $ } from "./utils/dom.js?v=202612051910";
+import { state, currentFilters, persist } from "./core/state.js?v=202612051910";
+import { clearAll } from "./core/storage.js?v=202612051910";
+import { addToHistory, absorbLegacy } from "./core/history.js?v=202612051910";
+import { tabReady, loadTab, preloadAll } from "./core/data.js?v=202612051910";
+import { findItem } from "./core/catalog.js?v=202612051910";
+import { addCustomNames } from "./core/custom.js?v=202612051910";
+import { readSharedList, clearShareHash } from "./core/share.js?v=202612051910";
+import { TEXTS, greeting } from "./data/texts.js?v=202612051910";
+import { setSightsNote, renderFilters, bindFilters } from "./ui/filters.js?v=202612051910";
+import { buildWheel, spin, showWheelMessage, wheelPoolSize, MAX_SLOTS, isSpinning } from "./ui/wheel.js?v=202612051910";
+import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js?v=202612051910";
+import { resetTrio, bindTrio } from "./ui/trio.js?v=202612051910";
+import { renderHistory, renderLists, bindLists } from "./ui/lists.js?v=202612051910";
+import { renderStats } from "./ui/stats.js?v=202612051910";
+import { openList, bindListDialog } from "./ui/listDialog.js?v=202612051910";
+import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged, bindMascotPoke } from "./ui/mascot.js?v=202612051910";
+import { toast, announce } from "./ui/toast.js?v=202612051910";
+import { savedLocation, onLocationChange } from "./utils/location.js?v=202612051910";
+import { bindTheme } from "./ui/theme.js?v=202612051910";
+import { startGuide, openGuide } from "./ui/guide.js?v=202612051910";
+import { spinCombo, bindCombo } from "./ui/combo.js?v=202612051910";
+import { confetti } from "./ui/confetti.js?v=202612051910";
+import { unlock, tick, ting, soundOn, setSound } from "./utils/sound.js?v=202612051910";
+import { bindWinControls } from "./ui/winControls.js?v=202612051910";
+import { loadNearSights, hasNearSights } from "./core/nearSights.js?v=202612051910";
 
 /** Danh sách lựa chọn đổi (bộ lọc, thêm/xoá, loại): vẽ lại vòng quay và số liệu. */
 function refreshWheel() {
@@ -51,6 +51,7 @@ function celebrate() {
 
 /** Khi có kết quả (từ vòng quay hoặc bốc 3): hiện vé, ghi lịch sử, cập nhật số liệu. */
 function onPicked(item) {
+  announce(`${TEXTS[state.mode].resultLabel}: ${item.name}. ${item.desc || ""}`);
   ting();
   celebrate();
   mascotPicked(item);
@@ -140,7 +141,10 @@ function renderTitle() {
 /** Chuyển giữa tab "Ăn gì", "Đi đâu" và "Làm gì". */
 function setMode(mode) {
   state.mode = mode;
-  for (const m of MODES) $("t-" + m).setAttribute("aria-selected", m === mode);
+  for (const m of MODES) {
+    $("t-" + m).setAttribute("aria-selected", m === mode);
+    $("t-" + m).tabIndex = m === mode ? 0 : -1; // chỉ tab đang chọn nằm trong thứ tự phím Tab; chuyển tab bằng ← →
+  }
   renderTitle();
   showPlaceholder();
   mascotIdle();
@@ -193,7 +197,7 @@ function askLocation() {
   toast("Cho mình biết bạn đang ở đâu trước đã nhé 📍");
   const box = $("locBox");
   if (!box) return;
-  box.scrollIntoView({ block: "center", behavior: "smooth" });
+  box.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   box.classList.remove("shake");
   void box.offsetWidth; // chạy lại hiệu ứng
   box.classList.add("shake");
@@ -226,10 +230,22 @@ for (const m of MODES) {
   for (const ev of ["pointerenter", "focus"]) $("t-" + m).addEventListener(ev, () => { loadTab(m).catch(() => {}); }, { passive: true });
 }
 $("spin").addEventListener("click", () => {
-  if (!state.slots.length) return;
+  if (!state.slots.length || isSpinning()) return; // đang quay: bỏ qua cú bấm (nút vẫn giữ focus, xem wheel.js)
   resetTrio(); // bốc 3 và vòng quay dùng chung cột kết quả
   mascotSpinning();
+  announce("Đang quay…");
   spin(onPicked, tick);
+});
+
+/** Thanh tab: ← → chuyển tab (vòng tròn), Home / End về tab đầu / cuối, như thanh tab chuẩn */
+document.querySelector(".tabs").addEventListener("keydown", (e) => {
+  const i = MODES.indexOf(state.mode);
+  const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: MODES.length - 1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  const tab = $("t-" + MODES[(next + MODES.length) % MODES.length]);
+  tab.focus();
+  tab.click();
 });
 
 /** Phím Space: quay (khi không đang gõ chữ, không mở khung Danh sách / hướng dẫn, không đứng trên nút khác) */
@@ -256,11 +272,12 @@ async function combo() {
   unlock();
   resetTrio();
   if (await spinCombo()) {
+    announce("Combo 1 buổi: " + [...document.querySelectorAll("#result .combo-name")].map((el) => el.textContent).join(" và "));
     ting();
     celebrate();
     renderHistory();
     renderStats();
-    if (matchMedia("(max-width: 860px)").matches) $("result").scrollIntoView({ block: "start", behavior: "smooth" });
+    if (matchMedia("(max-width: 860px)").matches) $("result").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
 }
 $("comboBtn").addEventListener("click", combo);

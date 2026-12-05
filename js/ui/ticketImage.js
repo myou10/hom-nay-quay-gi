@@ -4,7 +4,7 @@
 // Điện thoại: mở khung chia sẻ của máy (gửi Zalo / Messenger). Máy tính: tải ảnh về, và sao chép vào
 // clipboard nếu trình duyệt cho phép (dán thẳng vào ô chat).
 
-import { TEXTS } from "../data/texts.js?v=202612051825";
+import { TEXTS } from "../data/texts.js?v=202612051910";
 
 const W = 1080, H = 1350;
 const INK = "#4f2f42", SOFT = "#97707f", OUTLINE = "#6e3a52";

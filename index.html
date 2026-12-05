@@ -19,10 +19,10 @@
   <!-- Đặt chế độ sáng / tối đã chọn trước khi vẽ trang để không bị nháy màu (xem js/ui/theme.js) -->
   <script>try { var t = JSON.parse(localStorage.getItem("sgq-theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <!-- ?v=...: số phiên bản để trình duyệt tải bản mới. KHÔNG sửa tay: chạy "node tools/set-version.mjs" (đổi cả index.html lẫn mọi import trong js/) -->
-  <link rel="stylesheet" href="styles/theme.css?v=202612051825">
-  <link rel="stylesheet" href="styles/layout.css?v=202612051825">
-  <link rel="stylesheet" href="styles/components.css?v=202612051825">
-  <script type="module" src="js/main.js?v=202612051825"></script>
+  <link rel="stylesheet" href="styles/theme.css?v=202612051910">
+  <link rel="stylesheet" href="styles/layout.css?v=202612051910">
+  <link rel="stylesheet" href="styles/components.css?v=202612051910">
+  <script type="module" src="js/main.js?v=202612051910"></script>
 </head>
 <body>
 <div class="app">
@@ -39,10 +39,10 @@
   <!-- Khung chính kiểu trình duyệt cổ: hàng tab + thanh địa chỉ + bộ lọc + (vòng quay | kết quả) -->
   <div class="card win">
     <div class="win-bar">
-      <div class="tabs" role="tablist">
-        <button class="tab" role="tab" id="t-an" aria-selected="true"><span class="tab-ico" aria-hidden="true">🍜</span> Ăn gì</button>
-        <button class="tab" role="tab" id="t-di" aria-selected="false"><span class="tab-ico" aria-hidden="true">🛵</span> Đi đâu</button>
-        <button class="tab" role="tab" id="t-lam" aria-selected="false"><span class="tab-ico" aria-hidden="true">🎨</span> Làm gì</button>
+      <div class="tabs" role="tablist" aria-label="Chọn việc cần quay (dùng phím ← → để chuyển)">
+        <button class="tab" role="tab" id="t-an" aria-selected="true" aria-controls="filters stage" tabindex="0"><span class="tab-ico" aria-hidden="true">🍜</span> Ăn gì</button>
+        <button class="tab" role="tab" id="t-di" aria-selected="false" aria-controls="filters stage" tabindex="-1"><span class="tab-ico" aria-hidden="true">🛵</span> Đi đâu</button>
+        <button class="tab" role="tab" id="t-lam" aria-selected="false" aria-controls="filters stage" tabindex="-1"><span class="tab-ico" aria-hidden="true">🎨</span> Làm gì</button>
       </div>
       <div class="win-tools">
         <button class="icon-btn" id="guideBtn" title="Xem hướng dẫn sử dụng" aria-label="Xem hướng dẫn sử dụng"><b class="ib-q" aria-hidden="true">?</b></button>
@@ -52,7 +52,7 @@
         <span class="win-btns">
           <button class="wb-min" id="wbMin" type="button" title="Thu nhỏ / mở lại" aria-label="Thu nhỏ khung" aria-pressed="false">_</button>
           <button class="wb-max" id="wbMax" type="button" title="Phóng to / thu nhỏ giao diện" aria-label="Thu nhỏ giao diện" aria-pressed="false">□</button>
-          <button class="wb-x" id="wbX" type="button" title="Đóng" aria-label="Đóng">×</button>
+          <button class="wb-x" id="wbX" type="button" title="Đóng (đùa thôi)" aria-label="Nút đóng cho vui, không đóng trang">×</button>
         </span>
       </div>
     </div>
@@ -71,7 +71,9 @@
     <section class="filters" id="filters" aria-label="Bộ lọc"></section>
 
   <!-- Vòng quay bên trái, kết quả bên phải -->
-  <main class="stage">
+  <main class="stage" id="stage">
+    <!-- Đọc kết quả ngắn gọn cho trình đọc màn hình (khung kết quả dài nên không đọc cả khung) -->
+    <p class="sr-only" id="srLive" aria-live="polite" aria-atomic="true"></p>
     <div class="stage-wheel">
       <!-- Vòng quay (js/ui/wheel.js) + capybara đứng bên cạnh -->
       <div class="wheel-row">
@@ -99,7 +101,7 @@
       <div class="buddy">
         <p class="bubble" id="bubble">Đói bụng quá à…</p>
         <!-- Capybara cầm chùm bóng bay (vẽ tay bằng SVG) -->
-        <svg class="mascot" id="mascot" viewBox="0 0 170 210" role="button" tabindex="0" aria-label="Chọc capybara" data-face="normal">
+        <svg class="mascot" id="mascot" viewBox="0 0 170 210" role="button" tabindex="0" aria-label="Chọc capybara" aria-describedby="bubble" data-face="normal">
           <!-- Capybara phong cách phẳng (không viền), hai tay dang ra, tay trái cầm 2 bóng bay dây thẳng đứng bên cạnh -->
           <!-- dây bóng bay (thẳng đứng, nằm sau bàn tay) -->
           <g fill="none" stroke="#8a6a55" stroke-width="1.5" stroke-linecap="round">
@@ -199,7 +201,7 @@
     </div>
 
     <!-- Kết quả (js/ui/result.js) + bốc 3 (js/ui/trio.js) -->
-    <div class="stage-result" aria-live="polite">
+    <div class="stage-result">
       <p class="lbl" id="rlbl">Kết quả</p>
       <div class="trio" id="trio"></div>
       <div id="result"></div>
@@ -234,7 +236,7 @@
 
   <p class="note">Giờ mở cửa và giá vé có thể thay đổi, nên kiểm tra trên Google Maps trước khi đi.</p>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <!-- Khung "Xem toàn bộ danh sách" (js/ui/listDialog.js) -->
 <dialog class="list-dialog" id="listDialog" aria-labelledby="listTitle">

@@ -1,10 +1,10 @@
 // Vòng quay kiểu đĩa than: vẽ các ô bằng SVG và xử lý hiệu ứng quay.
 
-import { $, esc } from "../utils/dom.js?v=202612051825";
-import { state } from "../core/state.js?v=202612051825";
-import { filteredItems } from "../core/catalog.js?v=202612051825";
-import { pickOne, pickMany } from "../core/picker.js?v=202612051825";
-import { tabReady } from "../core/data.js?v=202612051825";
+import { $, esc } from "../utils/dom.js?v=202612051910";
+import { state } from "../core/state.js?v=202612051910";
+import { filteredItems } from "../core/catalog.js?v=202612051910";
+import { pickOne, pickMany } from "../core/picker.js?v=202612051910";
+import { tabReady } from "../core/data.js?v=202612051910";
 
 const MAX_SLOTS = 10;            // số ô tối đa trên vòng quay
 const CENTER = 200;              // tâm vòng quay trong viewBox 400x400
@@ -126,6 +126,7 @@ export function showWheelMessage(title, sub) {
   const g = $("w");
   resetRotation(g);
   g.innerHTML = messageSvg(title, sub);
+  g.closest("svg")?.setAttribute("aria-label", `Vòng quay: ${title} ${sub}`);
   $("spin").disabled = true;
 }
 
@@ -156,11 +157,15 @@ export function buildWheel({ fresh = false } = {}) {
   const g = $("w");
   resetRotation(g);
 
+  const svg = g.closest("svg");
   if (!state.slots.length) {
     g.innerHTML = messageSvg("Không có lựa chọn nào", "Bỏ bớt lọc hoặc bấm ↺ Đặt lại");
+    svg?.setAttribute("aria-label", "Vòng quay trống: không có lựa chọn nào hợp bộ lọc. Bỏ bớt lọc hoặc bấm Đặt lại.");
     $("spin").disabled = true;
     return;
   }
+  // Trình đọc màn hình: nói vòng quay đang có những gì
+  svg?.setAttribute("aria-label", `Vòng quay ${state.slots.length} ô: ${state.slots.map((x) => x.name).join(", ")}`);
   $("spin").disabled = false;
   g.innerHTML = state.slots.map((item, i) => sliceSvg(item, i, state.slots.length)).join("");
   fitLabels();
@@ -213,7 +218,8 @@ function trackTicks(g, from, n, onTick) {
 export function spin(onDone, onTick) {
   if (spinning || !state.slots.length) return;
   spinning = true;
-  $("spin").disabled = true;
+  // aria-disabled thay vì disabled: nút bị disabled sẽ mất focus, người dùng bàn phím phải Tab lại từ đầu trang
+  $("spin").setAttribute("aria-disabled", "true");
   $("spin").classList.add("is-spinning");
 
   const n = state.slots.length;
@@ -227,7 +233,7 @@ export function spin(onDone, onTick) {
 
   setTimeout(() => {
     spinning = false;
-    $("spin").disabled = false;
+    $("spin").removeAttribute("aria-disabled");
     $("spin").classList.remove("is-spinning");
     onDone(state.slots[winner]);
   }, reducedMotion() ? SPIN_MS_REDUCED : SPIN_MS);

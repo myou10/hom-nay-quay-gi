@@ -158,7 +158,8 @@
   font-size: 14px; font-weight: 700; color: var(--soft); list-style: none; border-radius: 999px;
 }
 .more-opts > summary::-webkit-details-marker { display: none; }
-.more-opts > summary::after { content: "▾"; transition: rotate .2s; }
+.more-opts > summary::after { content: "▾"; }
+@media (prefers-reduced-motion: no-preference) { .more-opts > summary::after { transition: rotate .2s; } }
 .more-opts[open] > summary::after { rotate: 180deg; }
 .more-opts > summary:hover { color: var(--ink); }
 .more-n { padding: 1px 9px; border-radius: 999px; background: var(--butter); border: 2px solid var(--outline); color: var(--ink); font-size: 12px; }
@@ -251,7 +252,7 @@
 .spin-hub svg { width: 54%; height: 54%; transition: transform .3s ease; }
 .spin-hub:hover:not(:disabled) svg { transform: rotate(60deg); }
 .spin-hub:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--outline), 0 6px 14px var(--accent-glow); }
-.spin-hub:disabled { opacity: .7; cursor: default; }
+.spin-hub:disabled, .spin-hub[aria-disabled=true] { opacity: .7; cursor: default; }
 .spin-hub.is-spinning svg { animation: hub-spin 1s linear infinite; }
 @keyframes hub-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin-hub.is-spinning svg { animation: none; } }
