@@ -1,11 +1,11 @@
 // Gộp dữ liệu có sẵn + mục người dùng tự thêm, và lọc theo bộ lọc đang chọn.
 
-import { baseItems } from "./data.js?v=202612051910";
-import { state } from "./state.js?v=202612051910";
-import { NEAR_KM, XA_KM, specialsNear } from "../data/labels.js?v=202612051910";
-import { savedLocation } from "../utils/location.js?v=202612051910";
-import { distanceKm } from "../utils/geo.js?v=202612051910";
-import { nearSightItems } from "./nearSights.js?v=202612051910";
+import { baseItems } from "./data.js?v=202612060045";
+import { state } from "./state.js?v=202612060045";
+import { NEAR_KM, XA_KM, specialsNear } from "../data/labels.js?v=202612060045";
+import { savedLocation } from "../utils/location.js?v=202612060045";
+import { distanceKm } from "../utils/geo.js?v=202612060045";
+import { nearSightItems } from "./nearSights.js?v=202612060045";
 
 /**
  * Khoảng cách (km) từ người dùng tới một địa điểm. Địa điểm chung chung không có toạ độ
@@ -98,7 +98,8 @@ function matches(item, f, includeBanned, mode) {
     // "📍 Gần tôi": chỉ địa điểm trong NEAR_KM quanh người dùng (chỗ "Đi xa" trong ngày: XA_KM).
     // "🎲 Khác": không lọc khoảng cách, gần hay xa tuỳ vòng quay. Chưa có vị trí thì không lọc.
     const me = savedLocation();
-    if (me && f.near === "near" && placeKm(item, me) > (item.types.includes("xa") ? XA_KM : NEAR_KM)) return false;
+    // Chỗ lấy từ bản đồ (item.osm) đã được chọn theo bán kính đủ MIN_NEAR chỗ ở nearSights.js nên không lọc lại
+    if (me && f.near === "near" && !item.osm && placeKm(item, me) > (item.types.includes("xa") ? XA_KM : NEAR_KM)) return false;
     // Đi với ai: địa điểm không ghi `who` thì hợp mọi kiểu (một mình, hẹn hò, nhóm bạn)
     if (f.who && f.who !== "all" && item.who && !item.who.includes(f.who)) return false;
     return true;

@@ -2,19 +2,19 @@
 // (đang ở tab Làm gì thì là 1 hoạt động), theo bộ lọc của từng tab và vị trí hiện tại.
 // Hiện trong cột kết quả, mỗi mục có nút mở Google Maps.
 
-import { $, esc } from "../utils/dom.js?v=202612051910";
-import { state } from "../core/state.js?v=202612051910";
-import { filteredItems, placeKm } from "../core/catalog.js?v=202612051910";
-import { loadNearSights, hasNearSights } from "../core/nearSights.js?v=202612051910";
-import { NEAR_KM } from "../data/labels.js?v=202612051910";
-import { pickOne } from "../core/picker.js?v=202612051910";
-import { loadTab } from "../core/data.js?v=202612051910";
-import { addToHistory } from "../core/history.js?v=202612051910";
-import { mapsUrl } from "../utils/maps.js?v=202612051910";
-import { savedLocation } from "../utils/location.js?v=202612051910";
-import { distanceKm, formatKm } from "../utils/geo.js?v=202612051910";
-import { TEXTS } from "../data/texts.js?v=202612051910";
-import { toast } from "./toast.js?v=202612051910";
+import { $, esc } from "../utils/dom.js?v=202612060045";
+import { state } from "../core/state.js?v=202612060045";
+import { filteredItems, placeKm } from "../core/catalog.js?v=202612060045";
+import { loadNearSights, hasNearSights } from "../core/nearSights.js?v=202612060045";
+import { NEAR_KM } from "../data/labels.js?v=202612060045";
+import { pickOne } from "../core/picker.js?v=202612060045";
+import { loadTab } from "../core/data.js?v=202612060045";
+import { addToHistory } from "../core/history.js?v=202612060045";
+import { mapsUrl } from "../utils/maps.js?v=202612060045";
+import { savedLocation } from "../utils/location.js?v=202612060045";
+import { distanceKm, formatKm } from "../utils/geo.js?v=202612060045";
+import { TEXTS } from "../data/texts.js?v=202612060045";
+import { toast } from "./toast.js?v=202612060045";
 
 const KIND = {
   an: { ico: "🍜", label: "Ăn" },

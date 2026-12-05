@@ -5,23 +5,25 @@
 //   activities  – tab Làm gì
 //   venues      – "Làm ở đâu" của tab Làm gì
 //   famous      – quán nổi tiếng trong vé kết quả tab Ăn gì
+//   sightsVN    – chỗ đi chơi lấy sẵn từ bản đồ quanh mọi tỉnh (tab Đi đâu, "Gần tôi"; tools/build-sights.mjs)
 //   osm         – gọi bản đồ mở (tìm quán, gợi ý địa chỉ); tự kéo theo foodSearch.js
 // Trang ổn định rồi thì tải dần phần còn lại ở chế độ nền (preloadAll) để đổi tab không phải chờ.
 //
 // Đường dẫn import() phải có cùng số ?v=... với các import tĩnh: tools/set-version.mjs đổi cả hai.
 
-import { FOODS } from "../data/foods.js?v=202612051910";
+import { FOODS } from "../data/foods.js?v=202612060045";
 
 const LOADERS = {
-  places: () => import("../data/places.js?v=202612051910").then((m) => m.PLACES),
-  activities: () => import("../data/activities.js?v=202612051910").then((m) => m.ACTIVITIES),
-  venues: () => import("../data/venues.js?v=202612051910").then((m) => m.VENUES),
-  famous: () => import("../data/famous.js?v=202612051910"),
-  osm: () => import("../utils/osm.js?v=202612051910"),
+  places: () => import("../data/places.js?v=202612060045").then((m) => m.PLACES),
+  activities: () => import("../data/activities.js?v=202612060045").then((m) => m.ACTIVITIES),
+  venues: () => import("../data/venues.js?v=202612060045").then((m) => m.VENUES),
+  famous: () => import("../data/famous.js?v=202612060045"),
+  osm: () => import("../utils/osm.js?v=202612060045"),
+  sightsVN: () => import("../data/sightsVN.js?v=202612060045").then((m) => m.SIGHTS_VN),
 };
 
 /** Dữ liệu đã nạp (null = chưa nạp). famous / osm là cả module. */
-export const data = { foods: FOODS, places: null, activities: null, venues: null, famous: null, osm: null };
+export const data = { foods: FOODS, places: null, activities: null, venues: null, famous: null, osm: null, sightsVN: null };
 
 const pending = {};
 
@@ -58,7 +60,7 @@ export function baseItems(mode) {
  * @param {(key: string) => void} onLoaded gọi sau khi một phần nạp xong
  */
 export function preloadAll(onLoaded = () => {}) {
-  const order = ["famous", "osm", "places", "activities", "venues"];
+  const order = ["famous", "osm", "places", "sightsVN", "activities", "venues"];
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 300));
   const next = () => {
     const k = order.shift();
