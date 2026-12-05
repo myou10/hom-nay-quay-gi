@@ -442,6 +442,9 @@
 
 /* ---------- Nút dùng chung ---------- */
 .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Hàng nút của vé nằm ngay dưới tên + nhãn (trước danh sách quán dài) để thấy ngay việc làm tiếp */
+#result > .acts { margin: 14px 0 18px; }
+#result .acts .btn[aria-pressed=true] { background: var(--butter); }
 .btn {
   min-height: 44px; padding: 0 18px; border-radius: 12px;
   border: 2.5px solid var(--outline); background: var(--card);
@@ -524,14 +527,18 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
 .list-dialog {
   width: min(720px, calc(100vw - 32px)); max-height: min(86vh, 900px);
   padding: 0; border: 3px solid var(--outline); border-radius: 20px;
-  background: var(--cream); color: var(--ink); box-shadow: var(--shadow-hover); overflow: hidden;
+  background: var(--cream); color: var(--ink); box-shadow: var(--shadow-hover);
+  /* Cả khung cuộn chung (trước đây chỉ ô danh sách cuộn, trên điện thoại chỉ còn ~240px để xem);
+     tiêu đề và ô tìm kiếm dính trên cùng khi cuộn (--head-h do listDialog.js đo) */
+  overflow-y: auto; overscroll-behavior: contain;
 }
-.list-dialog[open] { display: flex; flex-direction: column; }
+.list-dialog[open] { display: block; }
 .list-dialog::backdrop { background: rgba(79, 47, 66, .35); backdrop-filter: blur(3px); }
 .dlg-head {
   display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
   padding: 16px 22px 12px; margin-bottom: 12px;
   background: var(--win-bar); border-bottom: 3px solid var(--outline);
+  position: sticky; top: 0; z-index: 3;
 }
 .dlg-head h2 { font-size: 24px; font-weight: 800; }
 /* Khung Danh sách: chọn nguồn vòng quay (Web gợi ý / Danh sách của tôi) + ô thêm mục */
@@ -551,7 +558,12 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
 .dlg-share { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 22px 10px; }
 .dlg-share .src-note { margin: 0; flex: 1 1 260px; }
 .dlg-share .btn { min-height: 38px; padding: 0 14px; font-size: 14px; }
-.dlg-tools { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 0 22px; }
+.dlg-tools {
+  display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 6px 22px 2px;
+  position: sticky; top: var(--head-h, 0px); z-index: 2; background: var(--cream);
+  border-bottom: 2px dashed transparent;
+}
+.list-dialog.scrolled .dlg-tools { border-bottom-color: var(--line); }
 .dlg-tools input[type=search] {
   flex: 1 1 240px; min-height: 44px; padding: 0 16px;
   border: 2.5px solid var(--outline); border-radius: 999px; background: var(--card);
@@ -560,7 +572,7 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
 .switch input { width: 20px; height: 20px; accent-color: var(--accent); }
 .legend { margin: 4px 22px 10px; font-size: 13px; color: var(--soft); }
 /* Danh sách trong khung: các dòng ngăn bằng đường kẻ, không đóng khung từng dòng */
-.list-items { list-style: none; margin: 0; padding: 0 22px 22px; overflow-y: auto; }
+.list-items { list-style: none; margin: 0; padding: 0 22px 22px; }
 .li {
   display: flex; gap: 12px; align-items: center; justify-content: space-between;
   padding: 14px 2px; border-bottom: 1.5px dashed var(--line);
@@ -570,9 +582,10 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
 .li-desc { margin: 2px 0 8px; font-size: 14px; color: var(--soft); }
 .li-todo { margin: -4px 0 8px; font-size: 13px; }
 .li .tags { margin: 0; }
-.li .tag { font-size: 12px; padding: 2px 10px; }
+.li .tag { font-size: 12px; padding: 2px 10px; white-space: normal; max-width: 100%; }
 .li .btn { flex: none; }
 .li-empty { text-align: center; color: var(--soft); padding: 30px 0; }
+.li-empty .btn { margin-top: 10px; min-height: 38px; padding: 0 14px; font-size: 14px; }
 @keyframes sheet { from { opacity: 0; translate: 0 24px; } }
 @media (prefers-reduced-motion: no-preference) { .list-dialog[open] { animation: sheet .25s ease; } }
 
@@ -715,10 +728,22 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
   .buddy .bubble::before { left: -8px; top: 50%; bottom: auto; transform: translateY(-50%) rotate(45deg); }
   .spot { flex-direction: column; gap: 2px; }
   .list-dialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  .dlg-head { padding: 12px 16px 10px; }
+  .dlg-head h2 { font-size: 21px; }
+  .src-switch { margin-inline: 16px; width: auto; }
+  .src-btn { flex: 1; padding: 0 8px; font-size: 13px; }
+  .src-note, .dlg-add, .dlg-share, .legend { margin-inline: 16px; }
+  .dlg-tools { padding-inline: 16px; }
+  .dlg-tools .switch { min-height: 36px; }
+  .list-items { padding-inline: 16px; }
   .li { flex-direction: column; align-items: stretch; }
   .li .btn { justify-content: center; }
   .li-acts { max-width: none; justify-content: stretch; }
   .li-acts .btn { flex: 1 1 auto; }
+  /* Vé: nút chính (Google Maps / Quay tiếp) cả dòng, các nút còn lại 2 cột */
+  #result > .acts { display: grid; grid-template-columns: 1fr 1fr; }
+  #result > .acts .btn { justify-content: center; min-height: 44px; padding: 0 8px; font-size: 14px; white-space: nowrap; }
+  #result > .acts .btn.p { grid-column: 1 / -1; }
   .combo-row { flex-wrap: wrap; }
   .combo-map { width: 100%; justify-content: center; }
 }

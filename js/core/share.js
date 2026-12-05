@@ -3,8 +3,8 @@
 // Phần sau dấu # không gửi lên máy chủ, chỉ trình duyệt của người mở link đọc được.
 // Bạn bè mở link: web hỏi có thêm các mục đó vào danh sách của họ và chỉ quay các mục đó không.
 
-import { state } from "./state.js?v=202612051745";
-import { splitLines } from "./custom.js?v=202612051745";
+import { state } from "./state.js?v=202612051825";
+import { splitLines } from "./custom.js?v=202612051825";
 
 const MODES = ["an", "di", "lam"];
 /** Tối đa chừng này mục trong một link (link quá dài có app chat sẽ cắt mất) */

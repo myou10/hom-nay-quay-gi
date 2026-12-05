@@ -1,15 +1,15 @@
 // Cột kết quả: hiện món/chỗ/hoạt động trúng, gợi ý, chỗ gần đó và các nút Thích, Loại, Sao chép.
 
-import { $, esc } from "../utils/dom.js?v=202612051745";
-import { state, persist, currentFilters } from "../core/state.js?v=202612051745";
-import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612051745";
-import { TEXTS } from "../data/texts.js?v=202612051745";
-import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js?v=202612051745";
-import { data, need, has, RESULT_DATA } from "../core/data.js?v=202612051745";
-import { requestLocation, savedLocation, locationError } from "../utils/location.js?v=202612051745";
-import { distanceKm, formatKm } from "../utils/geo.js?v=202612051745";
-import { toast } from "./toast.js?v=202612051745";
-import { saveTicketImage } from "./ticketImage.js?v=202612051745";
+import { $, esc } from "../utils/dom.js?v=202612051825";
+import { state, persist, currentFilters } from "../core/state.js?v=202612051825";
+import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612051825";
+import { TEXTS } from "../data/texts.js?v=202612051825";
+import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js?v=202612051825";
+import { data, need, has, RESULT_DATA } from "../core/data.js?v=202612051825";
+import { requestLocation, savedLocation, locationError } from "../utils/location.js?v=202612051825";
+import { distanceKm, formatKm } from "../utils/geo.js?v=202612051825";
+import { toast } from "./toast.js?v=202612051825";
+import { saveTicketImage } from "./ticketImage.js?v=202612051825";
 
 // famous.js, places.js, venues.js, osm.js nạp theo nhu cầu (core/data.js). showResult chờ nạp xong
 // các phần cần cho tab đang mở (RESULT_DATA) rồi mới vẽ, nên các hàm vẽ bên dưới dùng `data.*` thoải mái.
@@ -369,17 +369,18 @@ export function showResult(item) {
     <p class="res">${esc(item.name)}</p>
     <p class="desc">${esc(item.desc)}</p>
     ${tagsHtml(item)}
+    <div class="acts" role="group" aria-label="Làm gì tiếp với kết quả này">
+      ${mapsBtn}
+      <button class="btn" data-action="fav" aria-pressed="${isFav}">${isFav ? "💛 Bỏ thích" : "🤍 Thích"}</button>
+      <button class="btn" data-action="ban" title="Không cho mục này ra trên vòng quay nữa (trả lại được trong 📋 Danh sách)">🚫 Không ra nữa</button>
+      <button class="btn" data-action="again">🎡 Quay lần nữa</button>
+      <button class="btn" data-action="copy">Sao chép</button>
+      <button class="btn" data-action="snap">📸 Lưu ảnh vé</button>
+    </div>
     ${todoHtml(item)}
     ${whereHtml(item)}
     ${famousHtml(item)}
-    ${foodWhereHtml(item)}
-    <div class="acts">
-      ${mapsBtn}
-      <button class="btn" data-action="fav">${isFav ? "💛 Bỏ thích" : "🤍 Thích"}</button>
-      <button class="btn" data-action="ban">Không ra nữa</button>
-      <button class="btn" data-action="copy">Sao chép</button>
-      <button class="btn" data-action="snap">📸 Lưu ảnh vé</button>
-    </div>`;
+    ${foodWhereHtml(item)}`;
   if (state.mode === "an") loadFoodSpots(item);
   if (state.mode === "lam") loadActSpots(item);
 }
@@ -393,11 +394,13 @@ export function showPlaceholder() {
     <p class="empty">${TEXTS[state.mode].placeholder}</p></div>`;
 }
 
-function toggleFav(item, onFav) {
+function toggleFav(item, onFav, btn) {
   const isFav = state.fav.includes(item.name);
   state.fav = isFav ? state.fav.filter((n) => n !== item.name) : [...state.fav, item.name];
   persist("fav");
-  showResult(item);
+  // Chỉ đổi nút (không vẽ lại cả vé: khỏi tải lại danh sách quán, giữ nguyên chỗ đang focus)
+  btn.textContent = isFav ? "🤍 Thích" : "💛 Bỏ thích";
+  btn.setAttribute("aria-pressed", String(!isFav));
   toast(isFav ? "Đã bỏ thích" : "Đã thích, sẽ ra nhiều hơn");
   onFav();
 }
@@ -407,9 +410,20 @@ function ban(item, onBan) {
   persist("ban");
   toast("Đã loại " + item.name);
   state.current = null;
-  $("result").innerHTML = `<p class="res">Quay lại nào</p>`;
+  lastBanned = item;
+  // Nói rõ chuyện gì vừa xảy ra và cho 2 lối đi tiếp: quay tiếp hoặc hoàn tác
+  $("result").innerHTML = `<p class="res">Đã loại “${esc(item.name)}”</p>
+    <p class="desc">Mục này sẽ không ra trên vòng quay nữa. Muốn trả lại sau thì vào 📋 Danh sách, bật “Hiện cả mục đã loại”.</p>
+    <div class="acts">
+      <button class="btn p" data-action="again">🎡 Quay tiếp</button>
+      <button class="btn" data-action="unban">↶ Hoàn tác</button>
+    </div>`;
+  $("result").querySelector('[data-action="again"]').focus({ preventScroll: true });
   onBan();
 }
+
+/** Mục vừa bấm "Không ra nữa" (để Hoàn tác) */
+let lastBanned = null;
 
 function copy(item) {
   const text = TEXTS[state.mode].copyPrefix + item.name + " — " + item.desc;
@@ -457,10 +471,29 @@ function locate(item) {
 export function bindResultActions({ onBan, onFav }) {
   $("result").addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-action]");
-    const item = state.current;
-    if (!btn || !item) return;
+    if (!btn) return;
     const action = btn.dataset.action;
-    if (action === "fav") toggleFav(item, onFav);
+    // Quay lần nữa / Quay tiếp: đưa vòng quay vào tầm nhìn rồi bấm nút quay như người dùng tự bấm
+    if (action === "again") {
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      $("spin").scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+      $("spin").click();
+      return;
+    }
+    if (action === "unban" && lastBanned) {
+      const item = lastBanned;
+      lastBanned = null;
+      state.ban = state.ban.filter((n) => n !== item.name);
+      persist("ban");
+      onBan();
+      showResult(item);
+      toast("Đã trả lại " + item.name);
+      $("result").querySelector('[data-action="ban"]')?.focus({ preventScroll: true });
+      return;
+    }
+    const item = state.current;
+    if (!item) return;
+    if (action === "fav") toggleFav(item, onFav, btn);
     if (action === "ban") ban(item, onBan);
     if (action === "copy") copy(item);
     if (action === "locate") locate(item);

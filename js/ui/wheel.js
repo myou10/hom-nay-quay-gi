@@ -1,10 +1,10 @@
 // Vòng quay kiểu đĩa than: vẽ các ô bằng SVG và xử lý hiệu ứng quay.
 
-import { $, esc } from "../utils/dom.js?v=202612051745";
-import { state } from "../core/state.js?v=202612051745";
-import { filteredItems } from "../core/catalog.js?v=202612051745";
-import { pickOne, pickMany } from "../core/picker.js?v=202612051745";
-import { tabReady } from "../core/data.js?v=202612051745";
+import { $, esc } from "../utils/dom.js?v=202612051825";
+import { state } from "../core/state.js?v=202612051825";
+import { filteredItems } from "../core/catalog.js?v=202612051825";
+import { pickOne, pickMany } from "../core/picker.js?v=202612051825";
+import { tabReady } from "../core/data.js?v=202612051825";
 
 const MAX_SLOTS = 10;            // số ô tối đa trên vòng quay
 const CENTER = 200;              // tâm vòng quay trong viewBox 400x400

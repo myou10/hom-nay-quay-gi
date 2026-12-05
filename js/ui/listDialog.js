@@ -1,17 +1,17 @@
 // Khung "Xem toàn bộ danh sách": hiện mọi lựa chọn hợp bộ lọc đang chọn,
 // kể cả những món không nằm trên vòng quay (vòng quay chỉ hiện tối đa 10 ô).
 
-import { $, esc } from "../utils/dom.js?v=202612051745";
-import { mapsUrl } from "../utils/maps.js?v=202612051745";
-import { state, persist, currentFilters } from "../core/state.js?v=202612051745";
-import { toast } from "./toast.js?v=202612051745";
-import { savedLocation } from "../utils/location.js?v=202612051745";
-import { filteredItems } from "../core/catalog.js?v=202612051745";
-import { tabReady, loadTab } from "../core/data.js?v=202612051745";
-import { addCustomNames, addedMessage, removeCustom, splitLines } from "../core/custom.js?v=202612051745";
-import { shareUrl, MAX_SHARE } from "../core/share.js?v=202612051745";
-import { MEAL, PLACE_TYPE, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612051745";
-import { TEXTS } from "../data/texts.js?v=202612051745";
+import { $, esc } from "../utils/dom.js?v=202612051825";
+import { mapsUrl } from "../utils/maps.js?v=202612051825";
+import { state, persist, currentFilters } from "../core/state.js?v=202612051825";
+import { toast } from "./toast.js?v=202612051825";
+import { savedLocation } from "../utils/location.js?v=202612051825";
+import { filteredItems } from "../core/catalog.js?v=202612051825";
+import { tabReady, loadTab } from "../core/data.js?v=202612051825";
+import { addCustomNames, addedMessage, removeCustom, splitLines } from "../core/custom.js?v=202612051825";
+import { shareUrl, MAX_SHARE } from "../core/share.js?v=202612051825";
+import { MEAL, PLACE_TYPE, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612051825";
+import { TEXTS } from "../data/texts.js?v=202612051825";
 
 /** Bỏ dấu tiếng Việt để tìm "pho" cũng ra "Phở". */
 function plain(text) {
@@ -95,9 +95,11 @@ function render() {
   const mine = state.source[state.mode] === "mine";
   $("listMode").textContent = tabName + (mine ? " · chỉ mục của tôi" : " · web + mục của tôi, theo bộ lọc");
   $("listTitle").textContent = `${items.length} ${unit}`;
-  const empty = search ? "Không tìm thấy tên này."
-    : mine ? "Chưa có mục nào. Gõ tên vào ô phía trên rồi bấm ＋ Thêm."
-    : "Không có lựa chọn nào hợp bộ lọc. Thử nới bộ lọc ra nhé.";
+  // Trạng thái rỗng: nói rõ vì sao và cho nút làm tiếp
+  const empty = search
+    ? `Không có ${unit} nào tên “${esc($("listSearch").value.trim())}”.<br><button class="btn" type="button" data-empty="clear">Xoá ô tìm</button>`
+    : mine ? `Chưa có mục nào của bạn. Gõ tên vào ô “Thêm” phía trên rồi bấm ＋ Thêm, hoặc dán nhiều dòng một lúc.<br><button class="btn" type="button" data-empty="add">✍️ Thêm mục</button>`
+    : `Không có lựa chọn nào hợp bộ lọc đang chọn.<br><button class="btn" type="button" data-empty="filters">Đóng để chỉnh bộ lọc</button>`;
   $("listItems").innerHTML = items.length
     ? items.map((x) => itemHtml(x, onWheel)).join("")
     : `<li class="li-empty">${empty}</li>`;
@@ -135,12 +137,18 @@ export function openList() {
   $("listSearch").value = "";
   render();
   $("listDialog").showModal();
-  $("listItems").scrollTop = 0;
+  $("listDialog").scrollTop = 0;
+  // Ô tìm kiếm dính ngay dưới thanh tiêu đề (cao thấp tuỳ màn hình nên đo lúc mở)
+  $("listDialog").style.setProperty("--head-h", `${$("listDialog").querySelector(".dlg-head").offsetHeight}px`);
   if (!tabReady(state.mode)) {
     const mode = state.mode;
     loadTab(mode).then(
       () => { if (state.mode === mode && $("listDialog").open) render(); },
-      () => { if ($("listDialog").open) $("listItems").innerHTML = `<li class="li-empty">Không tải được danh sách, kiểm tra mạng rồi mở lại nhé.</li>`; },
+      () => {
+        if (!$("listDialog").open) return;
+        $("listTitle").textContent = "Chưa tải được";
+        $("listItems").innerHTML = `<li class="li-empty" role="alert">Không tải được danh sách (mạng chập chờn).<br><button class="btn" type="button" data-empty="retry">↻ Thử lại</button></li>`;
+      },
     );
   }
 }
@@ -178,8 +186,22 @@ export function bindListDialog({ onListChange, onFav }) {
   $("shareList").addEventListener("click", shareList);
 
   $("listItems").addEventListener("click", (e) => {
+    const act = e.target.closest("button[data-empty]");
+    if (act) {
+      const what = act.dataset.empty;
+      if (what === "clear") { $("listSearch").value = ""; render(); $("listSearch").focus(); }
+      if (what === "add") { dialog.scrollTop = 0; $("listNewName").focus(); }
+      if (what === "filters") { dialog.close(); $("filters").scrollIntoView({ block: "start", behavior: "smooth" }); }
+      if (what === "retry") openList();
+      return;
+    }
     const btn = e.target.closest("[data-del-custom], [data-fav], [data-ban]");
     if (!btn) return;
+    // Vẽ lại danh sách làm mất nút đang focus: ghi nhớ để đưa focus về đúng nút đó (người dùng bàn phím)
+    const keepFocus = (attr, name) => {
+      const again = [...$("listItems").querySelectorAll(`[${attr}]`)].find((b) => b.getAttribute(attr) === name);
+      (again || $("listSearch")).focus({ preventScroll: true });
+    };
     if (btn.dataset.delCustom != null) {
       if (!removeCustom(state.mode, btn.dataset.delCustom)) return;
       onListChange();
@@ -192,6 +214,7 @@ export function bindListDialog({ onListChange, onFav }) {
       persist("fav");
       onFav();
       render();
+      keepFocus("data-fav", name);
       toast(was ? `Đã bỏ thích ${name}` : `Đã thích ${name}, sẽ ra nhiều hơn`);
     } else {
       const name = btn.dataset.ban;
@@ -200,13 +223,19 @@ export function bindListDialog({ onListChange, onFav }) {
       persist("ban");
       onListChange();
       render();
+      keepFocus("data-ban", name);
       toast(was ? `Đã trả lại ${name}` : `Đã loại ${name}`);
     }
   });
   $("listClose").addEventListener("click", () => dialog.close());
+  // Cuộn xuống: hiện nét ngăn dưới ô tìm kiếm đang dính
+  dialog.addEventListener("scroll", () => dialog.classList.toggle("scrolled", dialog.scrollTop > 40), { passive: true });
   // Bấm ra vùng tối bên ngoài khung thì đóng
+  // (so toạ độ với khung: bấm vào khoảng trống giữa các phần bên trong khung cũng trúng chính dialog)
   dialog.addEventListener("click", (e) => {
-    if (e.target === dialog) dialog.close();
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
   });
   // Gõ tìm: chờ ngừng gõ ~150ms mới lọc lại (danh sách vài trăm dòng, vẽ lại mỗi phím thì bị giật)
   let timer = 0;

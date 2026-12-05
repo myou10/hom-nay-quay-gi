@@ -1,32 +1,32 @@
 // Điểm khởi động: nối các phần giao diện lại với nhau.
 // File này chỉ điều phối, không chứa logic chi tiết.
 
-import { $ } from "./utils/dom.js?v=202612051745";
-import { state, currentFilters, persist } from "./core/state.js?v=202612051745";
-import { clearAll } from "./core/storage.js?v=202612051745";
-import { addToHistory, absorbLegacy } from "./core/history.js?v=202612051745";
-import { tabReady, loadTab, preloadAll } from "./core/data.js?v=202612051745";
-import { findItem } from "./core/catalog.js?v=202612051745";
-import { addCustomNames } from "./core/custom.js?v=202612051745";
-import { readSharedList, clearShareHash } from "./core/share.js?v=202612051745";
-import { TEXTS, greeting } from "./data/texts.js?v=202612051745";
-import { setSightsNote, renderFilters, bindFilters } from "./ui/filters.js?v=202612051745";
-import { buildWheel, spin, showWheelMessage, wheelPoolSize, MAX_SLOTS, isSpinning } from "./ui/wheel.js?v=202612051745";
-import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js?v=202612051745";
-import { resetTrio, bindTrio } from "./ui/trio.js?v=202612051745";
-import { renderHistory, renderLists, bindLists } from "./ui/lists.js?v=202612051745";
-import { renderStats } from "./ui/stats.js?v=202612051745";
-import { openList, bindListDialog } from "./ui/listDialog.js?v=202612051745";
-import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged, bindMascotPoke } from "./ui/mascot.js?v=202612051745";
-import { toast } from "./ui/toast.js?v=202612051745";
-import { savedLocation, onLocationChange } from "./utils/location.js?v=202612051745";
-import { bindTheme } from "./ui/theme.js?v=202612051745";
-import { startGuide, openGuide } from "./ui/guide.js?v=202612051745";
-import { spinCombo, bindCombo } from "./ui/combo.js?v=202612051745";
-import { confetti } from "./ui/confetti.js?v=202612051745";
-import { unlock, tick, ting, soundOn, setSound } from "./utils/sound.js?v=202612051745";
-import { bindWinControls } from "./ui/winControls.js?v=202612051745";
-import { loadNearSights, hasNearSights } from "./core/nearSights.js?v=202612051745";
+import { $ } from "./utils/dom.js?v=202612051825";
+import { state, currentFilters, persist } from "./core/state.js?v=202612051825";
+import { clearAll } from "./core/storage.js?v=202612051825";
+import { addToHistory, absorbLegacy } from "./core/history.js?v=202612051825";
+import { tabReady, loadTab, preloadAll } from "./core/data.js?v=202612051825";
+import { findItem } from "./core/catalog.js?v=202612051825";
+import { addCustomNames } from "./core/custom.js?v=202612051825";
+import { readSharedList, clearShareHash } from "./core/share.js?v=202612051825";
+import { TEXTS, greeting } from "./data/texts.js?v=202612051825";
+import { setSightsNote, renderFilters, bindFilters } from "./ui/filters.js?v=202612051825";
+import { buildWheel, spin, showWheelMessage, wheelPoolSize, MAX_SLOTS, isSpinning } from "./ui/wheel.js?v=202612051825";
+import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js?v=202612051825";
+import { resetTrio, bindTrio } from "./ui/trio.js?v=202612051825";
+import { renderHistory, renderLists, bindLists } from "./ui/lists.js?v=202612051825";
+import { renderStats } from "./ui/stats.js?v=202612051825";
+import { openList, bindListDialog } from "./ui/listDialog.js?v=202612051825";
+import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged, bindMascotPoke } from "./ui/mascot.js?v=202612051825";
+import { toast } from "./ui/toast.js?v=202612051825";
+import { savedLocation, onLocationChange } from "./utils/location.js?v=202612051825";
+import { bindTheme } from "./ui/theme.js?v=202612051825";
+import { startGuide, openGuide } from "./ui/guide.js?v=202612051825";
+import { spinCombo, bindCombo } from "./ui/combo.js?v=202612051825";
+import { confetti } from "./ui/confetti.js?v=202612051825";
+import { unlock, tick, ting, soundOn, setSound } from "./utils/sound.js?v=202612051825";
+import { bindWinControls } from "./ui/winControls.js?v=202612051825";
+import { loadNearSights, hasNearSights } from "./core/nearSights.js?v=202612051825";
 
 /** Danh sách lựa chọn đổi (bộ lọc, thêm/xoá, loại): vẽ lại vòng quay và số liệu. */
 function refreshWheel() {
@@ -321,7 +321,11 @@ bindListDialog({
     renderStats();
     // Vé đang hiện đúng mục vừa thích / bỏ thích: đổi chữ trên nút Thích của vé
     const btn = document.querySelector('#result [data-action="fav"]');
-    if (btn && state.current) btn.textContent = state.fav.includes(state.current.name) ? "💛 Bỏ thích" : "🤍 Thích";
+    if (btn && state.current) {
+      const fav = state.fav.includes(state.current.name);
+      btn.textContent = fav ? "💛 Bỏ thích" : "🤍 Thích";
+      btn.setAttribute("aria-pressed", String(fav));
+    }
   },
 });
 $("listBtn").addEventListener("click", openList);

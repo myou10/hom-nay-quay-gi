@@ -23,7 +23,7 @@
 //
 // Địa điểm ở các tỉnh thành khác nằm ở placesMore.js, được gộp vào PLACES ở cuối file này.
 
-import { PLACES_MORE } from "./placesMore.js?v=202612051745";
+import { PLACES_MORE } from "./placesMore.js?v=202612051825";
 
 const BASE_PLACES = [
   // ----- Trung tâm, văn hoá -----
