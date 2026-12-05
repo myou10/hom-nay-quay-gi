@@ -5,9 +5,9 @@
 // "làm gì ở đây" chung theo loại chỗ. Mỗi chỗ có cờ `osm: true`.
 // Lưu tạm theo vị trí (làm tròn ~1 km) nên không gọi lại bản đồ khi đổi qua lại bộ lọc.
 
-import { data, need } from "./data.js?v=202612051643";
-import { NEAR_KM } from "../data/labels.js?v=202612051643";
-import { distanceKm } from "../utils/geo.js?v=202612051643";
+import { data, need } from "./data.js?v=202612051705";
+import { NEAR_KM } from "../data/labels.js?v=202612051705";
+import { distanceKm } from "../utils/geo.js?v=202612051705";
 
 /** Tối đa chừng này chỗ lấy từ bản đồ (gần trước) */
 const MAX_SIGHTS = 60;

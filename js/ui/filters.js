@@ -1,17 +1,47 @@
 // Hàng chip bộ lọc (Ăn gì: Kiểu món, Bữa, Khu vực = Gần tôi / Khác · Đi đâu: Khu vực, Đi với · Làm gì: Nhóm, Đi với · Tuỳ chọn).
 // Bộ lọc "Ngân sách" và "Kiểu" (Đi đâu) đã bỏ; state vẫn giữ price / type = "all" nên không lọc theo chúng.
 
-import { $, esc } from "../utils/dom.js?v=202612051643";
-import { state, persist, currentFilters } from "../core/state.js?v=202612051643";
-import { MEAL, FOOD_KIND, NEAR, ACT_CAT, WHO } from "../data/labels.js?v=202612051643";
-import { TEXTS } from "../data/texts.js?v=202612051643";
-import { savedLocation, locationLabel, requestLocation, setLocation, locationError } from "../utils/location.js?v=202612051643";
-import { data, need } from "../core/data.js?v=202612051643";
-import { toast } from "./toast.js?v=202612051643";
-import { bindAddressSuggest, rememberNear } from "./addressSuggest.js?v=202612051643";
+import { $, esc } from "../utils/dom.js?v=202612051705";
+import { state, persist, currentFilters } from "../core/state.js?v=202612051705";
+import { MEAL, FOOD_KIND, NEAR, ACT_CAT, WHO } from "../data/labels.js?v=202612051705";
+import { TEXTS } from "../data/texts.js?v=202612051705";
+import { savedLocation, locationLabel, requestLocation, setLocation, locationError } from "../utils/location.js?v=202612051705";
+import { data, need } from "../core/data.js?v=202612051705";
+import { toast } from "./toast.js?v=202612051705";
+import { bindAddressSuggest, rememberNear } from "./addressSuggest.js?v=202612051705";
 
 /** Kiểu món nước ngoài: không có món đặc sản vùng miền nên ẩn chip "Món đặc sản" */
 const FOREIGN_KINDS = ["han", "thai", "nhat", "au", "khac"];
+
+/** Bộ lọc lúc mở trang của từng tab: nút "↺ Đặt lại" trả về đúng các giá trị này (Bữa: theo giờ lúc mở trang). */
+const DEFAULTS = structuredClone(state.filters);
+
+/**
+ * Mục "⚙️ Thêm tuỳ chọn" (đặc sản, trời mưa, hạn chế lặp lại) đang mở hay đóng.
+ * Màn hình rộng: mở sẵn như trước. Điện thoại: đóng cho gọn, dòng "Đang lọc" vẫn cho thấy cái gì đang bật.
+ */
+let moreOpen = matchMedia("(min-width: 561px)").matches;
+
+/** Các bộ lọc đang áp dụng ở tab hiện tại, dạng chữ ngắn để hiện ở dòng "Đang lọc". */
+function activeLabels(f) {
+  const out = [];
+  if (state.mode === "an") {
+    if (f.kind !== "all") out.push(FOOD_KIND[f.kind]);
+    if (f.meal !== "all") out.push(`Bữa ${MEAL[f.meal]?.toLowerCase()}`);
+  }
+  if (state.mode !== "lam") out.push(f.near === "far" ? "🎲 Gần hay xa tuỳ duyên" : "📍 Gần tôi");
+  if (state.mode === "lam" && f.cat !== "all") out.push(ACT_CAT[f.cat]);
+  if (state.mode !== "an" && f.who !== "all") out.push(`Đi ${WHO[f.who].toLowerCase()}`);
+  if (f.special) out.push(f.special === "local" ? "⭐ Đặc sản quanh bạn" : f.special === "other" ? "🗺️ Đặc sản vùng khác" : "⭐ Món đặc sản");
+  if (f.rain) out.push("☔ Trời mưa");
+  return out;
+}
+
+/** Số tuỳ chọn trong mục "Thêm tuỳ chọn" đang bật (Hạn chế lặp lại bật sẵn nên không đếm). */
+const moreCount = (f) => Number(Boolean(f.special)) + Number(Boolean(f.rain)) + Number(!state.noRepeat);
+
+/** Bộ lọc tab hiện tại có khác lúc mở trang không (để hiện nút Đặt lại). */
+const changed = (f) => state.noRepeat !== true || Object.keys(f).some((k) => f[k] !== DEFAULTS[state.mode][k]);
 
 /** Một hàng chip; key là tên trường trong bộ lọc (meal, city, cat, who). */
 function chipRow(label, key, options) {
@@ -22,7 +52,7 @@ function chipRow(label, key, options) {
       return `<button class="chip" data-key="${key}" data-value="${value}" aria-pressed="${pressed}">${text}</button>`;
     })
     .join("");
-  return `<div class="row"><b>${label}</b>${chips}</div>`;
+  return `<div class="row chips-row" role="group" aria-label="${label}"><b>${label}</b><div class="chips">${chips}</div></div>`;
 }
 
 /**
@@ -33,7 +63,7 @@ function locationBox() {
   const here = savedLocation();
   if (here) {
     return `<div class="row loc-box"><b>Vị trí</b>
-      <span class="loc-now">📍 Vị trí của bạn: <strong>${esc(locationLabel())}</strong></span>
+      <span class="loc-now" title="${esc(locationLabel())}">📍 <span class="loc-pre">Vị trí của bạn: </span><strong>${esc(locationLabel())}</strong></span>
       <button class="chip" data-loc="change">Đổi vị trí</button></div>`;
   }
   return `<div class="row loc-box need" id="locBox"><b>Vị trí</b>
@@ -45,6 +75,17 @@ function locationBox() {
       <button class="chip" type="submit">Tìm</button>
     </form>
     <span class="loc-hint">Web không lưu vị trí. Địa chỉ/toạ độ được gửi tới các dịch vụ bản đồ mở (OpenStreetMap, Photon) để tìm quán.</span></div>`;
+}
+
+/** Hàng chip cuộn ngang (điện thoại): cuộn sao cho chip đang chọn nằm trong tầm nhìn. */
+function revealPressed() {
+  for (const box of $("filters").querySelectorAll(".chips-row .chips")) {
+    if (box.scrollWidth <= box.clientWidth) continue;
+    const chip = box.querySelector('.chip[aria-pressed="true"]');
+    // Chip đang chọn đã nằm trọn trong khung thì giữ đầu hàng; nếu khuất bên phải thì cuộn tới vừa đủ thấy
+    const right = chip ? chip.offsetLeft - box.offsetLeft + chip.offsetWidth + 24 : 0;
+    box.scrollLeft = Math.max(0, right - box.clientWidth);
+  }
 }
 
 export function renderFilters() {
@@ -73,13 +114,25 @@ export function renderFilters() {
       ? `<button class="chip" data-key="special" data-value="all" aria-pressed="${Boolean(f.special)}">⭐ Món đặc sản</button>`
       : `<button class="chip" data-key="special" data-value="local" aria-pressed="${f.special === "local"}">⭐ Đặc sản quanh bạn</button>
        <button class="chip" data-key="special" data-value="other" aria-pressed="${f.special === "other"}">🗺️ Đặc sản vùng khác</button>`;
-  html += `<div class="row"><b>Tuỳ chọn</b>
-    ${special}
-    <button class="chip" data-key="rain" aria-pressed="${f.rain}">${TEXTS[state.mode].rainChip}</button>
-    <button class="chip" data-key="noRepeat" aria-pressed="${state.noRepeat}">Hạn chế lặp lại</button>
+  const n = moreCount(f);
+  html += `<details class="more-opts" id="moreOpts"${moreOpen ? " open" : ""}>
+    <summary>⚙️ Thêm tuỳ chọn${n ? ` <span class="more-n">${n} đang bật</span>` : ""}</summary>
+    <div class="row" role="group" aria-label="Tuỳ chọn">
+      ${special}
+      <button class="chip" data-key="rain" aria-pressed="${f.rain}">${TEXTS[state.mode].rainChip}</button>
+      <button class="chip" data-key="noRepeat" aria-pressed="${state.noRepeat}">Hạn chế lặp lại</button>
+    </div>
+  </details>`;
+
+  // Dòng tóm tắt: luôn thấy bộ lọc nào đang áp dụng (trên điện thoại các hàng chip cuộn ngang nên có thể khuất)
+  const labels = activeLabels(f);
+  html += `<div class="filter-sum">
+    <span class="fs-text"><b>Đang lọc:</b> ${labels.length ? labels.map(esc).join(" · ") : "không lọc gì, quay thoải mái"}</span>
+    ${changed(f) ? `<button class="chip fs-reset" data-reset type="button" title="Đưa bộ lọc của tab này về như lúc mở trang">↺ Đặt lại</button>` : ""}
   </div>`;
 
   $("filters").innerHTML = html;
+  revealPressed();
 }
 
 /**
@@ -134,6 +187,25 @@ export function bindFilters(onFilterChange) {
     } finally {
       submit.disabled = false;
     }
+  });
+
+  // Nhớ mục "Thêm tuỳ chọn" đang mở hay đóng để vẽ lại bộ lọc không bị bật/tắt theo
+  $("filters").addEventListener("toggle", (e) => {
+    if (e.target.id === "moreOpts") moreOpen = e.target.open;
+  }, true);
+
+  // ↺ Đặt lại: bộ lọc tab hiện tại về như lúc mở trang (vị trí đã chọn giữ nguyên)
+  $("filters").addEventListener("click", (e) => {
+    if (!e.target.closest("button[data-reset]")) return;
+    const f = currentFilters();
+    const nearChanged = f.near !== DEFAULTS[state.mode].near;
+    Object.assign(f, structuredClone(DEFAULTS[state.mode]));
+    if (!state.noRepeat) { state.noRepeat = true; persist("noRepeat"); }
+    renderFilters();
+    onFilterChange(nearChanged ? "near" : "reset");
+    toast("Đã đặt lại bộ lọc");
+    $("filters").querySelector(".filter-sum")?.setAttribute("tabindex", "-1");
+    $("filters").querySelector(".filter-sum")?.focus({ preventScroll: true });
   });
 
   $("filters").addEventListener("click", (e) => {

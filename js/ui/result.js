@@ -1,15 +1,15 @@
 // Cột kết quả: hiện món/chỗ/hoạt động trúng, gợi ý, chỗ gần đó và các nút Thích, Loại, Sao chép.
 
-import { $, esc } from "../utils/dom.js?v=202612051643";
-import { state, persist, currentFilters } from "../core/state.js?v=202612051643";
-import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612051643";
-import { TEXTS } from "../data/texts.js?v=202612051643";
-import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js?v=202612051643";
-import { data, need, has, RESULT_DATA } from "../core/data.js?v=202612051643";
-import { requestLocation, savedLocation, locationError } from "../utils/location.js?v=202612051643";
-import { distanceKm, formatKm } from "../utils/geo.js?v=202612051643";
-import { toast } from "./toast.js?v=202612051643";
-import { saveTicketImage } from "./ticketImage.js?v=202612051643";
+import { $, esc } from "../utils/dom.js?v=202612051705";
+import { state, persist, currentFilters } from "../core/state.js?v=202612051705";
+import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612051705";
+import { TEXTS } from "../data/texts.js?v=202612051705";
+import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js?v=202612051705";
+import { data, need, has, RESULT_DATA } from "../core/data.js?v=202612051705";
+import { requestLocation, savedLocation, locationError } from "../utils/location.js?v=202612051705";
+import { distanceKm, formatKm } from "../utils/geo.js?v=202612051705";
+import { toast } from "./toast.js?v=202612051705";
+import { saveTicketImage } from "./ticketImage.js?v=202612051705";
 
 // famous.js, places.js, venues.js, osm.js nạp theo nhu cầu (core/data.js). showResult chờ nạp xong
 // các phần cần cho tab đang mở (RESULT_DATA) rồi mới vẽ, nên các hàm vẽ bên dưới dùng `data.*` thoải mái.
@@ -388,8 +388,9 @@ export function showResult(item) {
 export function showPlaceholder() {
   state.current = null;
   $("rlbl").textContent = "Kết quả";
-  $("result").innerHTML = `<p class="res">Chưa quay nè</p>
-    <p class="empty">${TEXTS[state.mode].placeholder}</p>`;
+  // .ph: trên điện thoại khung kết quả trống được ẩn để các nút nằm ngay dưới vòng quay (layout.css)
+  $("result").innerHTML = `<div class="ph"><p class="res">Chưa quay nè</p>
+    <p class="empty">${TEXTS[state.mode].placeholder}</p></div>`;
 }
 
 function toggleFav(item, onFav) {

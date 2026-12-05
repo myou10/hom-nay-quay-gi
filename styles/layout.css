@@ -45,6 +45,14 @@
   .stage { grid-template-columns: minmax(0, 1fr); }
   .stage-wheel { padding: 0 0 22px; }
   .stage-result { padding: 22px 0 0; border-left: 0; border-top: 2.5px dashed var(--line); }
+  /* Xếp dọc: vòng quay → kết quả → các nút (Bốc 3, Danh sách, Đổi đĩa, Combo),
+     để quay xong là thấy kết quả ngay dưới vòng quay, không phải cuộn qua hàng nút */
+  .stage-wheel { display: contents; }
+  .stage > .stage-wheel > .wheel-row { order: 1; }
+  .stage > .stage-result { order: 2; margin-top: 20px; }
+  .stage > .stage-wheel > .actions { order: 3; justify-self: center; margin-top: 18px; }
+  /* Chưa quay (chỉ có dòng "Chưa quay nè"): ẩn khung kết quả cho các nút lên sát vòng quay */
+  .stage-result:has(#result > .ph:only-child):has(#trio:empty) { display: none; }
 }
 @media (max-width: 560px) {
   .win { --pad: 16px; }
