@@ -2,17 +2,19 @@
 // (đang ở tab Làm gì thì là 1 hoạt động), theo bộ lọc của từng tab và vị trí hiện tại.
 // Hiện trong cột kết quả, mỗi mục có nút mở Google Maps.
 
-import { $, esc } from "../utils/dom.js?v=202612042252";
-import { state } from "../core/state.js?v=202612042252";
-import { filteredItems } from "../core/catalog.js?v=202612042252";
-import { pickOne } from "../core/picker.js?v=202612042252";
-import { loadTab } from "../core/data.js?v=202612042252";
-import { addToHistory } from "../core/history.js?v=202612042252";
-import { mapsUrl } from "../utils/maps.js?v=202612042252";
-import { savedLocation } from "../utils/location.js?v=202612042252";
-import { distanceKm, formatKm } from "../utils/geo.js?v=202612042252";
-import { TEXTS } from "../data/texts.js?v=202612042252";
-import { toast } from "./toast.js?v=202612042252";
+import { $, esc } from "../utils/dom.js?v=202612051625";
+import { state } from "../core/state.js?v=202612051625";
+import { filteredItems, placeKm } from "../core/catalog.js?v=202612051625";
+import { loadNearSights, hasNearSights } from "../core/nearSights.js?v=202612051625";
+import { NEAR_KM } from "../data/labels.js?v=202612051625";
+import { pickOne } from "../core/picker.js?v=202612051625";
+import { loadTab } from "../core/data.js?v=202612051625";
+import { addToHistory } from "../core/history.js?v=202612051625";
+import { mapsUrl } from "../utils/maps.js?v=202612051625";
+import { savedLocation } from "../utils/location.js?v=202612051625";
+import { distanceKm, formatKm } from "../utils/geo.js?v=202612051625";
+import { TEXTS } from "../data/texts.js?v=202612051625";
+import { toast } from "./toast.js?v=202612051625";
 
 const KIND = {
   an: { ico: "🍜", label: "Ăn" },
@@ -20,7 +22,35 @@ const KIND = {
   lam: { ico: "🎨", label: "Làm" },
 };
 
-let last = null; // combo đang hiện: { food, fun, funMode }
+let last = null; // combo đang hiện: { food, fun, funMode, near, farNote }
+
+/** Combo chỉ cho 1 buổi: "📍 Gần tôi" thì lấy chỗ trong NEAR_KM, không tính chỗ "đi xa" trong ngày. */
+const FALLBACK_NEAREST = 5;
+
+/** Khu vực combo dùng: theo tab đang mở (Ăn gì / Đi đâu); tab Làm gì thì theo tab Đi đâu. */
+function comboNear() {
+  return state.mode === "lam" ? state.filters.di.near : state.filters[state.mode].near;
+}
+
+/** Đợi tải chỗ thật quanh người dùng từ bản đồ, tối đa `ms`; lỗi / quá giờ thì dùng chỗ soạn sẵn. */
+async function nearSightsWithin(me, ms) {
+  if (hasNearSights(me)) return;
+  await Promise.race([loadNearSights(me).catch(() => 0), new Promise((r) => setTimeout(r, ms))]);
+}
+
+/**
+ * Chỗ đi chơi cho combo. "Gần tôi" + có vị trí: chỉ chỗ trong NEAR_KM.
+ * Không còn chỗ nào trong NEAR_KM thì lấy vài chỗ gần nhất (farNote = true để báo người dùng).
+ */
+function comboFuns(near) {
+  const funs = filteredItems({ mode: "di", near });
+  const me = savedLocation();
+  if (near !== "near" || !me) return { funs, farNote: false };
+  const close = funs.filter((x) => placeKm(x, me) <= NEAR_KM);
+  if (close.length) return { funs: close, farNote: false };
+  const nearest = [...funs].sort((a, b) => placeKm(a, me) - placeKm(b, me)).slice(0, FALLBACK_NEAREST);
+  return { funs: nearest, farNote: nearest.length > 0 };
+}
 
 function rowHtml(item, mode) {
   const me = savedLocation();
@@ -40,9 +70,10 @@ function rowHtml(item, mode) {
 }
 
 function render() {
-  const { food, fun, funMode } = last;
-  const noLoc = funMode === "di" && !savedLocation() && state.filters.di.near === "near"
-    ? `<p class="loc-note">Cho biết vị trí ở khung “Vị trí” (tab Ăn gì / Đi đâu) để combo chọn chỗ đi chơi gần bạn.</p>` : "";
+  const { food, fun, funMode, near, farNote } = last;
+  const noLoc = funMode === "di" && !savedLocation() && near === "near"
+    ? `<p class="loc-note">Cho biết vị trí ở khung “Vị trí” (tab Ăn gì / Đi đâu) để combo chọn chỗ đi chơi gần bạn.</p>`
+    : farNote ? `<p class="loc-note">Quanh bạn ${NEAR_KM} km chưa có chỗ đi chơi hợp bộ lọc, combo lấy chỗ gần nhất có thể.</p>` : "";
   $("rlbl").textContent = "✨ Combo 1 buổi";
   $("result").innerHTML = `<div class="combo">
       ${rowHtml(food, "an")}
@@ -62,19 +93,22 @@ function render() {
  */
 export async function spinCombo() {
   const funMode = state.mode === "lam" ? "lam" : "di";
+  const near = comboNear();
   try {
     await loadTab(funMode);
   } catch {
     toast("Không tải được dữ liệu, kiểm tra mạng rồi thử lại nhé");
     return false;
   }
+  const me = savedLocation();
+  if (funMode === "di" && near === "near" && me && state.source.di !== "mine") await nearSightsWithin(me, 6000);
   const foods = filteredItems({ mode: "an" });
-  const funs = filteredItems({ mode: funMode });
+  const { funs, farNote } = funMode === "di" ? comboFuns(near) : { funs: filteredItems({ mode: "lam" }), farNote: false };
   if (!foods.length || !funs.length) {
     toast(`Bộ lọc tab ${foods.length ? (funMode === "di" ? "Đi đâu" : "Làm gì") : "Ăn gì"} đang không còn lựa chọn nào, nới ra chút nhé`);
     return false;
   }
-  last = { food: pickOne(foods, "an"), fun: pickOne(funs, funMode), funMode };
+  last = { food: pickOne(foods, "an"), fun: pickOne(funs, funMode), funMode, near, farNote };
   state.current = null; // vé thường không còn hiện: các nút Thích / Loại của vé không áp dụng
   render();
   addToHistory(last.food, "an");

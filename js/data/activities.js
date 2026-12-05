@@ -175,7 +175,7 @@ export const ACTIVITIES = [
   { name: "Gấp giấy origami", img: {"src": "https://live.staticflickr.com/1413/1477591585_f29f0b2b76_b.jpg", "page": "https://www.flickr.com/photos/14319985@N07/1477591585", "credit": "sigusr0 · CC BY-SA 2.0"}, cat: "sangtao", who: ["mot", "hendo", "nhom"], price: 1, indoor: true, nearby: ["văn phòng phẩm"], spots: [],
     desc: "Gấp hạc, hoa, sao giấy chỉ với vài tờ giấy màu.",
     todo: ["Mua giấy origami 15 x 15 cm", "Gấp hạc giấy trước, dễ nhất", "Gấp đủ 100 ngôi sao bỏ vào hũ"] },
-  { name: "Làm đồ da thủ công", img: {"src": "https://live.staticflickr.com/65535/49482926232_95f25f839c_b.jpg", "page": "https://www.flickr.com/photos/26344495@N05/49482926232", "credit": "Ivan Radic · CC BY 2.0"}, cat: "sangtao", who: ["mot", "hendo"], price: 2, indoor: true, nearby: ["workshop đồ da", "workshop làm ví da"], spots: [],
+  { name: "Làm đồ da thủ công", img: {"src": "https://live.staticflickr.com/65535/49927602521_ede1ff62d5_b.jpg", "page": "https://www.flickr.com/photos/188454520@N02/49927602521", "credit": "chimpwithcan · CC BY 2.0"}, cat: "sangtao", who: ["mot", "hendo"], price: 2, indoor: true, nearby: ["workshop đồ da", "workshop làm ví da"], spots: [],
     desc: "Tự cắt, khâu một chiếc ví, bao thẻ hay móc khoá da.",
     todo: ["Chọn món nhỏ như bao thẻ cho lần đầu", "Dập tên viết tắt lên da", "Làm một cặp để tặng nhau"] },
   { name: "Vẽ tranh đổ màu acrylic", img: {"src": "https://live.staticflickr.com/65535/52552787398_fa3ca7dd31_b.jpg", "page": "https://www.flickr.com/photos/90228408@N00/52552787398", "credit": "Peggy Dembicer · CC BY 2.0"}, cat: "sangtao", who: ["mot", "hendo", "nhom"], price: 2, indoor: true, nearby: ["workshop fluid art", "workshop vẽ tranh"], spots: [],

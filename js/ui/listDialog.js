@@ -1,17 +1,17 @@
 // Khung "Xem toàn bộ danh sách": hiện mọi lựa chọn hợp bộ lọc đang chọn,
 // kể cả những món không nằm trên vòng quay (vòng quay chỉ hiện tối đa 10 ô).
 
-import { $, esc } from "../utils/dom.js?v=202612042252";
-import { mapsUrl } from "../utils/maps.js?v=202612042252";
-import { state, persist, currentFilters } from "../core/state.js?v=202612042252";
-import { toast } from "./toast.js?v=202612042252";
-import { savedLocation } from "../utils/location.js?v=202612042252";
-import { filteredItems } from "../core/catalog.js?v=202612042252";
-import { tabReady, loadTab } from "../core/data.js?v=202612042252";
-import { addCustomNames, addedMessage, removeCustom, splitLines } from "../core/custom.js?v=202612042252";
-import { shareUrl, MAX_SHARE } from "../core/share.js?v=202612042252";
-import { MEAL, PLACE_TYPE, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612042252";
-import { TEXTS } from "../data/texts.js?v=202612042252";
+import { $, esc } from "../utils/dom.js?v=202612051625";
+import { mapsUrl } from "../utils/maps.js?v=202612051625";
+import { state, persist, currentFilters } from "../core/state.js?v=202612051625";
+import { toast } from "./toast.js?v=202612051625";
+import { savedLocation } from "../utils/location.js?v=202612051625";
+import { filteredItems } from "../core/catalog.js?v=202612051625";
+import { tabReady, loadTab } from "../core/data.js?v=202612051625";
+import { addCustomNames, addedMessage, removeCustom, splitLines } from "../core/custom.js?v=202612051625";
+import { shareUrl, MAX_SHARE } from "../core/share.js?v=202612051625";
+import { MEAL, PLACE_TYPE, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612051625";
+import { TEXTS } from "../data/texts.js?v=202612051625";
 
 /** Bỏ dấu tiếng Việt để tìm "pho" cũng ra "Phở". */
 function plain(text) {

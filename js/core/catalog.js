@@ -1,11 +1,11 @@
 // Gộp dữ liệu có sẵn + mục người dùng tự thêm, và lọc theo bộ lọc đang chọn.
 
-import { baseItems } from "./data.js?v=202612042252";
-import { state } from "./state.js?v=202612042252";
-import { NEAR_KM, XA_KM, specialsNear } from "../data/labels.js?v=202612042252";
-import { savedLocation } from "../utils/location.js?v=202612042252";
-import { distanceKm } from "../utils/geo.js?v=202612042252";
-import { nearSightItems } from "./nearSights.js?v=202612042252";
+import { baseItems } from "./data.js?v=202612051625";
+import { state } from "./state.js?v=202612051625";
+import { NEAR_KM, XA_KM, specialsNear } from "../data/labels.js?v=202612051625";
+import { savedLocation } from "../utils/location.js?v=202612051625";
+import { distanceKm } from "../utils/geo.js?v=202612051625";
+import { nearSightItems } from "./nearSights.js?v=202612051625";
 
 /**
  * Khoảng cách (km) từ người dùng tới một địa điểm. Địa điểm chung chung không có toạ độ
@@ -34,12 +34,12 @@ function customItems(mode) {
  * Tất cả lựa chọn của một tab (chưa lọc), mặc định là tab đang mở.
  * Dữ liệu của tab chưa nạp xong (xem core/data.js) thì chỉ có mục tự thêm.
  */
-export function allItems(mode = state.mode) {
+export function allItems(mode = state.mode, near = state.filters.di.near) {
   const custom = customItems(mode);
   // Chế độ "Danh sách của tôi": chỉ quay các mục người dùng tự nhập
   if (state.source[mode] === "mine") return custom;
   // Tab Đi đâu, "📍 Gần tôi": trộn thêm chỗ thật quanh người dùng lấy từ bản đồ (nearSights.js)
-  const base = mode === "di" && state.filters.di.near === "near"
+  const base = mode === "di" && near === "near"
     ? [...baseItems("di"), ...nearSightItems(savedLocation())] : baseItems(mode);
   // Mục tự thêm trùng tên mục có sẵn thì bỏ, để vòng quay không có 2 ô giống nhau
   const names = new Set(base.map((x) => sameName(x.name)));
@@ -112,9 +112,10 @@ function matches(item, f, includeBanned, mode) {
 
 /**
  * Các lựa chọn hợp bộ lọc hiện tại của một tab (mặc định tab đang mở).
- * @param {{ includeBanned?: boolean, mode?: string }} options includeBanned: giữ cả mục đã loại (dùng cho khung danh sách)
+ * @param {{ includeBanned?: boolean, mode?: string, near?: string }} options includeBanned: giữ cả mục đã loại (dùng cho khung danh sách);
+ *   near: dùng Khu vực này thay cho Khu vực đang chọn ở tab đó (Combo lấy theo tab đang mở)
  */
-export function filteredItems({ includeBanned = false, mode = state.mode } = {}) {
-  const f = state.filters[mode];
-  return allItems(mode).filter((item) => matches(item, f, includeBanned, mode));
+export function filteredItems({ includeBanned = false, mode = state.mode, near } = {}) {
+  const f = near ? { ...state.filters[mode], near } : state.filters[mode];
+  return allItems(mode, f.near ?? state.filters.di.near).filter((item) => matches(item, f, includeBanned, mode));
 }

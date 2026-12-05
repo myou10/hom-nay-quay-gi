@@ -10,14 +10,14 @@
 //
 // Đường dẫn import() phải có cùng số ?v=... với các import tĩnh: tools/set-version.mjs đổi cả hai.
 
-import { FOODS } from "../data/foods.js?v=202612042252";
+import { FOODS } from "../data/foods.js?v=202612051625";
 
 const LOADERS = {
-  places: () => import("../data/places.js?v=202612042252").then((m) => m.PLACES),
-  activities: () => import("../data/activities.js?v=202612042252").then((m) => m.ACTIVITIES),
-  venues: () => import("../data/venues.js?v=202612042252").then((m) => m.VENUES),
-  famous: () => import("../data/famous.js?v=202612042252"),
-  osm: () => import("../utils/osm.js?v=202612042252"),
+  places: () => import("../data/places.js?v=202612051625").then((m) => m.PLACES),
+  activities: () => import("../data/activities.js?v=202612051625").then((m) => m.ACTIVITIES),
+  venues: () => import("../data/venues.js?v=202612051625").then((m) => m.VENUES),
+  famous: () => import("../data/famous.js?v=202612051625"),
+  osm: () => import("../utils/osm.js?v=202612051625"),
 };
 
 /** Dữ liệu đã nạp (null = chưa nạp). famous / osm là cả module. */
