@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Biểu tượng web: vòng quay pastel 4 màu, viền tím mận, kim chỉ ở đỉnh (cùng màu với vòng quay trong trang) -->
-  <rect width="512" height="512" rx="112" fill="#fff6ec"/>
-  <circle cx="256" cy="276" r="196" fill="#6e3a52"/>
-  <g stroke="#6e3a52" stroke-width="10" stroke-linejoin="round">
-    <path d="M256 276 L256 100 A176 176 0 0 1 432 276 Z" fill="#ffd3dc"/>
-    <path d="M256 276 L432 276 A176 176 0 0 1 256 452 Z" fill="#cfe0fb"/>
-    <path d="M256 276 L256 452 A176 176 0 0 1 80 276 Z" fill="#ffe0cc"/>
-    <path d="M256 276 L80 276 A176 176 0 0 1 256 100 Z" fill="#d5ecc2"/>
+  <!-- Biểu tượng web: nền tím mận phủ kín (rõ trên thanh tab sáng lẫn tối), vòng quay pastel 4 màu
+       chiếm gần hết khung, kim vàng to ở đỉnh. Chi tiết to, ít nét để vẫn rõ ở cỡ 16px. -->
+  <rect width="512" height="512" rx="116" fill="#6e3a52"/>
+  <circle cx="256" cy="284" r="214" fill="#fff6ec"/>
+  <g stroke="#6e3a52" stroke-width="18" stroke-linejoin="round">
+    <path d="M256 284 L256 88 A196 196 0 0 1 452 284 Z" fill="#ffc2d0"/>
+    <path d="M256 284 L452 284 A196 196 0 0 1 256 480 Z" fill="#bcd5fa"/>
+    <path d="M256 284 L256 480 A196 196 0 0 1 60 284 Z" fill="#ffd6b8"/>
+    <path d="M256 284 L60 284 A196 196 0 0 1 256 88 Z" fill="#c8e6b0"/>
   </g>
-  <circle cx="256" cy="276" r="46" fill="#f29bb2" stroke="#6e3a52" stroke-width="12"/>
-  <path d="M256 150 L214 58 A48 48 0 1 1 298 58 Z" fill="#6e3a52"/>
-  <circle cx="256" cy="52" r="17" fill="#ffd966"/>
+  <circle cx="256" cy="284" r="58" fill="#f28aa6" stroke="#6e3a52" stroke-width="18"/>
+  <circle cx="236" cy="264" r="13" fill="#fff6ec" opacity=".85"/>
+  <path d="M256 176 L176 34 Q256 4 336 34 Z" fill="#ffd966" stroke="#6e3a52" stroke-width="18" stroke-linejoin="round"/>
 </svg>
