@@ -1,15 +1,15 @@
 // Cột kết quả: hiện món/chỗ/hoạt động trúng, gợi ý, chỗ gần đó và các nút Thích, Loại, Sao chép.
 
-import { $, esc } from "../utils/dom.js?v=202612051625";
-import { state, persist, currentFilters } from "../core/state.js?v=202612051625";
-import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612051625";
-import { TEXTS } from "../data/texts.js?v=202612051625";
-import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js?v=202612051625";
-import { data, need, has, RESULT_DATA } from "../core/data.js?v=202612051625";
-import { requestLocation, savedLocation, locationError } from "../utils/location.js?v=202612051625";
-import { distanceKm, formatKm } from "../utils/geo.js?v=202612051625";
-import { toast } from "./toast.js?v=202612051625";
-import { saveTicketImage } from "./ticketImage.js?v=202612051625";
+import { $, esc } from "../utils/dom.js?v=202612051643";
+import { state, persist, currentFilters } from "../core/state.js?v=202612051643";
+import { CITY, nearestCity, specialLabel, whereLabel, ACT_CAT, WHO } from "../data/labels.js?v=202612051643";
+import { TEXTS } from "../data/texts.js?v=202612051643";
+import { mapsUrl, nearbyUrl, placeUrl, famousUrl, topRatedUrl } from "../utils/maps.js?v=202612051643";
+import { data, need, has, RESULT_DATA } from "../core/data.js?v=202612051643";
+import { requestLocation, savedLocation, locationError } from "../utils/location.js?v=202612051643";
+import { distanceKm, formatKm } from "../utils/geo.js?v=202612051643";
+import { toast } from "./toast.js?v=202612051643";
+import { saveTicketImage } from "./ticketImage.js?v=202612051643";
 
 // famous.js, places.js, venues.js, osm.js nạp theo nhu cầu (core/data.js). showResult chờ nạp xong
 // các phần cần cho tab đang mở (RESULT_DATA) rồi mới vẽ, nên các hàm vẽ bên dưới dùng `data.*` thoải mái.

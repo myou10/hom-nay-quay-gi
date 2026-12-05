@@ -5,7 +5,7 @@
 // Trình duyệt chỉ cho phát tiếng sau khi người dùng bấm / chạm, nên bộ phát âm thanh chỉ được tạo
 // ở cú bấm đầu tiên (unlock), không tạo lúc mở trang.
 
-import { load, save } from "../core/storage.js?v=202612051625";
+import { load, save } from "../core/storage.js?v=202612051643";
 
 let on = load("sound", true) !== false;
 let ctx = null;
