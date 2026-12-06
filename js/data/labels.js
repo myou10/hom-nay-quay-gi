@@ -141,12 +141,111 @@ const MERGED_INTO = {
   "Tiền Giang": "Đồng Tháp", "Bạc Liêu": "Cà Mau", "Kiên Giang": "An Giang",
 };
 
+/**
+ * 63 tỉnh thành CŨ (trước sáp nhập 2025): toạ độ gần đúng của tỉnh lỵ [vĩ độ, kinh độ].
+ * Dùng để đoán vị trí người dùng thuộc tỉnh nào: tỉnh lỵ gần nhất. Tỉnh cũ → tỉnh mới xem MERGED_INTO.
+ */
+const OLD_PROVINCE = {
+  // Miền Bắc
+  "Hà Nội": [21.0285, 105.8542], "Hải Phòng": [20.8449, 106.6881], "Quảng Ninh": [20.9545, 107.0635],
+  "Bắc Giang": [21.2731, 106.1946], "Bắc Ninh": [21.1861, 106.0763], "Hải Dương": [20.9373, 106.3146],
+  "Hưng Yên": [20.6464, 106.0511], "Thái Bình": [20.4463, 106.3366], "Nam Định": [20.42, 106.1683],
+  "Hà Nam": [20.5411, 105.9139], "Ninh Bình": [20.2506, 105.9745], "Vĩnh Phúc": [21.3089, 105.6049],
+  "Phú Thọ": [21.3227, 105.4019], "Hòa Bình": [20.8171, 105.3376], "Thái Nguyên": [21.5942, 105.8482],
+  "Bắc Kạn": [22.147, 105.8348], "Tuyên Quang": [21.8236, 105.2142], "Hà Giang": [22.8233, 104.9836],
+  "Cao Bằng": [22.6657, 106.2577], "Lạng Sơn": [21.8537, 106.7615], "Lào Cai": [22.4856, 103.9707],
+  "Yên Bái": [21.7229, 104.9113], "Sơn La": [21.3256, 103.9188], "Điện Biên": [21.386, 103.023],
+  "Lai Châu": [22.3964, 103.4582],
+  // Miền Trung và Tây Nguyên
+  "Thanh Hóa": [19.8067, 105.7852], "Nghệ An": [18.6796, 105.6813], "Hà Tĩnh": [18.3428, 105.9057],
+  "Quảng Bình": [17.4689, 106.6223], "Quảng Trị": [16.8163, 107.1003], "Huế": [16.4637, 107.5909],
+  "Đà Nẵng": [16.0678, 108.2208], "Quảng Nam": [15.5736, 108.474], "Quảng Ngãi": [15.1205, 108.7923],
+  "Bình Định": [13.7765, 109.2237], "Phú Yên": [13.0955, 109.3209], "Khánh Hòa": [12.2388, 109.1967],
+  "Ninh Thuận": [11.5675, 108.9886], "Bình Thuận": [10.9289, 108.1021], "Kon Tum": [14.3497, 108.0005],
+  "Gia Lai": [13.9833, 108.0], "Đắk Lắk": [12.6667, 108.0378], "Đắk Nông": [12.0045, 107.6907],
+  "Lâm Đồng": [11.9404, 108.4583],
+  // Miền Nam
+  "TP.HCM": [10.7769, 106.7009], "Bình Dương": [10.9804, 106.6519], "Đồng Nai": [10.9574, 106.8427],
+  "Bà Rịa - Vũng Tàu": [10.4963, 107.1684], "Bình Phước": [11.5349, 106.8832], "Tây Ninh": [11.3101, 106.0983],
+  "Long An": [10.5359, 106.4137], "Tiền Giang": [10.36, 106.36], "Bến Tre": [10.2434, 106.3756],
+  "Vĩnh Long": [10.2537, 105.9722], "Trà Vinh": [9.9347, 106.3453], "Đồng Tháp": [10.4602, 105.6329],
+  "An Giang": [10.3864, 105.4352], "Kiên Giang": [10.0125, 105.0809], "Cần Thơ": [10.0341, 105.788],
+  "Hậu Giang": [9.7845, 105.4701], "Sóc Trăng": [9.6025, 105.9739], "Bạc Liêu": [9.2941, 105.7278],
+  "Cà Mau": [9.1769, 105.1524],
+};
+
+/** 34 tỉnh thành MỚI (sau 01/7/2025) chia theo 3 miền */
+const REGION_OF = {};
+for (const [region, list] of Object.entries({
+  bac: ["Hà Nội", "Hải Phòng", "Quảng Ninh", "Bắc Ninh", "Hưng Yên", "Ninh Bình", "Phú Thọ", "Thái Nguyên",
+    "Tuyên Quang", "Cao Bằng", "Lạng Sơn", "Lào Cai", "Sơn La", "Điện Biên", "Lai Châu"],
+  trung: ["Thanh Hóa", "Nghệ An", "Hà Tĩnh", "Quảng Trị", "Huế", "Đà Nẵng", "Quảng Ngãi", "Gia Lai",
+    "Đắk Lắk", "Khánh Hòa", "Lâm Đồng"],
+  nam: ["TP.HCM", "Đồng Nai", "Tây Ninh", "Đồng Tháp", "Vĩnh Long", "An Giang", "Cần Thơ", "Cà Mau"],
+})) for (const p of list) REGION_OF[p] = region;
+
+/** Nhãn đặc sản chỉ một vùng (không phải một tỉnh) → miền chứa nó + các tỉnh CŨ thuộc vùng */
+const AREA_LABEL = {
+  "Miền Nam": { region: "nam", olds: null },
+  "Miền Tây": { region: "nam", olds: ["Long An", "Tiền Giang", "Bến Tre", "Vĩnh Long", "Trà Vinh", "Đồng Tháp",
+    "An Giang", "Kiên Giang", "Cần Thơ", "Hậu Giang", "Sóc Trăng", "Bạc Liêu", "Cà Mau"] },
+  "Tây Nguyên": { region: "trung", olds: ["Kon Tum", "Gia Lai", "Đắk Lắk", "Đắk Nông", "Lâm Đồng"] },
+  "Tây Bắc": { region: "bac", olds: ["Lào Cai", "Yên Bái", "Sơn La", "Điện Biên", "Lai Châu", "Hòa Bình"] },
+};
+
 /** Thành phố / thị xã hay gặp trong tên đặc sản → tỉnh (cũ) chứa nó */
 const PLACE_PROVINCE = {
   "Nha Trang": "Khánh Hòa", "Đà Lạt": "Lâm Đồng", "Hội An": "Quảng Nam", "Vũng Tàu": "Bà Rịa - Vũng Tàu",
   "Quy Nhơn": "Bình Định", "Phan Thiết": "Bình Thuận", "Buôn Ma Thuột": "Đắk Lắk", "Mỹ Tho": "Tiền Giang",
   "Long Xuyên": "An Giang", "Phú Quốc": "Kiên Giang", "Hạ Long": "Quảng Ninh", "Sa Pa": "Lào Cai",
 };
+/** Nhãn đặc sản là tên khác của cả tỉnh (không cần ghi chú khi hiện) */
+const ALIAS_PROVINCE = { "Sài Gòn": "TP.HCM" };
+
+/** Tỉnh cũ → tỉnh mới (34 tỉnh) */
+const newProvince = (old) => MERGED_INTO[old] || old;
+
+/** Nhãn đặc sản → { old, now, region }; nhãn vùng (Miền Tây…) thì old/now rỗng. Không rõ thì null. */
+function specialPlace(special) {
+  const area = AREA_LABEL[special];
+  if (area) return { old: "", now: "", region: area.region, area };
+  const old = ALIAS_PROVINCE[special] || PLACE_PROVINCE[special] || special;
+  if (!OLD_PROVINCE[old]) return null;
+  const now = newProvince(old);
+  return { old, now, region: REGION_OF[now] };
+}
+
+/**
+ * Vị trí {lat, lng} thuộc tỉnh nào: tỉnh lỵ cũ gần nhất → { old, now, region }.
+ * Gần đúng: chỗ giáp ranh hai tỉnh có thể bị tính sang tỉnh bên cạnh.
+ */
+export function provinceAt({ lat, lng }) {
+  let old = "", bestKm = Infinity;
+  for (const [name, [plat, plng]] of Object.entries(OLD_PROVINCE)) {
+    const km = Math.hypot((plat - lat) * 111, (plng - lng) * 111 * Math.cos((lat * Math.PI) / 180));
+    if (km < bestKm) { old = name; bestKm = km; }
+  }
+  const now = newProvince(old);
+  return { old, now, region: REGION_OF[now] };
+}
+
+/** Mức "gần" của một món đặc sản so với tỉnh người dùng (kết quả provinceAt) */
+export const SPECIAL_TIER = { province: 3, area: 2, region: 1, other: 0 };
+
+/**
+ * Món đặc sản này "gần" người dùng tới đâu:
+ *  province – đặc sản chính tỉnh (34 tỉnh mới) của người dùng, vd Biên Hòa → Đồng Nai, cả Bình Phước cũ
+ *  area     – đặc sản vùng chứa tỉnh đó, vd ở Cần Thơ thì "Miền Tây"
+ *  region   – đặc sản tỉnh khác cùng miền (Bắc / Trung / Nam)
+ *  other    – miền khác (chip "🗺️ Đặc sản vùng khác"); nhãn lạ cũng tính là miền khác
+ */
+export function specialTier(special, home) {
+  const p = specialPlace(special);
+  if (!p) return "other";
+  if (p.now && p.now === home.now) return "province";
+  if (p.area?.olds?.includes(home.old)) return "area";
+  return p.region === home.region ? "region" : "other";
+}
 
 /**
  * Nhãn đặc sản ghi rõ tỉnh cũ / tỉnh mới sau sáp nhập 2025, ví dụ:
@@ -154,47 +253,6 @@ const PLACE_PROVINCE = {
  *  "Hội An"   → "Hội An (Quảng Nam cũ, nay thuộc Đà Nẵng)"
  *  "Nha Trang"→ "Nha Trang (Khánh Hòa)" · "Hà Nội", "Miền Tây" → giữ nguyên
  */
-/**
- * Vùng của từng nhãn đặc sản (trường special trong foods.js): các vòng [vĩ độ, kinh độ, bán kính km].
- * Dùng cho chip "⭐ Đặc sản quanh bạn" / "🗺️ Đặc sản vùng khác". Vùng rộng (Miền Tây, Tây Nguyên…) dùng vòng lớn.
- */
-export const SPECIAL_AREA = {
-  "Sài Gòn": [[10.7769, 106.7009, 60]], "Hà Nội": [[21.0285, 105.8542, 50]], "Huế": [[16.4637, 107.5909, 50]],
-  "Miền Tây": [[10.03, 105.78, 150]], "Miền Nam": [[10.8, 106.7, 120], [10.03, 105.78, 150]],
-  "Đà Lạt": [[11.9404, 108.4583, 40]], "Quảng Nam": [[15.57, 108.47, 70]], "Hải Phòng": [[20.8449, 106.6881, 40]],
-  "Phú Yên": [[13.0955, 109.3209, 50]], "Hội An": [[15.8801, 108.338, 20]], "Đà Nẵng": [[16.0678, 108.2208, 30]],
-  "Nha Trang": [[12.2388, 109.1967, 40]], "Quy Nhơn": [[13.7765, 109.2237, 50]],
-  "Tây Nguyên": [[13.98, 108.0, 120], [12.67, 108.04, 120]], "Kon Tum": [[14.35, 108.0, 40]],
-  "Sóc Trăng": [[9.6025, 105.9739, 40]], "Tiền Giang": [[10.36, 106.36, 40]], "Tây Ninh": [[11.31, 106.1, 50]],
-  "Cần Thơ": [[10.0341, 105.788, 40]], "Lạng Sơn": [[21.8537, 106.7615, 50]], "Quảng Ninh": [[21.0, 107.2, 70]],
-  "Ninh Bình": [[20.2506, 105.9745, 40]], "Lào Cai": [[22.48, 103.97, 60]], "Hà Giang": [[22.8233, 104.9836, 70]],
-  "Thanh Hóa": [[19.8067, 105.7852, 60]], "Nam Định": [[20.43, 106.17, 40]], "Hà Nam": [[20.54, 105.91, 30]],
-  "Tây Bắc": [[21.33, 103.9, 150]], "Nghệ An": [[18.6796, 105.6813, 80]], "Quảng Trị": [[16.75, 107.19, 50]],
-  "Quảng Ngãi": [[15.1205, 108.7923, 50]], "Phan Thiết": [[10.9289, 108.1021, 50]], "Gia Lai": [[13.98, 108.0, 70]],
-  "Đắk Lắk": [[12.6667, 108.0378, 70]], "Vũng Tàu": [[10.346, 107.0843, 30]], "Bình Dương": [[11.0, 106.65, 30]],
-  "An Giang": [[10.39, 105.43, 60]], "Bạc Liêu": [[9.29, 105.72, 40]], "Đồng Tháp": [[10.4, 105.65, 50]],
-};
-
-const roughKm = (lat, lng, c) => Math.hypot((c[0] - lat) * 111, (c[1] - lng) * 111 * Math.cos((lat * Math.PI) / 180));
-
-/**
- * Các nhãn đặc sản "của khu vực" quanh toạ độ {lat, lng}: vùng có vòng chứa toạ độ đó.
- * Không vùng nào chứa (vd ở Bình Phước) thì lấy vùng gần nhất, để danh sách không bao giờ trống.
- */
-export function specialsNear({ lat, lng }) {
-  const out = new Set();
-  let best = null, bestGap = Infinity;
-  for (const [name, circles] of Object.entries(SPECIAL_AREA)) {
-    for (const c of circles) {
-      const gap = roughKm(lat, lng, c) - c[2];
-      if (gap <= 0) out.add(name);
-      if (gap < bestGap) { best = name; bestGap = gap; }
-    }
-  }
-  if (!out.size && best) out.add(best);
-  return out;
-}
-
 export function specialLabel(special) {
   if (!special) return "";
   const province = PLACE_PROVINCE[special];

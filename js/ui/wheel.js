@@ -1,10 +1,10 @@
 // Vòng quay kiểu đĩa than: vẽ các ô bằng SVG và xử lý hiệu ứng quay.
 
-import { $, esc } from "../utils/dom.js?v=202612060045";
-import { state } from "../core/state.js?v=202612060045";
-import { filteredItems } from "../core/catalog.js?v=202612060045";
-import { pickOne, pickMany } from "../core/picker.js?v=202612060045";
-import { tabReady } from "../core/data.js?v=202612060045";
+import { $, esc } from "../utils/dom.js?v=202612062057";
+import { state } from "../core/state.js?v=202612062057";
+import { filteredItems, localTier } from "../core/catalog.js?v=202612062057";
+import { pickOne, pickMany } from "../core/picker.js?v=202612062057";
+import { tabReady } from "../core/data.js?v=202612062057";
 
 const MAX_SLOTS = 10;            // số ô tối đa trên vòng quay
 const CENTER = 200;              // tâm vòng quay trong viewBox 400x400
@@ -144,16 +144,27 @@ export function buildWheel({ fresh = false } = {}) {
   const items = filteredItems();
   poolSize = items.length;
   const n = Math.min(MAX_SLOTS, items.length);
-  if (fresh && items.length > MAX_SLOTS) {
+  // "⭐ Đặc sản quanh bạn": đặc sản chính tỉnh người dùng luôn có mặt trên đĩa (tối đa nửa đĩa),
+  // phần còn lại là đặc sản cùng miền. Chỉ dựa vào trọng số thì có lúc đĩa không có món nào của tỉnh mình.
+  const f = state.filters.an;
+  const pinned = state.mode === "an" && f.special === "local" && f.near !== "far"
+    ? pickMany(items.filter((x) => localTier(x) === "province"), Math.ceil(n / 2)) : [];
+  const pinnedNames = new Set(pinned.map((x) => x.name));
+  const rest = items.filter((x) => !pinnedNames.has(x.name));
+  const m = n - pinned.length;
+  let others;
+  if (fresh && rest.length > m) {
     const old = new Set(state.slots.map((x) => x.name));
-    const fresher = pickMany(items.filter((x) => !old.has(x.name)), n);
+    const fresher = pickMany(rest.filter((x) => !old.has(x.name)), m);
     // Không đủ mục mới thì lấy thêm vài mục cũ cho đủ ô
-    state.slots = fresher.length < n
-      ? [...fresher, ...pickMany(items.filter((x) => old.has(x.name)), n - fresher.length)]
+    others = fresher.length < m
+      ? [...fresher, ...pickMany(rest.filter((x) => old.has(x.name)), m - fresher.length)]
       : fresher;
   } else {
-    state.slots = pickMany(items, n);
+    others = pickMany(rest, m);
   }
+  // Trộn để các món ghim không nằm liền một cụm
+  state.slots = [...pinned, ...others].map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
   const g = $("w");
   resetRotation(g);
 

@@ -1,11 +1,11 @@
 // Gộp dữ liệu có sẵn + mục người dùng tự thêm, và lọc theo bộ lọc đang chọn.
 
-import { baseItems } from "./data.js?v=202612060045";
-import { state } from "./state.js?v=202612060045";
-import { NEAR_KM, XA_KM, specialsNear } from "../data/labels.js?v=202612060045";
-import { savedLocation } from "../utils/location.js?v=202612060045";
-import { distanceKm } from "../utils/geo.js?v=202612060045";
-import { nearSightItems } from "./nearSights.js?v=202612060045";
+import { baseItems } from "./data.js?v=202612062057";
+import { state } from "./state.js?v=202612062057";
+import { NEAR_KM, XA_KM, provinceAt, specialTier } from "../data/labels.js?v=202612062057";
+import { savedLocation } from "../utils/location.js?v=202612062057";
+import { distanceKm } from "../utils/geo.js?v=202612062057";
+import { nearSightItems } from "./nearSights.js?v=202612062057";
 
 /**
  * Khoảng cách (km) từ người dùng tới một địa điểm. Địa điểm chung chung không có toạ độ
@@ -56,14 +56,23 @@ export function findItem(name, mode = state.mode) {
   return null;
 }
 
-/** Nhãn đặc sản của khu vực quanh vị trí người dùng (Set), hoặc null nếu chưa có vị trí. Lưu tạm theo toạ độ. */
-let specialCache = { key: "", set: null };
-function localSpecials() {
+/** Tỉnh / miền của vị trí người dùng ({ old, now, region }, xem provinceAt), hoặc null nếu chưa có vị trí. Lưu tạm theo toạ độ. */
+let homeCache = { key: "", home: null };
+function homeProvince() {
   const me = savedLocation();
   if (!me) return null;
   const key = `${me.lat},${me.lng}`;
-  if (specialCache.key !== key) specialCache = { key, set: specialsNear(me) };
-  return specialCache.set;
+  if (homeCache.key !== key) homeCache = { key, home: provinceAt(me) };
+  return homeCache.home;
+}
+
+/**
+ * Món đặc sản gần người dùng tới đâu: "province" (đặc sản tỉnh mình) | "area" (vùng, vd Miền Tây)
+ * | "region" (tỉnh khác cùng miền) | "other" (miền khác). Không phải đặc sản hoặc chưa có vị trí: null.
+ */
+export function localTier(item) {
+  const home = item.special ? homeProvince() : null;
+  return home ? specialTier(item.special, home) : null;
 }
 
 /** Một lựa chọn có hợp bộ lọc hiện tại không. */
@@ -80,11 +89,13 @@ function matches(item, f, includeBanned, mode) {
     // Chưa có vị trí, hoặc Khu vực đang là "🎲 Khác" (không theo vị trí), thì lấy mọi món đặc sản.
     if (f.special) {
       if (!item.special) return false;
-      const near = f.near === "far" ? null : localSpecials();
-      if (near && f.special === "local" && !near.has(item.special)) return false;
-      if (near && f.special === "other" && near.has(item.special)) return false;
-      // Mỗi vùng chỉ có vài món đặc sản: lọc thêm theo bữa dễ làm vòng quay trống, nên bỏ qua bữa
-      if (near && f.special === "local") return true;
+      // "Quanh bạn" = đặc sản tỉnh mình + vùng + cả miền (Bắc / Trung / Nam); món tỉnh mình ra nhiều hơn (picker.js).
+      // "Vùng khác" = đặc sản các miền còn lại.
+      const tier = f.near === "far" ? null : localTier(item);
+      if (tier && f.special === "local" && tier === "other") return false;
+      if (tier && f.special === "other" && tier !== "other") return false;
+      // Mỗi tỉnh chỉ có vài món đặc sản: lọc thêm theo bữa dễ làm vòng quay trống, nên bỏ qua bữa
+      if (tier && f.special === "local") return true;
     }
     // "c" = Tối: món hợp tối ("c") hoặc khuya ("k") đều được
     if (f.meal === "c") return item.meals.includes("c") || item.meals.includes("k");

@@ -23,7 +23,7 @@
 //
 // Địa điểm ở các tỉnh thành khác nằm ở placesMore.js, được gộp vào PLACES ở cuối file này.
 
-import { PLACES_MORE } from "./placesMore.js?v=202612060045";
+import { PLACES_MORE } from "./placesMore.js?v=202612062057";
 
 const BASE_PLACES = [
   // ----- Trung tâm, văn hoá -----
@@ -95,7 +95,7 @@ const BASE_PLACES = [
     todo: ["Đọc sách tại chỗ", "Mang laptop làm việc", "Ra công viên gần đó lúc nghỉ"] },
   { name: "Trung tâm thương mại", anywhere: true, img: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Ho_Chi_Minh_City%2C_Vincom_Center%2C_2020-01_CN-01.jpg/960px-Ho_Chi_Minh_City%2C_Vincom_Center%2C_2020-01_CN-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "page": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_City%2C_Vincom_Center%2C_2020-01_CN-01.jpg", "credit": "Steffen Schmitz (more photos) · CC BY-SA 4.0"}, ticket: "Vào cửa miễn phí", types: ["chill"], price: 2, indoor: true, desc: "Mát, đủ ăn uống, xem phim. Hợp trời mưa.",
     todo: ["Xem phim, ăn uống", "Chơi khu trò chơi", "Đi dạo cho mát khi trời nắng"] },
-  { name: "Rạp chiếu phim", anywhere: true, img: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Strood_510_seat_Queens_Cinema_auditorium_and_proscenium_arch_5708.jpg/960px-Strood_510_seat_Queens_Cinema_auditorium_and_proscenium_arch_5708.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "page": "https://commons.wikimedia.org/wiki/File:Strood_510_seat_Queens_Cinema_auditorium_and_proscenium_arch_5708.jpg", "credit": "ClemRutter · CC BY-SA 4.0"}, ticket: "Vé phim thường 60.000–150.000đ tuỳ rạp, suất", types: ["chill", "dem"], price: 2, indoor: true, desc: "Chọn suất gần nhất, tiện cho trời mưa.",
+  { name: "Rạp chiếu phim", anywhere: true, img: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Lichtburg-Essen-Kinosaal-2025.jpg/960px-Lichtburg-Essen-Kinosaal-2025.jpg", "page": "https://commons.wikimedia.org/wiki/File:Lichtburg-Essen-Kinosaal-2025.jpg", "credit": "Tuxyso · CC BY-SA 4.0"}, ticket: "Vé phim thường 60.000–150.000đ tuỳ rạp, suất", types: ["chill", "dem"], price: 2, indoor: true, desc: "Chọn suất gần nhất, tiện cho trời mưa.",
     todo: ["Chọn suất chiếu gần nhất", "Mua combo bắp nước", "Bàn luận phim sau khi xem"] },
 
   // ----- Đi xa trong ngày -----
