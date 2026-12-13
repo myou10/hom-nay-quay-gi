@@ -7,6 +7,8 @@ Web: https://myou10.github.io/hom-nay-quay-gi/
 
 ## Cấu trúc thư mục
 
+Sơ đồ kiến trúc 2 cấp (hệ thống nói chuyện với ai, các khối bên trong nối nhau thế nào): `docs/ARCHITECTURE.md`.
+
 Trang chạy hoàn toàn trên trình duyệt, không có server. Thứ gần với "backend" nhất là
 thư mục `js/data` (dữ liệu) và `js/core` (logic xử lý), tách riêng khỏi phần giao diện `js/ui`.
 
