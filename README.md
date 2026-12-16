@@ -9,6 +9,8 @@ Web:
 
 Cả hai lấy code từ nhánh `main`: mỗi lần push lên `main` là cả hai tự cập nhật (Vercel vài giây, GitHub Pages vài phút).
 
+Google: đã đăng ký Google Search Console cho bản Vercel (địa chỉ chính, xem thẻ canonical trong `index.html`), đã nộp `sitemap.xml`. **Không xóa** `googleae90804a041f3839.html` – đó là file xác minh, xóa đi là mất quyền quản lý trong Search Console. Thêm trang mới thì cập nhật `sitemap.xml`.
+
 ## Cấu trúc thư mục
 
 Sơ đồ kiến trúc 2 cấp (hệ thống nói chuyện với ai, các khối bên trong nối nhau thế nào): `docs/ARCHITECTURE.md`.
