@@ -3,7 +3,11 @@
 Vòng quay giúp chọn món ăn, chỗ đi chơi hoặc việc để làm ở TP.HCM và các thành phố lớn (Hà Nội, Đà Nẵng, Huế, Hải Phòng, Cần Thơ, Nha Trang, Đà Lạt).
 Ba tab: **Ăn gì** (món ăn), **Đi đâu** (địa điểm, kèm gợi ý làm gì ở đó), **Làm gì** (hoạt động không cần địa điểm cụ thể).
 
-Web: https://myou10.github.io/hom-nay-quay-gi/
+Web:
+- https://hom-nay-quay-gi.vercel.app (Vercel)
+- https://myou10.github.io/hom-nay-quay-gi/ (GitHub Pages)
+
+Cả hai lấy code từ nhánh `main`: mỗi lần push lên `main` là cả hai tự cập nhật (Vercel vài giây, GitHub Pages vài phút).
 
 ## Cấu trúc thư mục
 
