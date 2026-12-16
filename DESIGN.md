@@ -36,6 +36,9 @@ Nguồn sự thật là `styles/theme.css` (biến trong `:root`). File này mô
 
 **Màu nhấn (nút chính, viền focus):** `--accent` #f29bb2 (hồng má), `--accent-dark` #c9657f, chữ trên nút `--on-accent` #4f2f42 (tím mận, không dùng chữ trắng trên hồng).
 
+## Biểu tượng web
+- `icon.svg` + `icon-192.png` / `icon-512.png`: vòng quay 4 màu pastel (hồng, xanh baby, đào, xanh cỏ), tâm hồng #f28aa6, kim vàng #ffd966 ở đỉnh, vành tím mận #6e3a52 dày, nền trong suốt (không khung vuông) để to và rõ ở 16px. Đổi icon thì tăng `?v=` ở 2 thẻ link trong `index.html`.
+
 ## Chữ
 - **Be Vietnam Pro** (400–800, Google Fonts): chữ chính, 16px, dòng 1.55. Tiêu đề h1 800, `clamp(30px, 4.6vw, 44px)`. Nút, tab thường 700.
 - **VT323** (`--pixel`): chữ pixel cho tên cửa sổ (30px), thanh địa chỉ, nút cửa sổ. Phải là font có dấu tiếng Việt (Pixelify Sans không có).
