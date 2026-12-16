@@ -11,15 +11,15 @@
 //
 // Đường dẫn import() phải có cùng số ?v=... với các import tĩnh: tools/set-version.mjs đổi cả hai.
 
-import { FOODS } from "../data/foods.js?v=202612062057";
+import { FOODS } from "../data/foods.js?v=202612162154";
 
 const LOADERS = {
-  places: () => import("../data/places.js?v=202612062057").then((m) => m.PLACES),
-  activities: () => import("../data/activities.js?v=202612062057").then((m) => m.ACTIVITIES),
-  venues: () => import("../data/venues.js?v=202612062057").then((m) => m.VENUES),
-  famous: () => import("../data/famous.js?v=202612062057"),
-  osm: () => import("../utils/osm.js?v=202612062057"),
-  sightsVN: () => import("../data/sightsVN.js?v=202612062057").then((m) => m.SIGHTS_VN),
+  places: () => import("../data/places.js?v=202612162154").then((m) => m.PLACES),
+  activities: () => import("../data/activities.js?v=202612162154").then((m) => m.ACTIVITIES),
+  venues: () => import("../data/venues.js?v=202612162154").then((m) => m.VENUES),
+  famous: () => import("../data/famous.js?v=202612162154"),
+  osm: () => import("../utils/osm.js?v=202612162154"),
+  sightsVN: () => import("../data/sightsVN.js?v=202612162154").then((m) => m.SIGHTS_VN),
 };
 
 /** Dữ liệu đã nạp (null = chưa nạp). famous / osm là cả module. */

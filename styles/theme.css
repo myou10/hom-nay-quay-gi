@@ -20,6 +20,12 @@
   --pink: light-dark(#ffdce3, #4a2f3b);
   --pink-soft: light-dark(#ffedf0, #3c2a33);
   --green: light-dark(#d5ecc2, #2e3d2c);
+  /* Dải tuyết cuối trang mùa tuyết (js/ui/snowGround.js) */
+  --snow: light-dark(#ffffff, #e6e1ee);
+  --snow-shade: light-dark(#e4e9f7, #b9b3c8);
+  --pine: light-dark(#bfe0b0, #5c7a58);
+  --carrot: light-dark(#ffad6b, #e8955a);
+  --twig: light-dark(#a0714f, #b58a68);
   --green-soft: light-dark(#e9f5df, #283325);
   --sky: light-dark(#d6e4fb, #2a3350);
   --peach: light-dark(#ffe3d2, #45302a);

@@ -1,8 +1,8 @@
 // Cách chọn ngẫu nhiên có trọng số: món "thích" ra nhiều hơn,
 // món nóng ra nhiều hơn khi trời mưa, món vừa ra thì ít ra lại.
 
-import { state } from "./state.js?v=202612062057";
-import { localTier } from "./catalog.js?v=202612062057";
+import { state } from "./state.js?v=202612162154";
+import { localTier } from "./catalog.js?v=202612162154";
 
 const FAV_BOOST = 3;        // món đã thích: gấp 3 lần
 const RAIN_BOOST = 3;       // món nóng khi trời mưa: gấp 3 lần

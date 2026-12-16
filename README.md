@@ -54,6 +54,10 @@ js/
     ticketImage.js      Vẽ "Vé chốt kèo" thành ảnh PNG bằng <canvas> (khung Myou - Cam, ghi nguồn ảnh)
     combo.js            "✨ Combo 1 buổi": 1 món ăn + 1 chỗ đi chơi (hoặc 1 hoạt động)
     confetti.js         Giấy màu pastel khi ra kết quả (tắt khi bật "giảm chuyển động")
+    seasonFx.js         Hiệu ứng mùa: tuyết (01/11–31/12) / hoa mai đào (01/01 → hết Mùng 5 Tết âm) / pháo hoa (Mùng 1 Tết dương + âm);
+                        bảng ngày Tết âm lịch VN trong file (hết năm 2036 thì thêm). Xem thử ngày khác: ?fxdate=2027-02-06
+    seasonGround.js     Cuối trang theo mùa: dải tuyết + cây thông + người tuyết / bãi cỏ + cây mai, cây đào
+    blossomTree.js      Vẽ cây mai / cây đào bằng SVG (chung với CorkBoard)
     trio.js             Bốc 3 lựa chọn
     lists.js            Lịch sử theo tab (bấm để xem lại vé), thêm món riêng, trả lại món đã loại
     guide.js            Hướng dẫn sử dụng: chỉ hỏi lần đầu (nhớ ở sgq-guide-seen), nút "?" để xem lại
@@ -104,6 +108,8 @@ tools/
 | Đổi số ô, tốc độ quay | `js/ui/wheel.js` (nhớ sửa cả thời gian `transition` của `#w` trong `styles/components.css`) |
 | Đổi tiếng "tạch" / "ting!" (cao độ, độ to) | `tick`, `ting` trong `js/utils/sound.js` |
 | Đổi màu / số lượng giấy màu khi ra kết quả | `COLORS`, `COUNT` trong `js/ui/confetti.js` |
+| Đổi màu tuyết / hoa / pháo hoa | `palette` ở chỗ gọi `startSeasonFx` trong `js/main.js` |
+| Thêm năm Tết âm lịch (sau 2036) | bảng `TET` trong `js/ui/seasonFx.js` (tính theo lịch VN, UTC+7) |
 | Đổi bố cục ảnh "Vé chốt kèo" | `drawTicket` trong `js/ui/ticketImage.js` |
 | Thêm file dữ liệu lớn mới mà không muốn tải lúc mở trang | thêm vào `LOADERS` trong `js/core/data.js`, gọi `need("tên")` trước khi dùng |
 | Ảnh mới thêm là link gốc Wikimedia (không có `/thumb/`) | chạy `node tools/wikimedia-thumbs.mjs` (xem ghi chú đầu file) |

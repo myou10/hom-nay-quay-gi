@@ -49,7 +49,17 @@ Nguồn sự thật là `styles/theme.css` (biến trong `:root`). File này mô
 
 ## Chuyển động
 - Đổi tab: nội dung hiện dần, trượt lên 8px, 0,3s.
-- Tôn trọng "giảm chuyển động": tắt hiệu ứng trang trí (vân giấy, tim bay, sao xoay).
+- Tôn trọng "giảm chuyển động": tắt hiệu ứng trang trí (vân giấy, tim bay, sao xoay, hiệu ứng mùa).
+
+## Hiệu ứng mùa (`js/ui/seasonFx.js`, `js/ui/snowGround.js`)
+- Tuyết 01/11–31/12: hạt tròn trắng **không viền** + bông tuyết 6 cánh trắng **viền tím mận mờ** `rgba(110,58,82,.55)` như sticker.
+- Cuối trang mùa tuyết: dải đụn tuyết (`--snow`, `--snow-shade`, viền `--outline`), 2 cây thông đội tuyết (`--pine`) bên trái, người tuyết quàng khăn `--accent`, mũi `--carrot` bên phải. Hình tĩnh, có bản sáng/tối.
+- Người tuyết (mùa tuyết) có tay cành củi màu `--twig`, viền `--outline`.
+- Cuối trang mùa hoa: bãi cỏ `--green` / `--green-soft` viền `--outline`, cây mai (trái) + cây đào (phải) thân nâu #9a6b4f, viền `--outline` (`js/ui/blossomTree.js`, chung với CorkBoard).
+- Hoa mai (vàng #ffcf33) + hoa đào (hồng #ff9fbb, cánh khía chữ V) rơi, lật nhẹ: 01/01 → hết Mùng 5 Tết âm lịch. Viền tím mận mờ.
+- Pháo hoa ~8 giây khi mở trang vào Mùng 1 Tết dương (01/01) và Mùng 1 Tết âm lịch, nổ ở phần trên trang; màu đậm: #ff3b5c #ffb000 #ff5fa2 #3f86f0 #2fbf64 #a35cf2.
+- Nút ❄️/🌸 (icon-btn) cạnh nút sáng/tối; tắt thì mờ + gạch chéo, nhớ ở `sgq-season-fx`. Canvas z-index 45.
+- Khổ 561–900px: hàng nút lên trên, 3 tab hàng dưới (trước đã tràn).
 
 ## Nguyên tắc khi sửa
 - Thêm màu mới thì thêm biến vào `:root` với cả bản sáng và tối; không viết mã màu cứng trong `layout.css` / `components.css`.

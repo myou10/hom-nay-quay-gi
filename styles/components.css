@@ -17,7 +17,8 @@
 }
 .win-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; align-self: center; padding-bottom: 12px; }
 .win-tools .icon-btn { width: 42px; height: 42px; border-radius: 12px; font-size: 17px; box-shadow: 0 3px 0 var(--outline); }
-.win-btns { display: flex; gap: 6px; margin-left: 6px; }
+.win-btns { display: flex; gap: 6px; margin-left: 6px; flex-shrink: 0; } /* không bị ép bẹp khi thanh chật (nút ❄️/🌸 mùa lễ thêm 1 nút) */
+.win-tools .icon-btn { flex-shrink: 0; }
 .win-btns button {
   width: 26px; height: 26px; display: grid; place-items: center; padding: 0;
   border: 2.5px solid var(--outline); border-radius: 7px; background: var(--card);
@@ -748,3 +749,46 @@ summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; al
   .combo-row { flex-wrap: wrap; }
   .combo-map { width: 100%; justify-content: center; }
 }
+
+/* Nút bật/tắt hiệu ứng mùa (js/ui/seasonFx.js): đang tắt thì biểu tượng mờ, gạch chéo */
+.fx-btn { position: relative; }
+.fx-btn.is-off .ib-ico { opacity: .45; filter: grayscale(1); }
+.fx-btn.is-off::after { content: ""; position: absolute; left: 22%; right: 22%; top: 50%; height: 2.5px; border-radius: 2px; background: var(--outline); rotate: -45deg; }
+
+/* Máy tính bảng (561–900px): tab + 6 nút + 3 nút cửa sổ không đủ 1 hàng (trước đã tràn ~50px) →
+   giống điện thoại: hàng nút lên trên, canh phải; 3 tab chiếm trọn hàng dưới */
+@media (min-width: 561px) and (max-width: 900px) {
+  .win-bar { flex-wrap: wrap; gap: 0; }
+  .win-tools { order: -1; width: 100%; justify-content: flex-end; padding-bottom: 8px; }
+  .tabs { flex: 1 1 100%; }
+}
+
+/* Dải tuyết cuối trang (js/ui/snowGround.js) – chỉ có trong mùa tuyết.
+   Đụn tuyết co giãn theo bề ngang; cây thông (trái) và người tuyết (phải) giữ tỉ lệ, chân chạm đụn tuyết */
+.snow-ground { position: relative; height: clamp(90px, 10vw, 120px); margin-top: -8px; pointer-events: none; overflow: hidden; }
+.snow-ground .sg-land { position: absolute; left: 0; bottom: 0; width: 100%; height: 55%; }
+.snow-ground .sg-trees { position: absolute; left: max(5vw, 14px); bottom: 26%; height: 62%; }
+.snow-ground .sg-man { position: absolute; right: max(7vw, 18px); bottom: 20%; height: 58%; }
+.snow-ground :is(.sg-back, .sg-front) { stroke: var(--outline); stroke-width: 3; stroke-linejoin: round; }
+.snow-ground .sg-back { fill: var(--snow-shade); }
+.snow-ground .sg-front { fill: var(--snow); }
+.snow-ground .sg-man circle { fill: var(--snow); stroke: var(--outline); stroke-width: 3; }
+.snow-ground .sg-man .sg-eye { fill: var(--outline); stroke: none; }
+/* Tay cành củi: lớp viền dày bên dưới + lớp nâu mảnh bên trên (kiểu sticker) */
+.snow-ground .sg-man :is(.sg-arm, .sg-arm-edge) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.snow-ground .sg-man .sg-arm-edge { stroke: var(--outline); stroke-width: 5.5; }
+.snow-ground .sg-man .sg-arm { stroke: var(--twig); stroke-width: 2.5; }
+.snow-ground .sg-nose { fill: var(--carrot); stroke: var(--outline); stroke-width: 1.5; }
+.snow-ground .sg-scarf { fill: var(--accent); stroke: var(--outline); stroke-width: 1.5; }
+.snow-ground .sg-pine path { fill: var(--pine); stroke: var(--outline); stroke-width: 2.5; stroke-linejoin: round; }
+.snow-ground .sg-pine .sg-cap { fill: var(--snow); stroke-width: 1.5; }
+.snow-ground .sg-pine rect { fill: var(--soft); stroke: var(--outline); stroke-width: 2; }
+/* Mùa hoa: bãi cỏ + cây mai (trái), cây đào (phải); cây cao hơn nên dải cao hơn */
+.snow-ground.is-blossom { height: clamp(120px, 13vw, 150px); }
+.snow-ground .sg-land { height: clamp(48px, 5vw, 64px); }
+.snow-ground :is(.sg-grass, .sg-grass-back) { stroke: var(--outline); stroke-width: 3; stroke-linejoin: round; }
+.snow-ground .sg-grass-back { fill: var(--green); }
+.snow-ground .sg-grass { fill: var(--green-soft); }
+.snow-ground .sg-tree { position: absolute; bottom: clamp(26px, 3vw, 36px); height: 80%; width: auto; }
+.snow-ground .sg-tree.mai { left: max(5vw, 12px); }
+.snow-ground .sg-tree.dao { right: max(5vw, 12px); }

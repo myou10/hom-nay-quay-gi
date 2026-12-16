@@ -1,12 +1,12 @@
 // Khung "Gần đây đã ra" (riêng từng tab, bấm một mục để xem lại vé) + quản lý danh sách:
 // thêm món/chỗ riêng, trả lại món đã loại, xoá lịch sử.
 
-import { $, esc } from "../utils/dom.js?v=202612062057";
-import { state, persist } from "../core/state.js?v=202612062057";
-import { clearHistory, historyOf } from "../core/history.js?v=202612062057";
-import { addCustomNames, addedMessage, splitLines } from "../core/custom.js?v=202612062057";
-import { TEXTS } from "../data/texts.js?v=202612062057";
-import { toast } from "./toast.js?v=202612062057";
+import { $, esc } from "../utils/dom.js?v=202612162154";
+import { state, persist } from "../core/state.js?v=202612162154";
+import { clearHistory, historyOf } from "../core/history.js?v=202612162154";
+import { addCustomNames, addedMessage, splitLines } from "../core/custom.js?v=202612162154";
+import { TEXTS } from "../data/texts.js?v=202612162154";
+import { toast } from "./toast.js?v=202612162154";
 
 const TAB_NAME = { an: "Ăn gì", di: "Đi đâu", lam: "Làm gì" };
 

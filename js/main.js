@@ -1,32 +1,34 @@
 // Điểm khởi động: nối các phần giao diện lại với nhau.
 // File này chỉ điều phối, không chứa logic chi tiết.
 
-import { $ } from "./utils/dom.js?v=202612062057";
-import { state, currentFilters, persist } from "./core/state.js?v=202612062057";
-import { clearAll } from "./core/storage.js?v=202612062057";
-import { addToHistory, absorbLegacy } from "./core/history.js?v=202612062057";
-import { tabReady, loadTab, preloadAll } from "./core/data.js?v=202612062057";
-import { findItem } from "./core/catalog.js?v=202612062057";
-import { addCustomNames } from "./core/custom.js?v=202612062057";
-import { readSharedList, clearShareHash } from "./core/share.js?v=202612062057";
-import { TEXTS, greeting } from "./data/texts.js?v=202612062057";
-import { setSightsNote, renderFilters, bindFilters } from "./ui/filters.js?v=202612062057";
-import { buildWheel, spin, showWheelMessage, wheelPoolSize, MAX_SLOTS, isSpinning } from "./ui/wheel.js?v=202612062057";
-import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js?v=202612062057";
-import { resetTrio, bindTrio } from "./ui/trio.js?v=202612062057";
-import { renderHistory, renderLists, bindLists } from "./ui/lists.js?v=202612062057";
-import { renderStats } from "./ui/stats.js?v=202612062057";
-import { openList, bindListDialog } from "./ui/listDialog.js?v=202612062057";
-import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged, bindMascotPoke } from "./ui/mascot.js?v=202612062057";
-import { toast, announce } from "./ui/toast.js?v=202612062057";
-import { savedLocation, onLocationChange } from "./utils/location.js?v=202612062057";
-import { bindTheme } from "./ui/theme.js?v=202612062057";
-import { startGuide, openGuide } from "./ui/guide.js?v=202612062057";
-import { spinCombo, bindCombo } from "./ui/combo.js?v=202612062057";
-import { confetti } from "./ui/confetti.js?v=202612062057";
-import { unlock, tick, ting, soundOn, setSound } from "./utils/sound.js?v=202612062057";
-import { bindWinControls } from "./ui/winControls.js?v=202612062057";
-import { loadNearSights, hasNearSights } from "./core/nearSights.js?v=202612062057";
+import { $ } from "./utils/dom.js?v=202612162154";
+import { state, currentFilters, persist } from "./core/state.js?v=202612162154";
+import { clearAll } from "./core/storage.js?v=202612162154";
+import { addToHistory, absorbLegacy } from "./core/history.js?v=202612162154";
+import { tabReady, loadTab, preloadAll } from "./core/data.js?v=202612162154";
+import { findItem } from "./core/catalog.js?v=202612162154";
+import { addCustomNames } from "./core/custom.js?v=202612162154";
+import { readSharedList, clearShareHash } from "./core/share.js?v=202612162154";
+import { TEXTS, greeting } from "./data/texts.js?v=202612162154";
+import { setSightsNote, renderFilters, bindFilters } from "./ui/filters.js?v=202612162154";
+import { buildWheel, spin, showWheelMessage, wheelPoolSize, MAX_SLOTS, isSpinning } from "./ui/wheel.js?v=202612162154";
+import { showResult, showPlaceholder, bindResultActions } from "./ui/result.js?v=202612162154";
+import { resetTrio, bindTrio } from "./ui/trio.js?v=202612162154";
+import { renderHistory, renderLists, bindLists } from "./ui/lists.js?v=202612162154";
+import { renderStats } from "./ui/stats.js?v=202612162154";
+import { openList, bindListDialog } from "./ui/listDialog.js?v=202612162154";
+import { mascotIdle, mascotSpinning, mascotPicked, mascotOptionsChanged, bindMascotPoke } from "./ui/mascot.js?v=202612162154";
+import { toast, announce } from "./ui/toast.js?v=202612162154";
+import { savedLocation, onLocationChange } from "./utils/location.js?v=202612162154";
+import { bindTheme } from "./ui/theme.js?v=202612162154";
+import { startGuide, openGuide } from "./ui/guide.js?v=202612162154";
+import { spinCombo, bindCombo } from "./ui/combo.js?v=202612162154";
+import { confetti } from "./ui/confetti.js?v=202612162154";
+import { unlock, tick, ting, soundOn, setSound } from "./utils/sound.js?v=202612162154";
+import { bindWinControls } from "./ui/winControls.js?v=202612162154";
+import { loadNearSights, hasNearSights } from "./core/nearSights.js?v=202612162154";
+import { startSeasonFx } from "./ui/seasonFx.js?v=202612162154";
+import { addSeasonGround } from "./ui/seasonGround.js?v=202612162154";
 
 /** Danh sách lựa chọn đổi (bộ lọc, thêm/xoá, loại): vẽ lại vòng quay và số liệu. */
 function refreshWheel() {
@@ -311,6 +313,22 @@ $("resetBtn").addEventListener("click", () => {
 });
 
 bindTheme();
+// Hiệu ứng mùa (tuyết / hoa mai đào / pháo hoa) – nút bật/tắt nằm cạnh nút sáng/tối
+startSeasonFx({
+  storageKey: "sgq-season-fx",
+  zIndex: 45, // dưới thông báo (50–60) và giấy màu (70)
+  // Bông tuyết 6 cánh viền tím mận như sticker, hạt tròn trắng không viền; hoa viền mảnh (xem DESIGN.md › Hiệu ứng mùa)
+  palette: {
+    snow: { fill: "#ffffff", crystal: "#ffffff", outline: "rgba(110, 58, 82, 0.55)", dotOutline: false }, // hạt tròn không viền (chủ dự án chọn)
+    blossom: { outline: "rgba(110, 58, 82, 0.4)" },
+    fireworks: ["#ff3b5c", "#ffb000", "#ff5fa2", "#3f86f0", "#2fbf64", "#a35cf2"], // màu đậm để nổi trên nền trời pastel
+  },
+  label: (kind, on) => `${on ? "Tắt" : "Bật"} ${kind === "snow" ? "tuyết rơi" : "hoa mai, hoa đào rơi"}`,
+  buttonClass: "icon-btn fx-btn",
+  buttonHtml: (icon) => `<span class="ib-ico" aria-hidden="true">${icon}</span>`,
+  mountButton: (btn) => $("themeBtn").before(btn),
+});
+addSeasonGround(); // cuối trang: dải tuyết + người tuyết (mùa tuyết) / cỏ + cây mai, cây đào (mùa hoa)
 bindMascotPoke(); // chọc capybara đổi biểu cảm, câu nói
 bindFilters((key) => {
   renderTitle();
