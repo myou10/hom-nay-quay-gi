@@ -1,8 +1,8 @@
 // Ghi lại các kết quả đã ra của từng tab (tối đa 12 cái mỗi tab, mới nhất đứng đầu)
 // và đếm tổng số lần đã chốt.
 
-import { state, persist } from "./state.js?v=202612162154";
-import { baseItems } from "./data.js?v=202612162154";
+import { state, persist } from "./state.js?v=202612172141";
+import { baseItems } from "./data.js?v=202612172141";
 
 const MAX_HISTORY = 12;
 

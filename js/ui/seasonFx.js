@@ -5,10 +5,13 @@
 // Ý tưởng lấy từ các bài "tuyết rơi / hoa mai đào rơi / pháo hoa cho website"; code tự viết, không chép
 // (các đoạn code trong bài không ghi giấy phép).
 //
+// Nhẹ cho điện thoại: chờ trang tải xong mới cho rơi (rồi hiện dần), điện thoại vẽ ở độ nét thấp hơn và ít bông hơn,
+// máy vẽ không kịp thì tự bớt bông.
 // Tự tắt khi máy bật "giảm chuyển động"; người xem bấm nút ❄️/🌸 để tắt / bật (nhớ trong localStorage).
 // Thử ngày khác: thêm ?fxdate=2027-02-06 vào địa chỉ trang.
 //
 // File này giống hệt bản trong CorkBoard (src/ui/seasonFx.js); màu và chỗ đặt nút do nơi gọi truyền vào.
+// Sửa một bên thì chép sang bên kia.
 
 /**
  * Mùng 1 Tết (dương lịch) theo lịch Việt Nam (UTC+7), tính bằng thuật toán âm lịch Hồ Ngọc Đức ngày 16/12/2026.
@@ -24,6 +27,8 @@ const DAY = 864e5;
 /** Hoa rơi tới hết ngày Mùng (1 + TET_LAST_DAY): 4 = hết Mùng 5 (chủ dự án: "hết Tết là hết Mùng 5") */
 const TET_LAST_DAY = 4;
 const FIREWORKS_SECONDS = 8;
+const FADE_IN = 1.2; // giây tuyết / hoa hiện dần lúc bắt đầu
+const SETTLE_MAX = 3; // chờ trang tải tối đa bấy nhiêu giây rồi vẫn cho rơi
 
 /** Hôm nay có hiệu ứng gì: { fall: 'snow' | 'blossom' | null, fireworks: boolean } */
 export function seasonFor(now = new Date()) {
@@ -285,6 +290,12 @@ export function startSeasonFx(opts) {
   let raf = 0;
   let last = 0;
   let time = 0;
+  let ready = false; // chờ trang tải xong mới chạy (lúc mở trang điện thoại đang bận tải ảnh, phông → tuyết giật)
+  let fadeIn = 0; // 0 → 1 trong FADE_IN giây đầu: tuyết hiện dần, không bật ra đột ngột
+  let slow = 0; // thời gian khung hình trung bình (giây), để biết máy có vẽ kịp không
+  let slowFor = 0; // đã chậm liên tục bao lâu
+  let maxFlakes = Infinity; // trần số bông, hạ dần nếu máy yếu
+  let settleTimer = 0;
 
   function readOn() {
     try { return localStorage.getItem(opts.storageKey) !== 'off'; } catch { return true; }
@@ -300,8 +311,11 @@ export function startSeasonFx(opts) {
 
   function targetCount() {
     const area = w * h;
-    const n = kind === 'snow' ? area / 15000 : area / 28000;
-    return Math.round(Math.min(kind === 'snow' ? 75 : 40, Math.max(w < 600 ? 14 : 20, n)));
+    const phone = w < 600;
+    // điện thoại: thưa hơn một chút (~16 bông thay vì ~20) – màn nhỏ nhìn vẫn đủ
+    const n = kind === 'snow' ? area / (phone ? 19000 : 15000) : area / (phone ? 34000 : 28000);
+    const count = Math.round(Math.min(kind === 'snow' ? 75 : 40, Math.max(phone ? 12 : 20, n)));
+    return Math.min(count, maxFlakes);
   }
 
   function newFlake(anywhere) {
@@ -327,7 +341,8 @@ export function startSeasonFx(opts) {
   function resize() {
     w = innerWidth;
     h = innerHeight;
-    dpr = Math.min(2, devicePixelRatio || 1);
+    // điện thoại màn nét (dpr 3) vẽ ở 1.5: bông tuyết nhỏ, mờ nhẹ không thấy khác nhưng đỡ ~3/4 số điểm ảnh phải vẽ
+    dpr = Math.min(w < 600 ? 1.5 : 2, devicePixelRatio || 1);
     cvs.width = Math.round(w * dpr);
     cvs.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -491,9 +506,12 @@ export function startSeasonFx(opts) {
 
   // ---- vòng lặp vẽ ----
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000 || 0);
+    const raw = (now - last) / 1000 || 0;
+    const dt = Math.min(0.05, raw);
     last = now;
     time += dt;
+    fadeIn = Math.min(1, fadeIn + dt / FADE_IN);
+    watchSpeed(raw);
     clearAll();
 
     for (const f of flakes) {
@@ -503,22 +521,33 @@ export function startSeasonFx(opts) {
       if (f.y > h + f.size) Object.assign(f, newFlake(false));
       if (f.x < -f.size) f.x = w + f.size;
       else if (f.x > w + f.size) f.x = -f.size;
-      ctx.save();
-      ctx.globalAlpha = f.alpha;
-      ctx.translate(f.x, f.y);
-      ctx.rotate(f.rot);
-      // cánh hoa lật lật như đang xoay trong gió
-      if (f.s.flip) ctx.scale(1, Math.max(0.25, Math.abs(Math.cos(f.flipPhase + time * f.flipSpeed))));
+      ctx.globalAlpha = f.alpha * fadeIn;
+      // dời + xoay (+ lật cánh hoa như đang xoay trong gió) gộp thành 1 phép biến đổi – nhẹ hơn save/translate/rotate/restore
+      const sy = f.s.flip ? Math.max(0.25, Math.abs(Math.cos(f.flipPhase + time * f.flipSpeed))) : 1;
+      const cos = Math.cos(f.rot) * dpr, sin = Math.sin(f.rot) * dpr;
+      ctx.setTransform(cos, sin, -sin * sy, cos * sy, f.x * dpr, f.y * dpr);
       ctx.drawImage(f.s.img, -f.size / 2, -f.size / 2, f.size, f.size);
-      ctx.restore();
     }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalAlpha = 1;
 
     if (fwLeft > 0 || rockets.length || sparks.length || flashes.length) stepFireworks(dt);
     raf = requestAnimationFrame(frame);
   }
 
+  /** Máy vẽ không kịp (dưới ~40 khung hình/giây suốt 2 giây) → bớt 1/4 số bông, tối thiểu 8. */
+  function watchSpeed(raw) {
+    if (raw <= 0 || raw > 0.25 || fadeIn < 1) return; // bỏ qua lúc mới hiện và khi trang vừa quay lại từ nền
+    slow = slow ? slow * 0.9 + raw * 0.1 : raw;
+    slowFor = slow > 1 / 40 ? slowFor + raw : 0;
+    if (slowFor < 2 || flakes.length <= 8) return;
+    maxFlakes = Math.max(8, Math.round(flakes.length * 0.75));
+    flakes.length = Math.min(flakes.length, maxFlakes);
+    slowFor = 0;
+  }
+
   function play() {
-    if (raf || !on || document.hidden) return;
+    if (raf || !on || !ready || document.hidden) return;
     last = performance.now();
     raf = requestAnimationFrame(frame);
   }
@@ -551,6 +580,8 @@ export function startSeasonFx(opts) {
 
   function stop() {
     pause();
+    clearTimeout(settleTimer);
+    removeEventListener('load', settle);
     removeEventListener('resize', resize);
     document.removeEventListener('visibilitychange', onVisibility);
     reduce.removeEventListener?.('change', onReduce);
@@ -565,7 +596,20 @@ export function startSeasonFx(opts) {
   reduce.addEventListener?.('change', onReduce);
   btn.addEventListener('click', onClick);
   if (season.fireworks && on) { fwLeft = FIREWORKS_SECONDS; nextRocket = 0.6; }
-  play();
+  // Chờ trang tải xong (tối đa SETTLE_MAX giây nếu mạng chậm) rồi thêm một nhịp nghỉ mới bắt đầu rơi
+  function settle() {
+    if (ready) return;
+    clearTimeout(settleTimer);
+    removeEventListener('load', settle);
+    const go = () => { ready = true; play(); };
+    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 800 });
+    else settleTimer = setTimeout(go, 300);
+  }
+  if (document.readyState === 'complete') settle();
+  else {
+    addEventListener('load', settle);
+    settleTimer = setTimeout(settle, SETTLE_MAX * 1000);
+  }
 
   return { stop, refresh: renderButton, button: btn };
 }

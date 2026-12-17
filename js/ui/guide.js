@@ -16,8 +16,8 @@
 // Màn hình hẹp (điện thoại, máy tính bảng): không có lề, nên hiện 2 dòng chỉ dẫn ngay trong trang
 //   (trên hàng tab và trên phần lựa chọn), mỗi dòng có nút "Đã hiểu".
 //
-import { $ } from "../utils/dom.js?v=202612162154";
-import { load, save } from "../core/storage.js?v=202612162154";
+import { $ } from "../utils/dom.js?v=202612172141";
+import { load, save } from "../core/storage.js?v=202612172141";
 
 const markSeen = () => save("guide-seen", true);
 

@@ -4,8 +4,8 @@
 // Hình tĩnh (không chuyển động) nên vẫn hiện khi máy bật "giảm chuyển động" và khi người xem tắt hiệu ứng rơi.
 // Màu lấy từ biến trong styles/theme.css (--snow, --snow-shade, --pine, --green, --outline...).
 
-import { currentSeason } from "./seasonFx.js?v=202612162154";
-import { blossomTreeSvg } from "./blossomTree.js?v=202612162154";
+import { currentSeason } from "./seasonFx.js?v=202612172141";
+import { blossomTreeSvg } from "./blossomTree.js?v=202612172141";
 
 const PINE = `<g class="sg-pine">
     <rect x="-4" y="-14" width="8" height="22" rx="2"/>

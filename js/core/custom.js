@@ -2,9 +2,9 @@
 // Dùng chung cho ô "Thêm" dưới trang (ui/lists.js), khung Danh sách (ui/listDialog.js)
 // và danh sách bạn bè gửi qua link (core/share.js), để cả ba kiểm tra trùng giống hệt nhau.
 
-import { state, persist } from "./state.js?v=202612162154";
-import { baseItems } from "./data.js?v=202612162154";
-import { sameName } from "./catalog.js?v=202612162154";
+import { state, persist } from "./state.js?v=202612172141";
+import { baseItems } from "./data.js?v=202612172141";
+import { sameName } from "./catalog.js?v=202612172141";
 
 /** Tên dài nhất cho một mục (khớp maxlength của ô nhập) */
 export const MAX_NAME = 60;
