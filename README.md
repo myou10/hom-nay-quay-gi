@@ -22,6 +22,7 @@ thư mục `js/data` (dữ liệu) và `js/core` (logic xử lý), tách riêng 
 index.html              Khung HTML của trang, không chứa CSS hay JS (có meta mô tả, Open Graph, favicon, manifest)
 manifest.json           Cho phép "Thêm vào màn hình chính" trên điện thoại (PWA cơ bản)
 icon.svg, icon-*.png    Biểu tượng web (favicon, icon khi cài lên điện thoại)
+og-image.png            Ảnh 1200×630 hiện khi chia sẻ link (Facebook, Zalo); vẽ bằng tools/og-image.py
 styles/
   theme.css             Bảng màu, font, nền trời, viền sticker (đổi màu: sửa biến trong :root)
   layout.css            Bố cục: đầu trang, bộ lọc, 1 khung chính (vòng quay | kết quả), số liệu, lịch sử
@@ -78,6 +79,7 @@ js/
     sound.js            Tiếng "tạch" khi kim gạt qua ô và "ting!" khi chốt (Web Audio API, không dùng file mp3); nút 🔊 / 🔇
 tools/
   set-version.mjs       Gắn số phiên bản ?v=... cho mọi file CSS/JS (cả import tĩnh lẫn import() động) trước khi đưa lên web
+  og-image.py           Vẽ lại og-image.png (Pillow + font Be Vietnam Pro, OFL). Đổi ảnh thì tăng ?v= ở thẻ og:image
   wikimedia-thumbs.mjs  Đổi link ảnh gốc Wikimedia Commons sang ảnh thu nhỏ 960px (chỉ đổi link tải được)
 ```
 
